@@ -1,0 +1,3 @@
+com.animalcrush.game:style/AppTheme = 0x7f030000
+com.animalcrush.game:string/app_name = 0x7f020000
+com.animalcrush.game:drawable/ic_launcher = 0x7f010000

@@ -1,0 +1,48 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.animalcrush.game"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="23"
+9        android:targetSdkVersion="35" />
+10
+11    <application
+11-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:3:5-19:19
+12        android:allowBackup="false"
+12-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:4:9-36
+13        android:debuggable="true"
+14        android:extractNativeLibs="false"
+15        android:icon="@drawable/ic_launcher"
+15-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:5:9-45
+16        android:label="@string/app_name"
+16-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:6:9-41
+17        android:theme="@style/AppTheme"
+17-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:7:9-40
+18        android:usesCleartextTraffic="false" >
+18-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:8:9-45
+19        <activity
+19-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:9:9-18:20
+20            android:name="com.animalcrush.game.MainActivity"
+20-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:10:13-41
+21            android:configChanges="orientation|screenSize|keyboardHidden"
+21-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:11:13-74
+22            android:exported="true"
+22-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:12:13-36
+23            android:screenOrientation="unspecified" >
+23-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:13:13-52
+24            <intent-filter>
+24-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:14:13-17:29
+25                <action android:name="android.intent.action.MAIN" />
+25-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:15:17-69
+25-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:15:25-66
+26
+27                <category android:name="android.intent.category.LAUNCHER" />
+27-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:16:17-77
+27-->C:\SkillFighter\android\app\src\main\AndroidManifest.xml:16:27-74
+28            </intent-filter>
+29        </activity>
+30    </application>
+31
+32</manifest>

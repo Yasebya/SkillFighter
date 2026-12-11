@@ -1,44 +1,62 @@
 # Animal Crush — Game Design Document
 
-**Version:** 2.0  
+**Version:** 4.0<br>
 **Status:** As-built design reference  
-**Last reviewed:** 2026-12-10
+**Last reviewed:** 2026-12-11
 
 This document describes the implemented game in this workspace. It is the source of truth for campaign flow, combat, presentation, and current build boundaries.
 
 ## 1. High concept
 
-**Animal Crush** is a portrait-oriented, mobile-friendly action game. Choose an animal hero, travel through the burning Mosswood and underwater Aqua Land, and defeat ten bosses. Combat combines direct attacks, blocking, Lightning, movement, and fixed cover. XP earned from victories unlocks one of three upgrades at a time.
+**Animal Crush** is a landscape-first mobile action game with portrait support. Enter a player name, choose an animal hero, travel through five worlds, and defeat 25 bosses. Combat combines direct attacks, blocking, Lightning, and movement. XP earned from victories unlocks one of three upgrades at a time; coins unlock cosmetic heroes.
 
-The campaign is a single continuous run with two sequential worlds:
+The campaign is a single continuous run with five sequential worlds:
 
-1. **Mosswood:** Robot, Mad Scientist, Deadly Cobra, Scorpion, and King Devil.
+1. **Devil's Playground:** Robot, Mad Scientist, Deadly Cobra, Scorpion, and King Devil.
 2. **Aqua Land:** Clown King, Giant Squid, Great White Shark, Kraken, and Mosasaurus.
+3. **Wildwood:** Giant Owl, Deer King, Alpha Wolf, Ancient Treant, and Forest Titan.
+4. **Arctic Realm:** Emperor Penguin, Giant Seal, Snow Fox Spirit, Polar Bear Warlord, and Ice Dragon.
+5. **Desert Kingdom:** Giant Camel, Rattlesnake, Sand Scorpion, Pharaoh Guardian, and Sand Wyrm.
 
-Defeating King Devil completes Mosswood and automatically unlocks Aqua Land. Defeating Mosasaurus completes the campaign.
+Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champion before exploring. The following world unlocks on each subsequent world-final victory. Defeating Sand Wyrm completes the campaign.
 
 ## 2. World progression and game flow
 
 | World | Encounter | Region / objective |
 |---|---|---|
-| Mosswood | Robot Guardian | First gate |
-| Mosswood | Mad Scientist | Second gate |
-| Mosswood | Deadly Cobra | Third gate |
-| Mosswood | Scorpion | Fourth gate |
-| Mosswood | King Devil | Rift finale |
+| Devil's Playground | Robot Guardian | First gate |
+| Devil's Playground | Mad Scientist | Second gate |
+| Devil's Playground | Deadly Cobra | Third gate |
+| Devil's Playground | Scorpion | Fourth gate |
+| Devil's Playground | King Devil | Rift finale |
 | Aqua Land | Clown King | Coral Kingdom |
 | Aqua Land | Giant Squid | Ink Depths |
 | Aqua Land | Great White Shark | Shark Waters |
 | Aqua Land | Kraken | Kraken Temple |
 | Aqua Land | Mosasaurus | Abyss Trench finale |
+| Wildwood | Giant Owl | Owl Woods |
+| Wildwood | Deer King | Deer Grove |
+| Wildwood | Alpha Wolf | Wolf Territory |
+| Wildwood | Ancient Treant | Ancient Thicket |
+| Wildwood | Forest Titan | Titan Glade finale |
+| Arctic Realm | Emperor Penguin | Penguin Coast |
+| Arctic Realm | Giant Seal | Seal Bay |
+| Arctic Realm | Snow Fox Spirit | Fox Pass |
+| Arctic Realm | Polar Bear Warlord | Frozen Stronghold |
+| Arctic Realm | Ice Dragon | Glacier Peak finale |
+| Desert Kingdom | Giant Camel | Camel Crossing |
+| Desert Kingdom | Rattlesnake | Serpent Dunes |
+| Desert Kingdom | Sand Scorpion | Scorpion Pit |
+| Desert Kingdom | Pharaoh Guardian | Pharaoh Temple |
+| Desert Kingdom | Sand Wyrm | Great Desert finale |
 
 Each world has four gates followed by a final portal. Reaching the active objective near the centre of the trail automatically begins its fight; there is no interaction button. After a non-final victory, the player returns to the trail near the cleared gate and continues forward. The active gate remains clear, the next gate can be seen farther away, and later objectives fade with distance. Each world's final portal becomes prominent when it is active.
 
-The worlds use the same path scale and forward movement bounds. Their gates are visual encounter markers, not collision barriers. Decorations are visual-only and do not obstruct movement. Mosswood's existing trees, rocks, and crates retain their original movement and burn behaviour.
+The worlds use the same path scale and forward movement bounds. Their gates are visual encounter markers, not collision barriers. Decorations are visual-only and do not obstruct movement. The existing trees, rocks, and crates in Devil's Playground retain their original movement and burn behaviour.
 
-### Mosswood
+### Devil's Playground
 
-Mosswood is a burning forest trail. Its Canvas scene retains the burnt forest silhouettes, horizon fire glow, existing objective beacons, and four themed gates. Subtle regional palette shifts and airborne embers distinguish the route without changing the burning-forest setting. Visual-only remains tell each boss's story: robot scraps and a signal post, a broken cage and experiment equipment, a fallen banner and snake shrine, scorpion spikes and bones, and rune stones near the rift. The four gates use larger mechanical, laboratory, cobra-hood and scorpion-claw details.
+Devil's Playground is a burning forest trail. Its Canvas scene retains the burnt forest silhouettes, horizon fire glow, existing objective beacons, and four themed gates. Subtle regional palette shifts and airborne embers distinguish the route without changing the burning-forest setting. Visual-only remains tell each boss's story: robot scraps and a signal post, a broken cage and experiment equipment, a fallen banner and snake shrine, scorpion spikes and bones, and rune stones near the rift. The four gates use larger mechanical, laboratory, cobra-hood and scorpion-claw details.
 
 The final King Devil rift is larger than a regular gate, glows with hellfire, and gains ancient rune details. A warning appears as the player approaches the active final rift.
 
@@ -54,25 +72,79 @@ Aqua Land is a separate Canvas-rendered underwater campaign. The regional palett
 
 Subtle water-light rays, a small number of fish silhouettes, and a few lightweight bubbles add underwater atmosphere. The scene uses the existing Canvas map renderer and bounded visual effects rather than a particle simulation.
 
-The Aqua gates have distinct region silhouettes and accents: a coral arch and crown for the Clown King, a purple tentacle arch for the Giant Squid, a shark-jaw entrance for the Great White Shark, and a rune-lit stone gate wrapped in tentacles for the Kraken. The final Mosasaurus portal is the largest portal in the game and uses blue-black energy and marine runes.
+The Aqua gates have distinct region silhouettes and accents: a coral arch and crown for the Clown King, a purple tentacle arch for the Giant Squid, a shark-jaw entrance for the Great White Shark, and a rune-lit stone gate wrapped in tentacles for the Kraken. The final Mosasaurus portal uses blue-black energy and marine runes.
+
+### Wildwood
+
+Wildwood is an enchanted forest of great trees, glowing mushrooms, roots, stone ruins and circles, green light, and fireflies. Its four gates use owl wings and lanterns, antlers and runes, wolf heads and claw marks, and living roots. The Forest Titan rift is a large rune-lit stone portal.
+
+### Arctic Realm
+
+Arctic Realm uses icy terrain, frozen water, glaciers, statues, ruins, drifting snow, and northern lights. The four gates use ice crystals, frozen waves, spirit markings, and fortress banners. Ice Dragon's rift is a large blue-white portal framed by ice.
+
+### Desert Kingdom
+
+Desert Kingdom uses sunlit dunes, palms, pyramids, ruins, statues, and drifting sand. Its gates use oasis details, snake forms, scorpion claws, and a golden temple arch. The Sand Wyrm rift is a large swirling desert portal.
 
 ## 3. Player characters
 
-At the start of a page session, the player chooses one of:
+The main menu opens a new game or the permanent **CHARACTER COLLECTION**. Starting a game asks for a player name (up to 24 characters) and a character; the saved name and selection are restored on later visits. The name appears in the header and combat HUD alongside the hero's name.
 
-- Gecko
-- Giraffe
-- Tiger
-- Wolf
-- Bear
+The collection is also accessible during exploration and from victory screens. Cards show the hero's portrait, description, price, and **OWNED**, **LOCKED**, or **SELECTED** state. Affordable locked heroes are highlighted. Purchasing deducts coins and adds ownership; selecting an owned hero equips it. Any owned hero can be selected in any world. The starting choice may also purchase an affordable hero from an unlocked world.
 
-Character choice changes the hero's name and appearance. Illustrated selection cards and combat artwork use the same animal designs, while the map uses matching Canvas artwork with character-specific idle movement. Gecko is lively, Giraffe graceful, Tiger confident, Wolf alert, and Bear sturdy. Combat art breathes, blinks and moves its head, tail and ears as appropriate; Gecko tilts its head and Giraffe sways its neck. Strikes swing the arms and recoil, blocks raise a guard, and Lightning lifts both arms into a brief visual charge before the bolt. Tiger has a wide swipe, Wolf leans into attacks, and Bear has a heavy strike with a decorative ground ripple. Lightning damage and combat timing remain immediate and unchanged. All characters share the same gameplay statistics and abilities. The choice remains selected through a restart or replay but is not saved across a page reload.
+### Devil's Playground roster
+
+| Character | Cost | Description |
+|---|---:|---|
+| Gecko | Free | A lively little adventurer. |
+| Giraffe | 100 | A graceful guardian with a big heart. |
+| Wolf | 150 | A loyal and watchful companion. |
+| Bear | 200 | A sturdy friend with a gentle spirit. |
+| Tiger | 250 | A confident champion with bold stripes. |
+
+### Aqua Land roster
+
+The Aqua roster becomes purchasable permanently after King Devil's defeat. On the first such victory, Clown Fish joins the collection as a one-time free gift, so an Aqua Champion is always available when the world transition finishes. Its normal listed price is 300 coins.
+
+| Champion | Cost | Description |
+|---|---:|---|
+| Clown Fish | 300 | Small but fearless. |
+| Sea Turtle | 350 | Ancient guardian of the reef. |
+| Dolphin | 400 | Hero of the waves. |
+| Octopus | 450 | Master of the deep. |
+| Shark Pup | 500 | Future king of the ocean. |
+
+### Wildwood, Arctic Realm, and Desert Kingdom rosters
+
+Each roster becomes permanently purchasable after the previous world's final boss is defeated. Existing Wildwood milestones remain valid. There is no mandatory selection when entering these worlds.
+
+| World / theme | Character | Cost | Description |
+|---|---|---:|---|
+| Wildwood / Enchanted Forest | Owl | 550 | A wise watcher of moonlit woods. |
+| Wildwood / Enchanted Forest | Deer | 600 | A gentle spirit with a brave heart. |
+| Wildwood / Enchanted Forest | Raccoon | 650 | A clever explorer with curious paws. |
+| Wildwood / Enchanted Forest | Beaver | 700 | A cheerful builder of forest dreams. |
+| Wildwood / Enchanted Forest | Hedgehog | 750 | A little hero with a prickly coat. |
+| Arctic Realm / Frozen Arctic Kingdom | Penguin | 800 | A cheerful traveler on icy shores. |
+| Arctic Realm / Frozen Arctic Kingdom | Seal | 850 | A playful friend of the frozen sea. |
+| Arctic Realm / Frozen Arctic Kingdom | Snow Fox | 900 | A nimble wanderer in fresh snow. |
+| Arctic Realm / Frozen Arctic Kingdom | Polar Bear | 950 | A steadfast guardian of the ice. |
+| Arctic Realm / Frozen Arctic Kingdom | Reindeer | 1000 | A warm-hearted guide through winter. |
+| Desert Kingdom / Ancient Desert Empire | Camel | 1050 | A patient traveler of endless dunes. |
+| Desert Kingdom / Ancient Desert Empire | Horned Lizard | 1100 | A spiky little desert defender. |
+| Desert Kingdom / Ancient Desert Empire | Fennec Fox | 1150 | A bright-eyed listener of the sands. |
+| Desert Kingdom / Ancient Desert Empire | Desert Scorpion | 1200 | A brave sentinel of ancient ruins. |
+| Desert Kingdom / Ancient Desert Empire | Rattlesnake | 1250 | A spirited guardian of desert trails. |
+
+Character choice changes the hero's name and appearance. Illustrated selection cards and combat artwork use the same animal designs, while the map uses matching Canvas artwork with character-specific idle movement. Gecko is lively, Giraffe graceful, Tiger confident, Wolf alert, and Bear sturdy. Combat art breathes, blinks and moves its head, tail and ears as appropriate; Gecko tilts its head and Giraffe sways its neck. Strikes swing the arms and recoil, blocks raise a guard, and Lightning lifts both arms into a brief visual charge before the bolt. Tiger has a wide swipe, Wolf leans into attacks, and Bear has a heavy strike with a decorative ground ripple.
+
+The Aqua Champion cards feature large underwater portraits and flavour text. Clown Fish moves its fins and tail, Dolphin swims with its tail, Sea Turtle breathes and moves its flippers, Octopus moves its tentacles and eyes, and Shark Pup has a confident silhouette and moving tail. Their arena and map artwork has matching idle movement; each uses a creature-appropriate cosmetic strike. The other world heroes have illustrated SVG portraits and arena artwork, with matching map sprites and cosmetic idle animation. Lightning damage and combat timing remain immediate and unchanged. All characters share the same gameplay statistics and abilities, with no damage, health, XP or speed bonuses.
 
 ## 4. Exploration and controls
 
-The player moves along each forward-facing trail, steers around scenery, and automatically enters the current encounter on reaching its gate or portal. Movement works with the touch joystick or WASD/arrow keys. Burning trees in Mosswood still cause a burn defeat; path-side ground fire is visual only.
+The player moves along each forward-facing trail, steers around scenery, and automatically enters the current encounter on reaching its gate or portal. Movement works with the touch joystick or WASD/arrow keys. Burning trees in Devil's Playground still cause a burn defeat; path-side ground fire is visual only.
 
-In combat, the touch joystick or keyboard moves the player around the arena. Five fixed cover objects can block enemy attacks and also obstruct player movement. Strike and Lightning do not require the player to approach the enemy. The **EXIT** button leaves an active fight and returns the player to the same encounter with current HP, enemy HP, XP, upgrades, and cooldown preserved.
+In combat, the touch joystick or keyboard moves the player around the arena. Strike and Lightning do not require the player to approach the enemy. The **EXIT** button leaves an active fight and returns the player to the same encounter with current HP, enemy HP, XP, upgrades, and cooldown preserved.
 
 ## 5. Combat rules
 
@@ -91,7 +163,7 @@ In combat, the touch joystick or keyboard moves the player around the arena. Fiv
 ### Player actions
 
 - **Strike:** attack plus a random 0–6 damage. A critical hit has the current critical chance and deals 1.75× rolled damage, rounded to the nearest integer.
-- **Block:** reduces the next landed attack to one quarter damage, rounded up. Cover completely blocks an attack when the cover check succeeds.
+- **Block:** reduces the next landed attack to one quarter damage, rounded up.
 - **Lightning:** deals `24 + 3 × player level` damage and heals up to 12 HP (plus any healing upgrade), capped at maximum health. Cooldown is four seconds.
 
 Only one player action can be resolving at a time. Enemy special attacks show a warning or wind-up while the player can still move to dodge; attack controls remain locked during the response.
@@ -106,36 +178,77 @@ Block reduces that result to one quarter, rounded up. Mosasaurus's phase-two Tai
 
 Enemy level is `floor + player level − 1`. Victories award `38 + 12 × enemy level` XP. For non-final encounters, maximum health is `58 + 22 × floor`. Each world's final boss instead uses `180 + 10 × enemy level`.
 
-At player level 1, the Mosswood boss health values are 80, 102, 124, 146, and 230. Aqua Land gate bosses start at 190, 212, 234, and 256; the final Mosasaurus starts at 280.
+At player level 1, the Devil's Playground boss health values are 80, 102, 124, 146, and 230. Aqua Land gate bosses start at 190, 212, 234, and 256; the final Mosasaurus starts at 280.
 
-### Cover and movement
+### Movement and attacks
 
-Five fixed objects are arranged in each combat arena. Cover is checked when an enemy attack resolves, not when it starts, so moving behind cover during a telegraph can avoid a hit. Aqua attacks that use a marked area or charge lane check the player's position at impact instead.
+Marked areas and charge lanes check the player's position at impact. Combat arenas do not currently contain cover objects or cover collision.
 
 ## 6. Boss roster, attacks, and presentation
 
-Every boss encounter begins with a centered **WARNING** introduction that fades in, holds briefly, and fades out. Player movement and combat actions are locked during the sequence; the exit control remains available. Boss-specific accent colours and subtitle copy are defined in the game.
+Every boss encounter begins with a **WARNING** introduction that fades in, holds briefly, and fades out. Landscape introductions pair the title and subtitle with boss artwork; portrait uses the centered presentation. Player movement and combat actions are locked during the sequence; the exit control remains available. Boss-specific accent colours and subtitle copy are defined in the game.
 
 | Boss | Introduction subtitle | Distinct behaviour |
 |---|---|---|
 | Robot Guardian | — | Standard attacks; may use a telegraphed missile barrage. |
 | Mad Scientist | Master of Toxic Experiments | Throws poison bottles; enters Phase 2 below half health and increases bottle frequency. |
-| Deadly Cobra | Guardian of Mosswood | Rushes toward the player and bites before returning to its starting position. |
+| Deadly Cobra | Guardian of Devil's Playground | Rushes toward the player and bites before returning to its starting position. |
 | Scorpion | The Desert Executioner | Standard telegraphed attacks. |
-| King Devil | Ruler of Mosswood · World 1 Final Boss | Standard telegraphed attacks; Mosswood finale. |
+| King Devil | Ruler of Devil's Playground · World 1 Final Boss | Standard telegraphed attacks; Devil's Playground finale. |
 | Clown King | Ruler of the Coral Realm | Bubble Burst marks several circles; bubbles detonate after a warning and remain hazardous briefly. |
 | Giant Squid | Terror of the Depths | Ink Cloud marks a target area, then darkens the arena and hits players still inside at impact. |
 | Great White Shark | Hunter of the Open Sea | Shark Charge sweeps across a marked horizontal lane. |
 | Kraken | Ancient Lord of Tentacles | Tentacle Slam marks two impact circles before striking. |
 | Mosasaurus | King of the Abyss | Abyssal Charge; below half health, enters Phase II and can use a stronger Tidal Tail Sweep. |
+| Giant Owl | Watcher of the Woods | Feather Storm marks three impact areas. |
+| Deer King | Lord of the Grove | Nature Charge marks a lane. |
+| Alpha Wolf | Pack Leader | Predator Rush marks a lane. |
+| Ancient Treant | Guardian of Roots | Root Slam marks two impact areas. |
+| Forest Titan | Ancient Heart of Wildwood | Titan Slam; below half health, alternates with Forest Fury, which marks three areas. |
+| Emperor Penguin | Ruler of the Frozen Coast | Ice Slide marks a lane. |
+| Giant Seal | Master of the Bay | Snow Wave marks a lane. |
+| Snow Fox Spirit | Guardian of Winter | Spirit Dash marks two areas. |
+| Polar Bear Warlord | King of the North | Glacier Smash marks an impact area. |
+| Ice Dragon | Ancient Frostlord | Frost Breath; below half health, alternates with Frozen Storm, which marks three areas. |
+| Giant Camel | Beast of the Dunes | Desert Charge marks a lane. |
+| Rattlesnake | Venom of the Sands | Poison Strike marks an impact area. |
+| Sand Scorpion | Executioner of the Desert | Tail Slam marks two areas. |
+| Pharaoh Guardian | Keeper of the Lost Empire | Curse Blast marks an impact area. |
+| Sand Wyrm | Ancient Ruler of the Dunes | Burrow Strike; below half health, alternates with the lane-marking Sandstorm Fury. |
 
 The Scientist's poison bottle deals its normal hit and leaves a positional cloud. The cloud lasts four seconds in Phase 1 or six seconds in Phase 2 and deals 5 HP per second while the player's centre is inside it.
 
-King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Mosswood finale. These effects do not change his combat hitbox. Mosasaurus remains the overall campaign's final boss, rendered as a large inline SVG with a breathing body, moving tail, and glowing eyes. Other Aqua bosses have distinct inline SVG artwork and lightweight idle animations. Both worlds' arenas have boss-specific colour treatments. Mosswood arenas add noninteractive mechanical, laboratory, shrine, scorched-stone and rift motifs; the Mosasaurus arena adds abyss lighting and a subtle water-distortion effect.
+King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus is rendered as a large inline SVG with a breathing body, moving tail, and glowing eyes. Aqua bosses and the 15 later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; their three final bosses use enlarged artwork and a Phase II alert. The new marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Devil's Playground arenas retain their original motifs; the Mosasaurus arena retains abyss lighting and water distortion.
 
 Critical hits trigger a light screen shake, special boss attacks a medium shake, and boss defeats a heavy shake. Damage and victory also use brief arena flashes. Effect layers are CSS/canvas based and use reduced-motion overrides.
 
 ## 7. Progression and upgrades
+
+### Coins and victories
+
+Each boss victory awards coins in addition to the existing XP. Rewards are per victory, including victories on replay:
+
+| Boss | Coins | Boss | Coins |
+|---|---:|---|---:|
+| Robot | 50 | Clown King | 125 |
+| Mad Scientist | 75 | Giant Squid | 150 |
+| Deadly Cobra | 100 | Great White Shark | 175 |
+| Scorpion | 125 | Kraken | 200 |
+| King Devil | 150 | Mosasaurus | 250 |
+
+Defeating King Devil also awards a 100-coin Devil's Playground completion bonus; defeating Mosasaurus awards a 300-coin Aqua Land completion bonus. Each bonus is awarded once with its final boss victory, including on replay. A full run therefore earns 600 coins in Devil's Playground and 1,200 in Aqua Land, or 1,800 total, including both bonuses.
+
+| World | Boss rewards in encounter order | Completion bonus | World total |
+|---|---|---:|---:|
+| Wildwood | 350, 400, 450, 500, 600 | 600 | 2,900 |
+| Arctic Realm | 550, 600, 650, 700, 750 | 800 | 4,050 |
+| Desert Kingdom | 750, 850, 950, 1,050, 1,150 | 1,000 | 5,750 |
+
+The full campaign awards 14,500 coins. The 23 paid heroes cost 15,900 coins excluding the gifted Clown Fish; a player starting at zero can buy the 21 cheapest paid heroes and own 23 of 25 heroes with 1,050 coins left. Replay can fund remaining purchases.
+
+The **VICTORY** screen displays XP earned and total coins earned with a `+` prefix, plus the current balance, and offers **UNLOCK CHARACTER** and **CONTINUE**. On a world-final victory, it also shows the completion bonus separately and marks it as included in the coin total. The first button opens the collection and returns to the same victory screen. After continuing, the existing upgrade choice, next encounter, world transition, or campaign-completion flow follows. Each victory and its bonus are credited together once; storage failures are displayed and the reward must be saved before continuing.
+
+### XP and upgrades
 
 The player earns XP from combat victories. The starting level-up threshold is 100 XP and grows by a factor of 1.28, rounded to the nearest integer. When a non-final victory reaches the threshold, one threshold is subtracted and the player selects one upgrade:
 
@@ -147,35 +260,39 @@ The player earns XP from combat victories. The starting level-up threshold is 10
 
 Only one upgrade choice is presented per victory, even if XP remains above a later threshold. Final campaign completion ends the run rather than offering an additional level-up.
 
-After each non-final encounter, the player recovers 40% of maximum health, rounded up and capped at maximum HP. The Mosswood-to-Aqua Land transition also applies the same recovery. XP, level, upgrades, and Lightning cooldown carry into Aqua Land.
+After each non-final encounter, the player recovers 40% of maximum health, rounded up and capped at maximum HP. Each world transition applies the same recovery. XP, level, upgrades, and Lightning cooldown carry forward; the cooldown continues ticking during transitions.
 
 ### World transition
 
-After King Devil is defeated (and any pending level-up is selected), the game displays **WORLD COMPLETE / MOSSWOOD CLEARED**, followed by **NEW WORLD UNLOCKED / AQUA LAND**. A brief flash and fade reveal the underwater map. The transition locks movement and combat inputs and clears temporary combat effects.
+After each world-final victory, the player continues and selects any pending level-up. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom.
+
+The first victory also grants the one-time Clown Fish gift. After the Aqua reveal, **CHOOSE YOUR AQUA CHAMPION / Select your hero for Aqua Land** keeps movement and combat locked until an owned or affordable Aqua Champion is selected. Later transitions resume exploration without a mandatory character choice. Temporary combat effects are cleared at every transition.
 
 ## 8. Failure, restart, and completion
 
 - **Combat defeat:** **TRY AGAIN** restores player and current enemy health, clears cooldown, and retries the current encounter. Level, XP, and upgrades remain.
 - **Burn defeat:** restarts the campaign and resets progression to the beginning. Character choice remains selected.
-- **Campaign completion:** defeating Mosasaurus displays **Campaign complete!** and **PLAY AGAIN**. Replay resets to Mosswood and restores starting progression values; the selected character remains selected.
+- **Campaign completion:** defeating Sand Wyrm displays **Campaign complete!** and **PLAY AGAIN**. Replay resets to Devil's Playground and restores starting progression values; the selected character remains selected.
 
 ## 9. User interface
 
-The persistent header shows the Animal Crush branding, player level, and the **EXIT** control during combat. The world HUD shows the current world, region (in Aqua Land), boss/gate progress, movement hint, and exploration joystick.
+The persistent header shows the Animal Crush branding, player name, coin balance, player level, collection access during exploration, and the **EXIT** control during combat. The world HUD shows the current world, region where applicable, boss/gate progress, movement hint, and exploration joystick.
 
-The fight HUD shows the player and enemy names, levels, health, XP, combat movement joystick, five cover objects, Strike, Block, and Lightning controls, cooldown, and floating combat feedback. Boss intros, level-up, character selection, defeat/retry, burn defeat, and campaign completion are presented as overlays or modals.
+The fight HUD shows the player and hero names, enemy name, levels, health, XP, combat movement joystick, Strike, Block, and Lightning controls, cooldown, and floating combat feedback. In landscape it also shows the selected hero portrait and current world and region. Menu, naming, collection, victory, boss intros, level-up, character selection, defeat/retry, burn defeat, and campaign completion are presented as overlays or modals. Coin balance also appears in the menu, character selection, collection, victory, and world-transition screens.
 
 ## 10. Art, rendering, and performance
 
-Mosswood and Aqua Land use the existing Canvas map renderer. Player selection and combat use reusable inline SVG artwork; map characters use Canvas artwork. Aqua boss art is inline SVG, with CSS for arena themes, idle animation, attack markers, flashes, and transitions. Decorative animation respects reduced-motion preferences and does not change player collision geometry. Decorations never participate in movement or collision. The game caps Canvas pixel ratio at 2 and limits atmospheric effects to lightweight gradients, silhouettes, and a small set of CSS elements.
+All worlds use the existing Canvas map renderer. Player selection and combat use reusable SVG artwork; map characters use Canvas artwork. Boss art is SVG, with CSS for arena themes, idle animation, attack markers, flashes, and transitions. Decorative animation respects reduced-motion preferences and does not change player collision geometry. Decorations never participate in movement or collision. The game caps Canvas pixel ratio at 2 and limits atmospheric effects to lightweight gradients, silhouettes, and a small set of CSS elements.
 
-The mobile layout uses touch-safe controls, safe-area spacing, a portrait-first game shell, and responsive sizing. Reduced-motion preferences shorten or stop nonessential animation.
+The mobile layout supports both orientations and recommends landscape. On landscape phones and tablets, the world view and arena fill the space beneath a compact world and region header; combat controls and XP overlay the arena, and health bars remain visible. The landscape map uses a wider camera framing without changing world coordinates or encounter triggers. Character selection and the world-grouped collection use scrollable wide-screen grids with persistent headings and coin balances. Victory rewards, world transitions, and illustrated boss introductions use the available width. Touch controls and overlays respect device safe areas. Portrait remains available as a fallback. Rotation preserves the current game and screen state; active joystick input continues while its pointer remains captured and stops safely if the platform cancels it. Reduced-motion preferences shorten or stop nonessential animation.
 
 ## 11. Save behaviour and build boundaries
 
-Campaign state, selected character, XP, level, upgrades, and encounter progress are held in memory only. Reloading the page returns to character selection and starts a fresh run. The service worker caches application files; it does not persist player progression.
+Player name, coins, owned characters, selected character, the Aqua, Wildwood, Arctic, and Desert milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without the two newer milestones load with those milestones locked, preserving all other data. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
 
-There is no audio/music system, score or leaderboard, currency, inventory, equipment screen, stage select, branching campaign, or character-specific gameplay bonus.
+Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
+
+There is no audio/music system, score or leaderboard, equipment screen, stage select, branching campaign, or character-specific gameplay bonus.
 
 ## 12. Source references
 

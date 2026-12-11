@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#111827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Animal Crush</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css?v=64" />
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Animal Crush game">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">AC</span>
+          <span>ANIMAL CRUSH</span>
+        </div>
+        <div class="topbar-location" aria-label="Current world and region">
+          <strong id="hudWorld"></strong>
+          <span id="hudRegion"></span>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-player" id="profilePlayerName"></span>
+          <span class="coin-balance" data-coin-balance>0 COINS</span>
+          <button class="collection-button" id="openCollectionButton" type="button">COLLECTION</button>
+          <button class="exit-fight" id="exitFightButton" type="button" aria-label="Exit fight and return to the world">EXIT</button>
+          <div class="level-pill">LV <strong id="levelValue">1</strong></div>
+        </div>
+      </header>
+
+      <section class="arena" id="arena">
+        <div class="arena-grid"></div>
+        <div class="arena-paths" aria-hidden="true"></div>
+        <div class="aqua-bubbles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="toxic-particles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="round-label" id="roundLabel">ROUND 1</div>
+        <div class="arena-hint">WASD / ARROWS · MOVE TO DODGE</div>
+
+        <div class="status-card player-status">
+          <div class="hud-portrait" id="hudPortrait" aria-hidden="true"></div>
+          <div class="status-name">
+            <span id="playerName">GECKO</span>
+            <span id="playerLevel">LV.1</span>
+          </div>
+          <div class="health-track"><div class="health-fill player-health" id="playerHealth"></div></div>
+          <div class="health-copy"><span id="playerHpText">100 / 100</span></div>
+        </div>
+        <div class="status-card enemy-status">
+          <div class="status-name">
+            <span id="enemyName">ROBOT</span>
+            <span id="enemyLevel">LV.1</span>
+          </div>
+          <div class="health-track"><div class="health-fill enemy-health" id="enemyHealth"></div></div>
+          <div class="health-copy"><span id="enemyHpText">80 / 80</span></div>
+        </div>
+
+        <div class="fighter player" id="player">
+          <div class="fighter-glow"></div>
+          <div class="player-art" aria-hidden="true"></div>
+          <div class="fighter-body">
+            <div class="head"><div class="visor"></div></div>
+            <div class="torso"></div>
+            <div class="arm arm-left"></div>
+            <div class="arm arm-right"></div>
+            <div class="leg leg-left"></div>
+            <div class="leg leg-right"></div>
+          </div>
+        </div>
+
+        <div class="enemy-wrap">
+          <div class="fighter enemy" id="enemy">
+            <div class="enemy-aura"></div>
+            <div class="new-boss-art" aria-hidden="true"></div>
+            <svg class="clown-king-art" viewBox="0 0 240 260" aria-hidden="true">
+              <defs>
+                <linearGradient id="clownBody" x1="0" y1="0" x2="0.8" y2="1">
+                  <stop offset="0" stop-color="#ffd36f" />
+                  <stop offset=".48" stop-color="#ff843e" />
+                  <stop offset="1" stop-color="#bd3d2e" />
+                </linearGradient>
+                <clipPath id="clownBodyClip">
+                  <path d="M37 134 C42 88 83 63 135 72 C177 78 205 105 205 136 C205 169 174 194 129 196 C80 200 42 177 37 134 Z" />
+                </clipPath>
+              </defs>
+              <ellipse cx="124" cy="239" rx="88" ry="9" fill="#061c2a" opacity=".58" />
+              <g class="clown-tail">
+                <path d="M43 132 L14 99 L18 133 L14 169 Z" fill="#f97338" stroke="#812e32" stroke-width="5" stroke-linejoin="round" />
+                <path d="M22 116 L40 134 L22 151" fill="none" stroke="#fff1d2" stroke-width="8" />
+              </g>
+              <g class="clown-fins">
+                <path d="M96 82 C83 48 69 37 50 31 C54 59 64 77 83 96 Z" fill="#ff9945" stroke="#a43c36" stroke-width="4" />
+                <path d="M100 183 C84 211 68 220 49 222 C56 198 68 182 88 172 Z" fill="#f77d3c" stroke="#a43c36" stroke-width="4" />
+                <path d="M151 91 C173 59 194 54 212 60 C202 83 184 101 164 108 Z" fill="#ffae55" stroke="#a43c36" stroke-width="4" />
+              </g>
+              <path d="M37 134 C42 88 83 63 135 72 C177 78 205 105 205 136 C205 169 174 194 129 196 C80 200 42 177 37 134 Z" fill="url(#clownBody)" stroke="#823032" stroke-width="6" />
+              <g clip-path="url(#clownBodyClip)">
+                <path d="M75 68 Q63 132 82 199 M128 66 Q111 132 133 198 M178 80 Q156 133 177 188" fill="none" stroke="#fff1df" stroke-width="18" />
+                <path d="M76 69 Q65 130 82 197 M129 67 Q113 131 133 196 M178 81 Q158 133 177 187" fill="none" stroke="#ffca72" stroke-width="4" />
+              </g>
+              <path d="M89 88 Q104 99 118 92 M165 101 Q178 111 189 106" fill="none" stroke="#7c342d" stroke-width="5" stroke-linecap="round" />
+              <ellipse cx="104" cy="119" rx="10" ry="14" fill="#fff6dc" />
+              <ellipse cx="171" cy="125" rx="9" ry="12" fill="#fff6dc" />
+              <ellipse cx="107" cy="120" rx="4" ry="7" fill="#142431" />
+              <ellipse cx="173" cy="126" rx="4" ry="6" fill="#142431" />
+              <path d="M121 151 Q145 166 165 149" fill="none" stroke="#7c2630" stroke-width="6" stroke-linecap="round" />
+              <path d="M109 73 L112 42 L132 57 L148 28 L163 56 L185 43 L179 79 Z" fill="#f5cf61" stroke="#874b31" stroke-width="4" />
+              <circle cx="148" cy="42" r="5" fill="#ff6750" />
+              <circle cx="112" cy="56" r="4" fill="#fff4d7" />
+              <circle cx="180" cy="57" r="4" fill="#fff4d7" />
+            </svg>
+            <svg class="giant-squid-art" viewBox="0 0 240 300" aria-hidden="true">
+              <defs>
+                <radialGradient id="squidMantle">
+                  <stop offset="0" stop-color="#a56be2" />
+                  <stop offset=".6" stop-color="#533078" />
+                  <stop offset="1" stop-color="#211c3a" />
+                </radialGradient>
+                <radialGradient id="squidEye">
+                  <stop offset="0" stop-color="#f8e9ff" />
+                  <stop offset=".42" stop-color="#ad72ff" />
+                  <stop offset="1" stop-color="#352052" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="120" cy="284" rx="86" ry="8" fill="#060d1d" opacity=".6" />
+              <g class="squid-tentacles">
+                <path class="squid-tentacle squid-tentacle-1" d="M82 170 C47 189 33 222 48 255 C58 277 42 289 22 287" fill="none" stroke="#49265e" stroke-width="18" stroke-linecap="round" />
+                <path class="squid-tentacle squid-tentacle-2" d="M98 177 C67 206 72 236 89 260 C101 278 91 291 75 295" fill="none" stroke="#7b48a3" stroke-width="16" stroke-linecap="round" />
+                <path class="squid-tentacle squid-tentacle-3" d="M114 180 C101 210 119 232 124 257 C129 278 119 288 112 296" fill="none" stroke="#49265e" stroke-width="16" stroke-linecap="round" />
+                <path class="squid-tentacle squid-tentacle-4" d="M130 178 C151 205 144 232 151 253 C158 277 174 283 186 294" fill="none" stroke="#7b48a3" stroke-width="17" stroke-linecap="round" />
+                <path class="squid-tentacle squid-tentacle-5" d="M146 170 C181 185 193 213 184 239 C177 263 196 275 218 272" fill="none" stroke="#49265e" stroke-width="18" stroke-linecap="round" />
+                <path d="M40 242 Q53 248 61 240 M78 243 Q91 248 99 241 M118 239 Q128 245 137 238 M156 238 Q168 244 176 238 M188 221 Q199 226 206 218" fill="none" stroke="#e2b9ff" stroke-width="4" stroke-linecap="round" />
+              </g>
+              <path d="M63 115 C61 54 89 19 120 12 C153 20 180 56 177 116 C174 148 152 176 120 187 C88 175 66 148 63 115 Z" fill="url(#squidMantle)" stroke="#271b3d" stroke-width="6" />
+              <path d="M79 104 C90 85 105 75 120 73 C137 76 151 89 162 106 C151 133 138 147 120 151 C102 147 89 132 79 104 Z" fill="#241c35" stroke="#ba8ce0" stroke-width="5" />
+              <ellipse cx="120" cy="112" rx="28" ry="31" fill="#130f22" stroke="#c193ee" stroke-width="5" />
+              <ellipse class="squid-eye" cx="120" cy="112" rx="17" ry="21" fill="url(#squidEye)" />
+              <ellipse cx="124" cy="112" rx="5" ry="12" fill="#120b23" />
+              <path d="M91 166 C100 185 110 194 120 199 C131 194 140 184 149 166" fill="none" stroke="#b877dd" stroke-width="9" stroke-linecap="round" />
+            </svg>
+            <svg class="great-white-art" viewBox="0 0 240 300" aria-hidden="true">
+              <defs>
+                <linearGradient id="sharkSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8ea4ad" />
+                  <stop offset=".52" stop-color="#435b68" />
+                  <stop offset="1" stop-color="#1b3444" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="120" cy="284" rx="78" ry="8" fill="#06111c" opacity=".62" />
+              <g class="shark-tail">
+                <path d="M117 214 C97 238 85 259 87 283 C103 275 115 260 121 242 C129 260 143 273 158 279 C158 254 145 233 126 213 Z" fill="#58727e" stroke="#172d3a" stroke-width="6" />
+              </g>
+              <path d="M119 41 C85 52 59 91 52 140 C44 188 70 231 119 250 C168 231 195 187 188 140 C181 91 154 52 119 41 Z" fill="url(#sharkSkin)" stroke="#162b39" stroke-width="7" />
+              <path d="M67 146 C77 157 95 164 120 165 C145 164 164 157 174 146 C169 180 152 204 120 217 C88 204 71 180 67 146 Z" fill="#e2e8e4" />
+              <path d="M83 158 L94 183 L103 160 L112 188 L121 161 L132 187 L141 158 L151 178" fill="#fff" stroke="#60717a" stroke-width="2" />
+              <path d="M81 93 C61 75 45 80 28 103 C49 106 64 117 75 133 Z M160 132 C179 117 195 113 213 120 C200 141 183 153 164 157 Z" fill="#526c79" stroke="#1b303c" stroke-width="5" />
+              <path d="M102 91 L120 54 L137 96" fill="#667d87" stroke="#1c313d" stroke-width="5" />
+              <ellipse cx="87" cy="121" rx="7" ry="5" fill="#e7f2e9" />
+              <ellipse cx="151" cy="121" rx="7" ry="5" fill="#e7f2e9" />
+              <circle cx="88" cy="121" r="2.5" fill="#101b24" />
+              <circle cx="150" cy="121" r="2.5" fill="#101b24" />
+              <path d="M65 103 L77 96 M71 112 L81 105 M153 94 L166 88" stroke="#283c45" stroke-width="4" stroke-linecap="round" />
+              <path d="M80 138 Q120 151 160 138" fill="none" stroke="#243a45" stroke-width="4" />
+            </svg>
+            <svg class="kraken-art" viewBox="0 0 260 300" aria-hidden="true">
+              <defs>
+                <linearGradient id="krakenSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#4da0a8" />
+                  <stop offset=".52" stop-color="#236172" />
+                  <stop offset="1" stop-color="#102d49" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="130" cy="286" rx="100" ry="9" fill="#03111e" opacity=".65" />
+              <g class="kraken-tentacles">
+                <path class="kraken-tentacle kraken-tentacle-1" d="M84 178 C35 187 30 219 52 239 C73 257 51 272 21 279" fill="none" stroke="#18455b" stroke-width="24" stroke-linecap="round" />
+                <path class="kraken-tentacle kraken-tentacle-2" d="M104 184 C70 216 87 241 100 262 C111 278 97 288 79 296" fill="none" stroke="#2b7180" stroke-width="20" stroke-linecap="round" />
+                <path class="kraken-tentacle kraken-tentacle-3" d="M151 184 C185 208 173 239 168 260 C164 280 183 289 201 294" fill="none" stroke="#2b7180" stroke-width="20" stroke-linecap="round" />
+                <path class="kraken-tentacle kraken-tentacle-4" d="M173 176 C219 186 229 214 208 238 C191 258 211 272 239 277" fill="none" stroke="#18455b" stroke-width="24" stroke-linecap="round" />
+              </g>
+              <path d="M70 91 C77 47 101 26 130 22 C160 27 184 51 190 93 L176 171 C162 193 147 202 130 207 C112 202 96 193 83 171 Z" fill="url(#krakenSkin)" stroke="#102a43" stroke-width="7" />
+              <path d="M84 107 Q105 83 130 90 Q155 83 176 107 L168 137 Q148 149 130 145 Q110 149 91 137 Z" fill="#11354c" stroke="#6ad9e2" stroke-width="3" />
+              <ellipse class="kraken-eye" cx="108" cy="117" rx="11" ry="8" fill="#9efff2" />
+              <ellipse class="kraken-eye" cx="153" cy="117" rx="11" ry="8" fill="#9efff2" />
+              <path d="M103 160 Q130 174 157 160" fill="none" stroke="#0c253e" stroke-width="8" stroke-linecap="round" />
+              <path d="M89 68 L100 50 L109 70 M151 70 L161 50 L171 70" fill="none" stroke="#6de5e9" stroke-width="4" />
+              <path d="M130 52 L130 177 M94 83 L166 83" stroke="#6de5e9" stroke-width="2" opacity=".7" />
+            </svg>
+            <svg class="mosasaurus-art" viewBox="0 0 360 280" aria-hidden="true">
+              <defs>
+                <linearGradient id="mosasaurusSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#3a8b99" />
+                  <stop offset=".42" stop-color="#164b68" />
+                  <stop offset="1" stop-color="#07172c" />
+                </linearGradient>
+                <linearGradient id="mosasaurusBelly" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#b3d7d0" />
+                  <stop offset="1" stop-color="#527e8a" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="183" cy="260" rx="152" ry="11" fill="#020916" opacity=".72" />
+              <g class="mosasaurus-tail">
+                <path d="M272 127 C310 104 328 76 340 42 C355 78 350 112 326 138 C350 162 352 195 337 228 C323 197 304 176 268 159 Z" fill="url(#mosasaurusSkin)" stroke="#041729" stroke-width="8" />
+              </g>
+              <g class="mosasaurus-body">
+                <path d="M76 101 C130 65 218 76 283 118 C292 133 285 157 268 172 C209 206 132 204 82 169 C60 153 56 121 76 101 Z" fill="url(#mosasaurusSkin)" stroke="#041729" stroke-width="9" />
+                <path d="M115 169 C163 193 228 191 270 167 C253 209 193 226 136 208 Z" fill="url(#mosasaurusBelly)" opacity=".9" />
+                <path d="M151 99 Q167 128 147 157 M206 96 Q223 129 202 177" fill="none" stroke="#7ab5b6" stroke-width="5" opacity=".55" />
+                <path d="M171 176 C164 205 144 226 119 236 C132 211 134 194 133 178 Z M225 174 C230 207 251 222 277 229 C259 205 256 189 261 166 Z" fill="#17445b" stroke="#06182a" stroke-width="6" />
+              </g>
+              <g class="mosasaurus-head">
+                <path d="M41 103 C70 69 119 76 151 100 C164 110 171 129 164 146 C152 169 113 180 77 166 L39 151 C25 139 28 118 41 103 Z" fill="url(#mosasaurusSkin)" stroke="#041729" stroke-width="8" />
+                <path d="M41 148 C78 156 112 159 158 144 C151 173 117 190 76 181 L40 163 Z" fill="#d2e6d9" stroke="#06182b" stroke-width="6" />
+                <path d="M59 149 L68 169 L78 152 L89 175 L99 153 L111 174 L122 150 L135 161" fill="#f3f5e8" stroke="#718f91" stroke-width="2" />
+                <path d="M53 119 L64 132 L74 115 L84 134 L96 116 L107 134 L119 119" fill="#f3f5e8" stroke="#718f91" stroke-width="2" />
+                <ellipse class="mosasaurus-eyes" cx="89" cy="104" rx="12" ry="8" fill="#a6f6ff" />
+                <ellipse cx="92" cy="104" rx="3" ry="6" fill="#04111e" />
+                <path d="M65 94 L84 87 L103 94 M35 123 L21 117 M40 132 L23 134" fill="none" stroke="#071a2c" stroke-width="5" stroke-linecap="round" />
+              </g>
+            </svg>
+            <svg class="scorpion-art" viewBox="0 0 180 300" aria-hidden="true">
+              <defs>
+                <linearGradient id="scorpionShell" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#9ce83c" />
+                  <stop offset=".42" stop-color="#287d3d" />
+                  <stop offset="1" stop-color="#102d2b" />
+                </linearGradient>
+                <linearGradient id="scorpionClaw" x1="0" y1="0" x2=".8" y2="1">
+                  <stop offset="0" stop-color="#c5f340" />
+                  <stop offset=".45" stop-color="#58b83a" />
+                  <stop offset="1" stop-color="#124331" />
+                </linearGradient>
+                <linearGradient id="scorpionTail" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0" stop-color="#12372d" />
+                  <stop offset=".55" stop-color="#45a93b" />
+                  <stop offset="1" stop-color="#c5f139" />
+                </linearGradient>
+                <pattern id="scorpionScales" width="12" height="11" patternUnits="userSpaceOnUse">
+                  <path d="M-6 5.5 L0 0 L6 5.5 L12 0 M-6 5.5 L0 11 L6 5.5 L12 11" fill="none" stroke="#baf04b" stroke-opacity=".38" stroke-width="1.2" />
+                </pattern>
+              </defs>
+              <ellipse cx="90" cy="292" rx="68" ry="7" fill="#071b18" opacity=".58" />
+
+              <g class="scorpion-tail">
+                <path d="M91 154 C70 137 55 117 55 95 C54 73 69 59 89 58 C110 57 124 45 119 27" fill="none" stroke="#0a2825" stroke-width="25" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M91 154 C70 137 55 117 55 95 C54 73 69 59 89 58 C110 57 124 45 119 27" fill="none" stroke="url(#scorpionTail)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M59 111 Q68 104 78 108 M55 92 Q64 86 75 89 M62 75 Q72 68 83 72 M80 60 Q90 55 101 60 M104 51 Q113 46 118 39" fill="none" stroke="#102c28" stroke-width="5" stroke-linecap="round" />
+                <path d="M116 31 C112 17 120 7 135 4 C146 17 142 34 124 50 C119 45 116 38 116 31 Z" fill="#0b2925" />
+                <path d="M120 29 C118 18 124 11 134 8 C140 19 136 31 125 41 C122 38 120 34 120 29 Z" fill="#b5ec38" />
+                <path d="M126 18 Q132 20 135 25" fill="none" stroke="#e1ff66" stroke-width="2" stroke-linecap="round" />
+              </g>
+
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke="#0a2825" stroke-width="14">
+                  <path d="M66 145 L48 133 L27 138 L14 127" />
+                  <path d="M62 164 L41 161 L20 174 L8 171" />
+                  <path d="M67 184 L47 196 L33 214 L20 220" />
+                  <path d="M114 145 L132 133 L153 138 L166 127" />
+                  <path d="M118 164 L139 161 L160 174 L172 171" />
+                  <path d="M113 184 L133 196 L147 214 L160 220" />
+                </g>
+                <g stroke="url(#scorpionClaw)" stroke-width="8">
+                  <path d="M66 145 L48 133 L27 138 L14 127" />
+                  <path d="M62 164 L41 161 L20 174 L8 171" />
+                  <path d="M67 184 L47 196 L33 214 L20 220" />
+                  <path d="M114 145 L132 133 L153 138 L166 127" />
+                  <path d="M118 164 L139 161 L160 174 L172 171" />
+                  <path d="M113 184 L133 196 L147 214 L160 220" />
+                </g>
+              </g>
+              <g fill="#a8e83e" stroke="#123b2d" stroke-width="3">
+                <circle cx="48" cy="133" r="5" /><circle cx="41" cy="161" r="5" /><circle cx="47" cy="196" r="5" />
+                <circle cx="132" cy="133" r="5" /><circle cx="139" cy="161" r="5" /><circle cx="133" cy="196" r="5" />
+              </g>
+
+              <path d="M90 111 C68 117 57 139 61 168 L69 207 Q78 222 90 229 Q102 222 111 207 L119 168 C123 139 112 117 90 111 Z" fill="#092923" stroke="#b7eb3b" stroke-width="3" />
+              <path d="M90 117 C71 122 62 142 65 168 L72 202 Q80 214 90 220 Q100 214 108 202 L115 168 C118 142 109 122 90 117 Z" fill="url(#scorpionShell)" />
+              <path d="M90 118 C73 124 64 143 67 168 L74 201 Q81 212 90 217 Q99 212 106 201 L113 168 C116 143 107 124 90 118 Z" fill="url(#scorpionScales)" opacity=".8" />
+              <path d="M66 137 L90 151 L114 137 M64 154 L90 170 L116 154 M65 172 L90 188 L115 172 M69 190 L90 205 L111 190" fill="none" stroke="#123c30" stroke-width="8" stroke-linejoin="round" />
+              <path d="M66 134 L90 148 L114 134 M64 151 L90 167 L116 151 M65 169 L90 185 L115 169 M69 187 L90 202 L111 187" fill="none" stroke="#c5f13e" stroke-width="3.5" stroke-linejoin="round" />
+
+              <path d="M69 193 Q90 181 111 193 L108 222 Q102 241 90 248 Q78 241 72 222 Z" fill="#092622" stroke="#a9e736" stroke-width="3" />
+              <path d="M73 198 Q90 188 107 198 L104 221 Q99 235 90 241 Q81 235 76 221 Z" fill="url(#scorpionShell)" />
+              <path d="M76 202 L87 207 L83 214 L75 211 M104 202 L93 207 L97 214 L105 211" fill="#123d31" />
+              <path d="M78 221 Q84 215 88 221 L86 227 Q82 230 78 225 Z M102 221 Q96 215 92 221 L94 227 Q98 230 102 225 Z" fill="#f4ed54" />
+              <path d="M81 223 Q83 226 83 229 M99 223 Q97 226 97 229" fill="none" stroke="#13251d" stroke-width="2" stroke-linecap="round" />
+              <path d="M85 235 L90 238 L95 235" fill="none" stroke="#08241f" stroke-width="2" stroke-linecap="round" />
+
+              <g>
+                <path d="M70 193 L51 205 L39 222 M110 193 L129 205 L141 222" fill="none" stroke="#092722" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M70 193 L51 205 L39 222 M110 193 L129 205 L141 222" fill="none" stroke="url(#scorpionClaw)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="51" cy="205" r="6" fill="#c6f13e" stroke="#123b2d" stroke-width="2" />
+                <circle cx="129" cy="205" r="6" fill="#c6f13e" stroke="#123b2d" stroke-width="2" />
+              </g>
+              <g class="scorpion-claw-left">
+                <path d="M52 207 C39 203 27 205 18 215 L8 235 C4 246 10 260 22 267 L43 281 Q55 284 63 275 L69 264 Q71 254 62 250 Q54 247 48 257 L42 267 Q34 267 30 260 Q27 252 33 244 L46 232 Q55 226 64 228 Z" fill="#092722" stroke="#a8e93a" stroke-width="3" />
+                <path d="M52 210 C40 207 30 209 21 218 L12 236 C9 246 14 256 25 263 L43 275 Q52 278 59 271 L64 262 Q66 256 60 254 Q55 252 51 260 L44 270 Q35 270 29 263 Q25 254 31 245 L45 232 Q53 228 62 231 Z" fill="url(#scorpionClaw)" />
+                <path d="M28 220 Q40 214 53 217 L47 229 Q38 233 31 242 L26 252 Q22 256 18 250 Q15 243 20 235 Z" fill="#09231f" />
+                <path d="M14 237 Q21 226 31 220 M26 265 Q37 274 45 273" fill="none" stroke="#d4fb4b" stroke-width="3" stroke-linecap="round" />
+              </g>
+              <g class="scorpion-claw-right">
+                <path d="M128 207 C141 203 153 205 162 215 L172 235 C176 246 170 260 158 267 L137 281 Q125 284 117 275 L111 264 Q109 254 118 250 Q126 247 132 257 L138 267 Q146 267 150 260 Q153 252 147 244 L134 232 Q125 226 116 228 Z" fill="#092722" stroke="#a8e93a" stroke-width="3" />
+                <path d="M128 210 C140 207 150 209 159 218 L168 236 C171 246 166 256 155 263 L137 275 Q128 278 121 271 L116 262 Q114 256 120 254 Q125 252 129 260 L136 270 Q145 270 151 263 Q155 254 149 245 L135 232 Q127 228 118 231 Z" fill="url(#scorpionClaw)" />
+                <path d="M152 220 Q140 214 127 217 L133 229 Q142 233 149 242 L154 252 Q158 256 162 250 Q165 243 160 235 Z" fill="#09231f" />
+                <path d="M166 237 Q159 226 149 220 M154 265 Q143 274 135 273" fill="none" stroke="#d4fb4b" stroke-width="3" stroke-linecap="round" />
+              </g>
+            </svg>
+            <svg class="king-devil-art" viewBox="0 0 180 240" aria-hidden="true">
+              <defs>
+                <linearGradient id="devilSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f16a43" />
+                  <stop offset=".48" stop-color="#ad2939" />
+                  <stop offset="1" stop-color="#42172a" />
+                </linearGradient>
+                <linearGradient id="devilArmor" x1="0" y1="0" x2="0.8" y2="1">
+                  <stop offset="0" stop-color="#613044" />
+                  <stop offset=".5" stop-color="#251722" />
+                  <stop offset="1" stop-color="#100e18" />
+                </linearGradient>
+                <linearGradient id="devilWing" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#a53542" />
+                  <stop offset=".55" stop-color="#501c35" />
+                  <stop offset="1" stop-color="#1b1422" />
+                </linearGradient>
+                <linearGradient id="devilGold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff09a" />
+                  <stop offset=".48" stop-color="#f3bd46" />
+                  <stop offset="1" stop-color="#9d5529" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="90" cy="230" rx="56" ry="7" fill="#100c14" opacity=".56" />
+              <g class="devil-tail">
+                <path d="M119 177 C143 188 160 185 165 168 C169 155 157 147 158 136 C159 127 171 122 177 112 C181 128 175 139 168 146 C184 158 182 179 169 191 C155 205 136 203 116 192 Z" fill="#251622" stroke="#120e18" stroke-width="4" />
+                <path d="M123 181 C144 190 158 184 161 169 C164 158 153 149 155 139 C156 132 165 127 172 120 C173 133 167 141 163 146 C178 159 176 177 165 187 C153 197 137 197 120 189 Z" fill="url(#devilSkin)" />
+                <path d="M169 125 Q179 108 188 112 Q188 128 174 139 Z" fill="#251622" />
+              </g>
+
+              <g class="devil-wing-left">
+                <path d="M72 86 C48 62 19 37 -12 28 C-1 48 0 59 -16 64 C1 73 4 83 -12 94 C10 92 18 103 2 117 C27 112 39 124 35 139 C53 130 68 135 77 145 Z" fill="#170f1d" stroke="#0f0d16" stroke-width="3" />
+                <path d="M72 86 C48 62 19 37 -12 28 L3 59 L23 76 L5 86 L34 97 L20 112 L48 113 L44 132 L77 136 Z" fill="url(#devilWing)" />
+                <path d="M71 88 L11 49 M69 98 L7 82 M67 109 L29 110" fill="none" stroke="#d14a48" stroke-width="2.5" opacity=".72" />
+              </g>
+              <g class="devil-wing-right">
+                <path d="M108 86 C132 62 161 37 192 28 C181 48 180 59 196 64 C179 73 176 83 192 94 C170 92 162 103 178 117 C153 112 141 124 145 139 C127 130 112 135 103 145 Z" fill="#170f1d" stroke="#0f0d16" stroke-width="3" />
+                <path d="M108 86 C132 62 161 37 192 28 L177 59 L157 76 L175 86 L146 97 L160 112 L132 113 L136 132 L103 136 Z" fill="url(#devilWing)" />
+                <path d="M109 88 L169 49 M111 98 L173 82 M113 109 L151 110" fill="none" stroke="#d14a48" stroke-width="2.5" opacity=".72" />
+              </g>
+
+              <path d="M69 163 L64 200 Q65 217 80 218 L88 177 Z M111 163 L116 200 Q115 217 100 218 L92 177 Z" fill="url(#devilSkin)" stroke="#42172a" stroke-width="4" />
+              <path d="M63 207 Q73 203 84 211 L84 220 L61 222 Z M117 207 Q107 203 96 211 L96 220 L119 222 Z" fill="url(#devilArmor)" stroke="#120e18" stroke-width="3" />
+              <path d="M63 92 Q49 98 43 118 L38 139 Q39 149 48 149 Q56 148 58 139 L68 119 M117 92 Q131 98 137 118 L142 139 Q141 149 132 149 Q124 148 122 139 L112 119" fill="none" stroke="#26131f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M63 92 Q49 98 43 118 L38 139 Q39 149 48 149 Q56 148 58 139 L68 119 M117 92 Q131 98 137 118 L142 139 Q141 149 132 149 Q124 148 122 139 L112 119" fill="none" stroke="url(#devilSkin)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M39 143 L32 151 L38 155 L45 149 M141 143 L148 151 L142 155 L135 149" fill="#e24d3d" stroke="#42172a" stroke-width="2" />
+
+              <path d="M66 79 Q49 73 36 83 L31 98 L39 112 L62 105 L72 91 Z M114 79 Q131 73 144 83 L149 98 L141 112 L118 105 L108 91 Z" fill="url(#devilArmor)" stroke="#120e18" stroke-width="4" />
+              <path d="M36 87 Q48 80 63 84 L55 96 L39 102 Z M144 87 Q132 80 117 84 L125 96 L141 102 Z" fill="#613044" stroke="#d6883d" stroke-width="2" />
+              <path d="M35 83 L29 72 L44 79 M145 83 L151 72 L136 79" fill="url(#devilGold)" stroke="#754020" stroke-width="2" />
+              <path d="M62 78 Q90 66 118 78 L128 104 L117 159 Q90 178 63 159 L52 104 Z" fill="#21131f" stroke="#140f19" stroke-width="4" />
+              <path d="M64 82 Q90 72 116 82 L122 104 L112 151 Q90 165 68 151 L58 104 Z" fill="url(#devilSkin)" />
+              <path d="M70 91 L90 84 L110 91 L105 121 L90 132 L75 121 Z" fill="url(#devilArmor)" stroke="#f0aa45" stroke-width="2.5" />
+              <path d="M90 93 L96 105 L90 116 L84 105 Z" fill="url(#devilGold)" />
+              <path d="M69 132 Q90 143 111 132 L107 151 Q90 160 73 151 Z" fill="#6d2031" stroke="#3b1424" stroke-width="2" />
+              <path d="M75 142 Q90 147 105 142" fill="none" stroke="#f1a94b" stroke-width="2" />
+
+              <path d="M69 48 C57 43 50 31 53 15 C64 20 72 29 78 39 Z" fill="#17121d" stroke="#39212c" stroke-width="3" />
+              <path d="M111 48 C123 43 130 31 127 15 C116 20 108 29 102 39 Z" fill="#17121d" stroke="#39212c" stroke-width="3" />
+              <path d="M65 49 Q68 31 90 28 Q112 31 115 49 L108 77 Q90 91 72 77 Z" fill="url(#devilSkin)" stroke="#471b2b" stroke-width="3" />
+              <g transform="translate(-13.5 -6.5) scale(1.15 1.25)">
+                <path d="M66 47 L68 32 L79 42 L90 21 L101 42 L112 32 L114 47 Z" fill="url(#devilGold)" stroke="#754020" stroke-width="2" />
+                <path d="M85 34 L90 27 L95 34 L90 40 Z" fill="#bd2738" stroke="#ffdd70" stroke-width="1.5" />
+              </g>
+              <path d="M70 55 Q79 48 87 55 L84 62 Q77 64 71 60 Z M110 55 Q101 48 93 55 L96 62 Q103 64 109 60 Z" fill="#24111f" />
+              <path class="devil-eyes" d="M73 56 Q79 52 84 56 L82 60 Q77 62 73 59 Z M107 56 Q101 52 96 56 L98 60 Q103 62 107 59 Z" fill="#fff078" />
+              <path d="M69 53 L84 49 L88 54 M111 53 L96 49 L92 54" fill="none" stroke="#421427" stroke-width="4" stroke-linecap="round" />
+              <path d="M79 65 Q90 61 101 65 L98 76 Q90 82 82 76 Z" fill="#250d18" stroke="#54172a" stroke-width="2" />
+              <path d="M82 65 L85 73 L88 66 M98 65 L95 73 L92 66" fill="#fff0c1" stroke="#fff0c1" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M84 79 L90 82 L96 79" fill="none" stroke="#e84b3e" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg class="cobra-art" viewBox="0 0 160 250" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="cobraBody" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#125532" />
+                  <stop offset=".3" stop-color="#48ae3c" />
+                  <stop offset=".53" stop-color="#b2e948" />
+                  <stop offset=".74" stop-color="#55b83d" />
+                  <stop offset="1" stop-color="#164b2d" />
+                </linearGradient>
+                <linearGradient id="cobraHood" x1="0" y1="0" x2="0.8" y2="1">
+                  <stop offset="0" stop-color="#176737" />
+                  <stop offset=".46" stop-color="#55bc36" />
+                  <stop offset="1" stop-color="#164c2d" />
+                </linearGradient>
+                <linearGradient id="cobraHoodInner" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#a8e52d" />
+                  <stop offset=".48" stop-color="#60bd2b" />
+                  <stop offset="1" stop-color="#218339" />
+                </linearGradient>
+                <linearGradient id="cobraHead" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#b8ed43" />
+                  <stop offset=".56" stop-color="#55b936" />
+                  <stop offset="1" stop-color="#20813b" />
+                </linearGradient>
+                <pattern id="cobraScales" width="14" height="12" patternUnits="userSpaceOnUse">
+                  <path d="M-7 6 L0 0 L7 6 L14 0 M-7 6 L0 12 L7 6 L14 12" fill="none" stroke="#d5f17a" stroke-opacity=".32" stroke-width="1.2" />
+                </pattern>
+                <radialGradient id="cobraEye">
+                  <stop offset="0" stop-color="#fff7a0" />
+                  <stop offset=".58" stop-color="#ffd52e" />
+                  <stop offset="1" stop-color="#e89c10" />
+                </radialGradient>
+                <clipPath id="cobraHoodClip">
+                  <path d="M80 137 C65 122 48 111 32 95 C16 79 8 60 12 42 C16 22 34 9 53 11 C64 12 73 17 80 24 C87 17 96 12 107 11 C126 9 144 22 148 42 C152 60 144 79 128 95 C112 111 95 122 80 137 Z" />
+                </clipPath>
+              </defs>
+              <ellipse cx="80" cy="244" rx="61" ry="7" fill="#071b13" opacity=".52" />
+
+              <path d="M80 180 C113 180 138 195 138 216 C138 237 114 249 80 249 C46 249 22 237 22 216 C22 195 47 180 80 180 Z" fill="none" stroke="#0c3825" stroke-width="36" />
+              <path d="M80 180 C113 180 138 195 138 216 C138 237 114 249 80 249 C46 249 22 237 22 216 C22 195 47 180 80 180 Z" fill="none" stroke="url(#cobraBody)" stroke-width="29" />
+              <path d="M80 180 C113 180 138 195 138 216 C138 237 114 249 80 249 C46 249 22 237 22 216 C22 195 47 180 80 180 Z" fill="none" stroke="url(#cobraScales)" stroke-width="25" />
+              <path d="M80 215 C77 195 83 179 80 161 C77 143 83 127 80 105" fill="none" stroke="#103d28" stroke-width="51" stroke-linecap="round" />
+              <path d="M80 215 C77 195 83 179 80 161 C77 143 83 127 80 105" fill="none" stroke="url(#cobraBody)" stroke-width="43" stroke-linecap="round" />
+              <path d="M80 215 C77 195 83 179 80 161 C77 143 83 127 80 105" fill="none" stroke="url(#cobraScales)" stroke-width="37" stroke-linecap="round" />
+              <path d="M63 164 Q80 170 97 164 M63 181 Q80 187 97 181 M64 198 Q80 204 96 198" fill="none" stroke="#18713a" stroke-width="5" stroke-linecap="round" opacity=".72" />
+              <path d="M67 155 Q80 160 93 155 M67 172 Q80 177 93 172 M68 189 Q80 194 92 189" fill="none" stroke="#c9ed58" stroke-width="2.2" stroke-linecap="round" opacity=".72" />
+
+              <g class="cobra-hood">
+                <path d="M80 140 C65 125 48 114 32 98 C16 82 8 63 12 45 C16 25 34 12 53 14 C64 15 73 20 80 27 C87 20 96 15 107 14 C126 12 144 25 148 45 C152 63 144 82 128 98 C112 114 95 125 80 140 Z" fill="#0c3a26" />
+                <path d="M80 137 C65 122 48 111 32 95 C16 79 8 60 12 42 C16 22 34 9 53 11 C64 12 73 17 80 24 C87 17 96 12 107 11 C126 9 144 22 148 42 C152 60 144 79 128 95 C112 111 95 122 80 137 Z" fill="url(#cobraHood)" stroke="#14512d" stroke-width="2.5" />
+                <g clip-path="url(#cobraHoodClip)">
+                  <path d="M12 42 C33 28 57 36 68 60 C75 77 70 105 80 132 C58 117 37 102 23 83 C12 68 8 53 12 42 Z" fill="url(#cobraHoodInner)" />
+                  <path d="M148 42 C127 28 103 36 92 60 C85 77 90 105 80 132 C102 117 123 102 137 83 C148 68 152 53 148 42 Z" fill="url(#cobraHoodInner)" />
+                  <path d="M13 44 Q39 34 62 52 M12 61 Q39 51 68 69 M18 78 Q43 68 71 86 M30 94 Q53 84 75 102 M147 44 Q121 34 98 52 M148 61 Q121 51 92 69 M142 78 Q117 68 89 86 M130 94 Q107 84 85 102" fill="none" stroke="#287a31" stroke-width="9" stroke-linecap="round" opacity=".86" />
+                  <path d="M13 39 Q39 29 62 47 M12 56 Q39 46 68 64 M18 73 Q43 63 71 81 M30 89 Q53 79 75 97 M147 39 Q121 29 98 47 M148 56 Q121 46 92 64 M142 73 Q117 63 89 81 M130 89 Q107 79 85 97" fill="none" stroke="#c1ed47" stroke-width="2.4" stroke-linecap="round" opacity=".84" />
+                  <path d="M-4 29 Q20 6 44 23 T92 22 T140 22 T188 23 V8 H-4 Z" fill="url(#cobraScales)" opacity=".88" />
+                </g>
+                <path d="M14 39 C22 20 39 12 54 14 M106 14 C121 12 138 20 146 39" fill="none" stroke="#b7ef31" stroke-width="3" stroke-linecap="round" />
+              </g>
+
+              <path d="M80 110 C77 133 83 150 80 166 C77 183 82 198 80 218" fill="none" stroke="#103d28" stroke-width="48" stroke-linecap="round" />
+              <path d="M80 110 C77 133 83 150 80 166 C77 183 82 198 80 218" fill="none" stroke="url(#cobraBody)" stroke-width="40" stroke-linecap="round" />
+              <path d="M80 110 C77 133 83 150 80 166 C77 183 82 198 80 218" fill="none" stroke="url(#cobraScales)" stroke-width="34" stroke-linecap="round" />
+              <path d="M64 151 Q80 157 96 151 M64 169 Q80 175 96 169 M65 187 Q80 193 95 187" fill="none" stroke="#18713a" stroke-width="5" stroke-linecap="round" opacity=".74" />
+              <path d="M68 145 Q80 150 92 145 M68 163 Q80 168 92 163 M69 181 Q80 186 91 181" fill="none" stroke="#d2ef5e" stroke-width="2.2" stroke-linecap="round" opacity=".8" />
+
+              <path d="M47 48 Q61 34 80 34 Q99 34 113 48 L106 69 Q101 83 80 88 Q59 83 54 69 Z" fill="#123d27" />
+              <path d="M49 46 Q63 32 80 32 Q97 32 111 46 L105 66 Q100 79 80 84 Q60 79 55 66 Z" fill="url(#cobraHead)" stroke="#174b2b" stroke-width="2" />
+              <path d="M52 44 Q65 34 80 34 Q95 34 108 44 L101 51 Q91 46 80 45 Q69 46 59 51 Z" fill="#79ce36" />
+              <path d="M54 46 L67 40 L75 47 L67 54 Z M72 38 L80 35 L88 38 L80 46 Z M85 47 L93 40 L106 46 L93 54 Z" fill="#9ce448" stroke="#4a9f31" stroke-width="1" />
+              <path d="M54 52 Q64 43 75 50 L72 59 Q63 62 55 56 Z M106 52 Q96 43 85 50 L88 59 Q97 62 105 56 Z" fill="#16452b" />
+              <path class="cobra-eyes" d="M58 51 Q66 46 72 51 L70 57 Q64 60 59 55 Z M102 51 Q94 46 88 51 L90 57 Q96 60 101 55 Z" fill="url(#cobraEye)" />
+              <path d="M66 49 Q68 52 67 57 M94 49 Q92 52 93 57" fill="none" stroke="#17271b" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M53 49 L69 43 L76 49 M107 49 L91 43 L84 49" fill="none" stroke="#17432b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M69 63 Q80 57 91 63 L87 75 Q80 80 73 75 Z" fill="#571d1c" stroke="#153c27" stroke-width="1.8" />
+              <path d="M72 64 L76 73 L78 65 M88 64 L84 73 L82 65" fill="#fff1c0" stroke="#fff1c0" stroke-width="1.4" stroke-linejoin="round" />
+              <path class="cobra-tongue" d="M80 72 C78 83 83 89 80 98 M80 89 L74 96 M80 89 L86 96" fill="none" stroke="#ed3942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M61 62 Q64 65 67 62 M93 62 Q96 65 99 62" fill="none" stroke="#174c2e" stroke-width="2" stroke-linecap="round" />
+
+              <path d="M22 216 C22 237 46 249 80 249 C114 249 138 237 138 216" fill="none" stroke="#0b3824" stroke-width="37" stroke-linecap="round" />
+              <path d="M22 216 C22 237 46 249 80 249 C114 249 138 237 138 216" fill="none" stroke="url(#cobraBody)" stroke-width="29" stroke-linecap="round" />
+              <path d="M22 216 C22 237 46 249 80 249 C114 249 138 237 138 216" fill="none" stroke="url(#cobraScales)" stroke-width="25" stroke-linecap="round" />
+            </svg>
+            <div class="enemy-horns"></div>
+            <div class="fighter-body enemy-body">
+              <div class="head"><div class="enemy-eye"></div></div>
+              <div class="torso"></div>
+              <div class="arm arm-left"></div>
+              <div class="arm arm-right"></div>
+              <div class="leg leg-left"></div>
+              <div class="leg leg-right"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-text" id="floatingText"></div>
+        <div class="scientist-phase-alert" id="scientistPhaseAlert" aria-hidden="true" aria-live="polite">
+          EXPERIMENT UNSTABLE
+        </div>
+        <div class="scientist-phase-alert boss-phase-alert" id="bossPhaseAlert" aria-hidden="true" aria-live="polite">
+          ABYSSAL RAGE
+        </div>
+        <div class="joystick fight-joystick" id="fightJoystick" role="button" tabindex="0" aria-label="Combat movement joystick">
+          <span class="joystick-ring"></span>
+          <span class="joystick-thumb" id="fightJoystickThumb"></span>
+        </div>
+      </section>
+
+      <section class="map-view" id="mapView" aria-label="Explore the worlds of Animal Crush">
+        <div class="map-world" id="mapWorld">
+          <canvas id="mapCanvas" aria-label="World exploration path"></canvas>
+        </div>
+        <div class="map-title"><span id="mapLocation">DEVIL'S PLAYGROUND</span><span id="regionName" class="region-name"></span><span class="floor-count" id="floorCount">ROBOT 1 / 4</span></div>
+        <div class="map-hint" id="mapHint">ROBOT AHEAD <span>·</span> WASD / ARROWS</div>
+        <div class="rift-warning" id="riftWarning" aria-hidden="true" aria-live="polite">THE RIFT OPENS</div>
+        <div class="joystick" id="joystick" role="button" tabindex="0" aria-label="Movement joystick">
+          <span class="joystick-ring"></span>
+          <span class="joystick-thumb" id="joystickThumb"></span>
+        </div>
+      </section>
+
+      <section class="progress-panel">
+        <div class="progress-copy">
+          <span>COMBAT XP</span>
+          <span id="xpText">0 / 100</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </section>
+
+      <section class="controls" aria-label="Combat controls">
+        <button class="combat-button attack" id="attackButton" type="button">
+          <span class="button-icon">&#9876;</span>
+          <span class="button-label">STRIKE</span>
+        </button>
+        <button class="combat-button block" id="blockButton" type="button">
+          <span class="button-icon">&#9670;</span>
+          <span class="button-label">BLOCK</span>
+        </button>
+        <button class="combat-button ability" id="abilityButton" type="button">
+          <span class="button-icon">&#9889;</span>
+          <span class="button-label">LIGHTNING</span>
+          <span class="cooldown" id="cooldownText"></span>
+        </button>
+      </section>
+      <div class="boss-intro" id="bossIntroBanner" aria-hidden="true" aria-live="assertive">
+        <div class="boss-intro-art" id="bossIntroArt" aria-hidden="true"></div>
+        <div class="boss-intro-copy">
+          <span>WARNING</span>
+          <strong id="bossIntroTitle">ROBOT GUARDIAN</strong>
+          <em id="bossIntroSubtitle"></em>
+        </div>
+      </div>
+      <div class="world-transition" id="worldTransition" aria-hidden="true" aria-live="assertive">
+        <span id="worldTransitionKicker">WORLD COMPLETE</span>
+        <strong id="worldTransitionTitle">DEVIL'S PLAYGROUND CLEARED</strong>
+        <em id="worldTransitionSubtitle"></em>
+        <span class="coin-balance" data-coin-balance>0 COINS</span>
+      </div>
+    </main>
+
+    <div class="storage-notice" id="storageNotice" role="alert" hidden>
+      <span id="storageMessage"></span>
+      <button id="storageRetry" type="button">RETRY</button>
+    </div>
+
+    <div class="modal open" id="mainMenu" aria-hidden="false" role="dialog" aria-modal="true" aria-labelledby="mainMenuTitle">
+      <div class="modal-card menu-card">
+        <span class="modal-kicker">WELCOME TO</span>
+        <h1 id="mainMenuTitle">ANIMAL CRUSH</h1>
+        <p id="menuGreeting">Choose your champion. Explore the worlds.</p>
+        <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
+        <button class="continue-button" id="newGameButton" type="button">NEW GAME</button>
+        <button class="secondary-button" id="menuCollectionButton" type="button">CHARACTER COLLECTION</button>
+      </div>
+    </div>
+
+    <div class="modal" id="nameModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+      <form class="modal-card compact" id="nameForm">
+        <span class="modal-kicker">PLAYER SETUP</span>
+        <h1 id="nameTitle">Enter Player Name</h1>
+        <label for="playerNameInput">Player name</label>
+        <input id="playerNameInput" name="playerName" maxlength="24" autocomplete="nickname" required />
+        <p class="form-error" id="nameError" role="alert"></p>
+        <button class="continue-button" type="submit">CHOOSE CHARACTER</button>
+        <button class="secondary-button" id="nameBackButton" type="button">BACK</button>
+      </form>
+    </div>
+
+    <div class="modal" id="characterModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="characterTitle" aria-describedby="characterSubtitle">
+      <div class="modal-card character-card">
+        <div class="character-dialog-header">
+          <div>
+            <span class="modal-kicker" id="characterKicker">CHOOSE YOUR FIGHTER</span>
+            <h1 id="characterTitle">Select an animal</h1>
+            <p class="character-subtitle" id="characterSubtitle" hidden></p>
+          </div>
+          <div class="character-header-actions">
+            <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
+            <button class="secondary-button" id="characterBackButton" type="button">BACK</button>
+          </div>
+        </div>
+        <div class="character-options" id="characterOptions"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="collectionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="collectionTitle">
+      <div class="modal-card character-card collection-card">
+        <div class="character-dialog-header">
+          <div>
+            <span class="modal-kicker">YOUR CHAMPIONS</span>
+            <h1 id="collectionTitle">CHARACTER COLLECTION</h1>
+          </div>
+          <div class="character-header-actions">
+            <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
+            <button class="secondary-button collection-close-top" id="collectionCloseTop" type="button">BACK</button>
+          </div>
+        </div>
+        <p id="collectionMessage" aria-live="polite"></p>
+        <div id="collectionWorlds"></div>
+        <button class="secondary-button" id="collectionCloseButton" type="button">BACK</button>
+      </div>
+    </div>
+
+    <div class="modal" id="victoryModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <div class="modal-card compact victory-card">
+        <div class="victory-summary">
+          <span class="modal-kicker" id="victoryBoss"></span>
+          <h1 id="victoryTitle">VICTORY</h1>
+          <div class="victory-boss-portrait" id="victoryBossPortrait" aria-hidden="true" hidden></div>
+          <p id="victoryBossMessage" hidden></p>
+          <p id="victoryPlayer"></p>
+        </div>
+        <div class="victory-rewards">
+          <p>XP Earned <strong id="victoryXp">0</strong></p>
+          <p>Coins Earned <strong id="victoryCoins">0</strong></p>
+          <p id="victoryWorldBonusRow" hidden>World bonus (included) <strong id="victoryWorldBonus">0</strong></p>
+          <p>Current Coin Total <strong class="coin-balance" data-coin-balance>0 COINS</strong></p>
+          <p id="victoryGift" hidden>Clown Fish joined your collection as a gift!</p>
+          <button class="continue-button" id="victoryCollectionButton" type="button">UNLOCK CHARACTER</button>
+          <button class="secondary-button" id="victoryContinueButton" type="button">CONTINUE</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="skillModal" aria-hidden="true">
+      <div class="modal-card">
+        <span class="modal-kicker">LEVEL UP</span>
+        <h1>Choose a skill</h1>
+        <div class="skill-options" id="skillOptions"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="gameOverModal" aria-hidden="true">
+      <div class="modal-card compact">
+        <span class="modal-kicker">SYSTEM NOTICE</span>
+        <h1 id="gameOverTitle">Defeat</h1>
+        <p id="gameOverText">You need to strengthen your skills.</p>
+        <button class="continue-button" id="continueButton" type="button">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <div class="modal" id="burnModal" aria-hidden="true">
+      <div class="modal-card compact">
+        <span class="modal-kicker">SYSTEM NOTICE</span>
+        <h1>You got burned!</h1>
+        <p>You touched a burning tree.</p>
+        <button class="continue-button" id="burnRestartButton" type="button">RESTART</button>
+      </div>
+    </div>
+
+    <svg class="hero-defs" aria-hidden="true">
+      <defs>
+        <linearGradient id="hero-gecko-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9f385" /><stop offset=".48" stop-color="#56bf68" /><stop offset="1" stop-color="#23784b" /></linearGradient>
+        <linearGradient id="hero-giraffe-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe4a0" /><stop offset=".5" stop-color="#e7ae4b" /><stop offset="1" stop-color="#b46f30" /></linearGradient>
+        <linearGradient id="hero-tiger-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd06a" /><stop offset=".48" stop-color="#f28b32" /><stop offset="1" stop-color="#b84a20" /></linearGradient>
+        <linearGradient id="hero-wolf-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4eef0" /><stop offset=".48" stop-color="#9aafb4" /><stop offset="1" stop-color="#526d7a" /></linearGradient>
+        <linearGradient id="hero-bear-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7bd87" /><stop offset=".48" stop-color="#a8754e" /><stop offset="1" stop-color="#66422f" /></linearGradient>
+        <linearGradient id="hero-clown-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdc70" /><stop offset=".48" stop-color="#ff8b32" /><stop offset="1" stop-color="#d34027" /></linearGradient>
+        <linearGradient id="hero-dolphin-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dbf9ff" /><stop offset=".48" stop-color="#75c5dc" /><stop offset="1" stop-color="#347897" /></linearGradient>
+        <linearGradient id="hero-turtle-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6f1a0" /><stop offset=".48" stop-color="#6fbf83" /><stop offset="1" stop-color="#287c6d" /></linearGradient>
+        <linearGradient id="hero-octopus-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8c5f9" /><stop offset=".48" stop-color="#bd7fe5" /><stop offset="1" stop-color="#6a4aaa" /></linearGradient>
+        <linearGradient id="hero-shark-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9edfa" /><stop offset=".48" stop-color="#80a9c5" /><stop offset="1" stop-color="#466a8c" /></linearGradient>
+      </defs>
+    </svg>
+
+    <template id="hero-gecko">
+      <svg class="hero-art hero-art--gecko" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" fill="none" stroke-linecap="round">
+          <path d="M56 144 C22 137 11 158 20 177 C25 188 42 184 40 173" stroke="#1b6041" stroke-width="18" />
+          <path d="M56 144 C22 137 11 158 20 177 C25 188 42 184 40 173" stroke="#4db866" stroke-width="11" />
+          <path d="M25 158 L30 166 M21 170 L27 177" stroke="#a9ee84" stroke-width="3" />
+        </g>
+        <g class="hero-body" stroke="#205f40" stroke-width="3" stroke-linejoin="round">
+          <path d="M56 154 L47 183 Q45 195 57 198 L73 196 L78 173 M104 154 L113 183 Q115 195 103 198 L87 196 L82 173" fill="url(#hero-gecko-fur)" />
+          <ellipse cx="80" cy="127" rx="38" ry="48" fill="url(#hero-gecko-fur)" />
+          <ellipse cx="80" cy="133" rx="22" ry="35" fill="#c6ef98" stroke="#82cb74" stroke-width="2" />
+          <path d="M57 99 L62 106 M100 99 L95 106 M51 132 L56 137 M109 132 L104 137" stroke="#d4f5a1" stroke-width="4" />
+          <g class="hero-arm hero-arm-left">
+            <path d="M54 111 Q38 112 31 145 L24 158 Q23 167 33 168 L43 163 L57 140" fill="url(#hero-gecko-fur)" />
+            <path d="M25 163 L20 168 M31 165 L29 172" fill="none" stroke="#baf190" stroke-width="4" />
+          </g>
+          <g class="hero-arm hero-arm-right">
+            <path d="M106 111 Q122 112 129 145 L136 158 Q137 167 127 168 L117 163 L103 140" fill="url(#hero-gecko-fur)" />
+            <path d="M135 163 L140 168 M129 165 L131 172" fill="none" stroke="#baf190" stroke-width="4" />
+          </g>
+          <g class="hero-head">
+            <ellipse cx="80" cy="67" rx="43" ry="33" fill="url(#hero-gecko-fur)" />
+            <ellipse cx="80" cy="76" rx="28" ry="16" fill="#a2e47e" stroke="none" />
+            <path d="M67 80 Q80 91 93 80" fill="none" stroke="#286747" stroke-width="2.5" />
+            <g class="hero-eyes">
+              <ellipse cx="56" cy="49" rx="15" ry="17" fill="#72d579" />
+              <ellipse cx="104" cy="49" rx="15" ry="17" fill="#72d579" />
+              <ellipse cx="56" cy="49" rx="9" ry="11" fill="#fff3ba" stroke="none" />
+              <ellipse cx="104" cy="49" rx="9" ry="11" fill="#fff3ba" stroke="none" />
+              <ellipse cx="57" cy="50" rx="4" ry="7" fill="#18372b" stroke="none" />
+              <ellipse cx="105" cy="50" rx="4" ry="7" fill="#18372b" stroke="none" />
+            </g>
+          </g>
+        </g>
+      </svg>
+    </template>
+    <template id="hero-giraffe">
+      <svg class="hero-art hero-art--giraffe" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" fill="none" stroke-linecap="round">
+          <path d="M52 140 Q21 140 27 172" stroke="#a86630" stroke-width="7" />
+          <path d="M27 169 L24 181" stroke="#754629" stroke-width="9" />
+        </g>
+        <g class="hero-body" stroke="#87512c" stroke-width="3" stroke-linejoin="round">
+          <path d="M57 155 L52 188 Q52 198 65 198 L75 195 L78 171 M103 155 L108 188 Q108 198 95 198 L85 195 L82 171" fill="url(#hero-giraffe-fur)" />
+          <ellipse cx="80" cy="132" rx="36" ry="44" fill="url(#hero-giraffe-fur)" />
+          <ellipse cx="80" cy="141" rx="20" ry="29" fill="#ffe5ab" stroke="none" />
+          <path d="M54 126 L61 122 L64 130 L57 134 Z M100 119 L107 122 L104 130 L97 128 Z" fill="#a8642f" stroke="none" />
+          <path class="hero-arm hero-arm-left" d="M52 113 Q37 117 36 151 L41 165 L52 163 L61 137" fill="url(#hero-giraffe-fur)" />
+          <path class="hero-arm hero-arm-right" d="M108 113 Q123 117 124 151 L119 165 L108 163 L99 137" fill="url(#hero-giraffe-fur)" />
+          <g class="hero-neck">
+            <path d="M68 105 L65 48 Q65 36 80 36 Q95 36 95 48 L92 105 Z" fill="url(#hero-giraffe-fur)" />
+            <path d="M70 57 L77 60 L75 67 L68 65 Z M83 72 L91 69 L92 77 L85 80 Z M69 87 L76 84 L78 91 L71 95 Z" fill="#a8642f" stroke="none" />
+            <g class="hero-head">
+              <g class="hero-ears">
+                <path d="M57 39 Q39 29 38 43 Q44 53 60 51 M103 39 Q121 29 122 43 Q116 53 100 51" fill="#efc775" />
+                <path d="M67 31 L64 16 M93 31 L96 16" fill="none" stroke-width="5" />
+                <circle cx="64" cy="14" r="5" fill="#87512c" stroke="none" />
+                <circle cx="96" cy="14" r="5" fill="#87512c" stroke="none" />
+              </g>
+              <ellipse cx="80" cy="45" rx="25" ry="25" fill="url(#hero-giraffe-fur)" />
+              <ellipse cx="80" cy="56" rx="19" ry="12" fill="#ffe0a2" stroke="#bd894c" stroke-width="2" />
+              <g class="hero-eyes" fill="#302a25" stroke="none"><ellipse cx="70" cy="42" rx="3" ry="5" /><ellipse cx="90" cy="42" rx="3" ry="5" /></g>
+              <path d="M73 56 L74 57 M86 56 L87 57" fill="none" stroke="#87512c" stroke-width="3" />
+            </g>
+          </g>
+          <path d="M53 190 L74 190 M86 190 L107 190" fill="none" stroke="#87512c" stroke-width="6" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-tiger">
+      <svg class="hero-art hero-art--tiger" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" fill="none" stroke-linecap="round">
+          <path d="M53 141 C23 137 14 153 22 174 Q27 183 37 178" stroke="#71351f" stroke-width="16" />
+          <path d="M53 141 C23 137 14 153 22 174 Q27 183 37 178" stroke="#ed8a35" stroke-width="10" />
+          <path d="M32 143 L35 151 M21 155 L29 158 M24 170 L32 168" stroke="#4a2d25" stroke-width="4" />
+        </g>
+        <g class="hero-body" stroke="#71351f" stroke-width="3" stroke-linejoin="round">
+          <path d="M54 155 L47 184 Q46 197 61 199 L75 195 L78 174 M106 155 L113 184 Q114 197 99 199 L85 195 L82 174" fill="url(#hero-tiger-fur)" />
+          <ellipse cx="80" cy="128" rx="38" ry="47" fill="url(#hero-tiger-fur)" />
+          <ellipse cx="80" cy="138" rx="21" ry="30" fill="#fff0d3" stroke="none" />
+          <path d="M50 112 L66 120 L54 123 M110 112 L94 120 L106 123 M46 133 L61 139 L48 142 M114 133 L99 139 L112 142" fill="#573023" stroke="none" />
+          <path class="hero-arm hero-arm-left" d="M53 109 Q33 113 31 145 L34 163 Q38 171 48 165 L60 138" fill="url(#hero-tiger-fur)" />
+          <path class="hero-arm hero-arm-right" d="M107 109 Q127 113 129 145 L126 163 Q122 171 112 165 L100 138" fill="url(#hero-tiger-fur)" />
+          <g class="hero-head">
+            <g class="hero-ears"><circle cx="51" cy="45" r="15" fill="#9e4b25" /><circle cx="109" cy="45" r="15" fill="#9e4b25" /><circle cx="51" cy="45" r="7" fill="#f3bd82" stroke="none" /><circle cx="109" cy="45" r="7" fill="#f3bd82" stroke="none" /></g>
+            <path d="M41 59 Q42 29 80 28 Q118 29 119 59 L113 78 Q101 91 80 91 Q59 91 47 78 Z" fill="url(#hero-tiger-fur)" />
+            <path d="M48 53 L66 60 L49 62 M112 53 L94 60 L111 62 M70 30 L75 46 L80 35 L85 46 L90 30" fill="#4a2922" stroke="none" />
+            <path d="M53 72 Q62 64 80 73 Q98 64 107 72 Q102 87 80 88 Q58 87 53 72 Z" fill="#fff0d3" stroke="none" />
+            <g class="hero-eyes" fill="#213027" stroke="none"><path d="M57 62 Q64 57 70 62 L68 66 L59 66 Z" /><path d="M103 62 Q96 57 90 62 L92 66 L101 66 Z" /></g>
+            <path d="M75 74 L85 74 L80 79 Z" fill="#6c3a31" stroke="none" /><path d="M80 79 Q76 84 72 81 M80 79 Q84 84 88 81" fill="none" stroke-width="2" />
+          </g>
+          <path d="M49 190 L70 190 M90 190 L111 190" fill="none" stroke="#fff0d3" stroke-width="5" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-wolf">
+      <svg class="hero-art hero-art--wolf" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail">
+          <path d="M54 137 Q20 121 18 153 Q13 172 34 180 L52 167 Z" fill="#566d79" stroke="#354d5b" stroke-width="3" />
+          <path d="M20 153 Q15 173 34 180 L44 171 Q29 172 20 153 Z" fill="#d9e3dc" />
+        </g>
+        <g class="hero-body" stroke="#405966" stroke-width="3" stroke-linejoin="round">
+          <path d="M55 155 L48 185 Q48 198 62 199 L75 195 L78 174 M105 155 L112 185 Q112 198 98 199 L85 195 L82 174" fill="url(#hero-wolf-fur)" />
+          <path d="M48 104 Q80 88 112 104 L118 140 Q111 173 80 176 Q49 173 42 140 Z" fill="url(#hero-wolf-fur)" />
+          <path d="M62 112 L80 125 L98 112 L96 149 L80 163 L64 149 Z" fill="#e1e9df" stroke="none" />
+          <path class="hero-arm hero-arm-left" d="M52 111 Q34 112 31 146 L35 165 L48 166 L59 138" fill="url(#hero-wolf-fur)" />
+          <path class="hero-arm hero-arm-right" d="M108 111 Q126 112 129 146 L125 165 L112 166 L101 138" fill="url(#hero-wolf-fur)" />
+          <g class="hero-head">
+            <g class="hero-ears"><path d="M43 58 L39 19 L65 39 M117 58 L121 19 L95 39" fill="#829aa3" /><path d="M46 47 L45 31 L57 41 M114 47 L115 31 L103 41" fill="#e3c1b6" stroke="none" /></g>
+            <path d="M43 57 Q48 33 80 33 Q112 33 117 57 L110 79 Q99 94 80 94 Q61 94 50 79 Z" fill="url(#hero-wolf-fur)" />
+            <path d="M45 67 L60 72 L55 80 L68 76 L80 88 L92 76 L105 80 L100 72 L115 67 Q107 92 80 97 Q53 92 45 67 Z" fill="#e1e9df" stroke="none" />
+            <path d="M63 72 Q80 65 97 72 L93 82 Q80 91 67 82 Z" fill="#f1f0df" stroke="#a4b4ae" stroke-width="2" />
+            <g class="hero-eyes" fill="#263e49" stroke="none"><path d="M54 60 L70 63 L67 67 L57 66 Z" /><path d="M106 60 L90 63 L93 67 L103 66 Z" /></g>
+            <path d="M75 73 Q80 70 85 73 L82 78 L78 78 Z" fill="#344653" stroke="none" />
+          </g>
+          <path d="M52 191 L71 191 M89 191 L108 191" fill="none" stroke="#dfe8de" stroke-width="5" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-bear">
+      <svg class="hero-art hero-art--bear" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail"><circle cx="43" cy="145" r="10" fill="#8b5a3d" stroke="#553928" stroke-width="3" /></g>
+        <g class="hero-body" stroke="#5d3c2b" stroke-width="3" stroke-linejoin="round">
+          <path d="M51 155 L45 183 Q43 198 61 199 L75 195 L78 173 M109 155 L115 183 Q117 198 99 199 L85 195 L82 173" fill="url(#hero-bear-fur)" />
+          <ellipse cx="80" cy="130" rx="43" ry="48" fill="url(#hero-bear-fur)" />
+          <ellipse cx="80" cy="139" rx="25" ry="30" fill="#dfb78a" stroke="none" />
+          <g class="hero-arm hero-arm-left">
+            <path d="M48 108 Q29 110 25 144 L28 165 Q32 174 46 168 L60 139" fill="url(#hero-bear-fur)" />
+            <path d="M29 161 Q38 155 47 162" fill="none" stroke="#e5c199" stroke-width="5" />
+          </g>
+          <g class="hero-arm hero-arm-right">
+            <path d="M112 108 Q131 110 135 144 L132 165 Q128 174 114 168 L100 139" fill="url(#hero-bear-fur)" />
+            <path d="M113 162 Q122 155 131 161" fill="none" stroke="#e5c199" stroke-width="5" />
+          </g>
+          <g class="hero-head">
+            <g class="hero-ears"><circle cx="49" cy="43" r="15" fill="#8e6043" /><circle cx="111" cy="43" r="15" fill="#8e6043" /><circle cx="49" cy="43" r="7" fill="#d5aa80" stroke="none" /><circle cx="111" cy="43" r="7" fill="#d5aa80" stroke="none" /></g>
+            <ellipse cx="80" cy="64" rx="41" ry="33" fill="url(#hero-bear-fur)" />
+            <ellipse cx="80" cy="77" rx="23" ry="15" fill="#e5c199" stroke="#ac805d" stroke-width="2" />
+            <g class="hero-eyes" fill="#352c26" stroke="none"><ellipse cx="64" cy="61" rx="4" ry="5" /><ellipse cx="96" cy="61" rx="4" ry="5" /></g>
+            <path d="M73 73 Q80 69 87 73 L84 79 L76 79 Z" fill="#45312b" stroke="none" /><path d="M80 79 L80 83 M80 83 Q76 87 72 84 M80 83 Q84 87 88 84" fill="none" stroke-width="2" />
+          </g>
+          <path d="M48 190 L70 190 M90 190 L112 190" fill="none" stroke="#e5c199" stroke-width="5" />
+        </g>
+      </svg>
+    </template>
+
+    <template id="hero-clown-fish">
+      <svg class="hero-art hero-art--clown-fish" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" stroke="#81352c" stroke-width="4" stroke-linejoin="round"><path d="M47 125 Q15 91 12 103 Q7 124 17 141 Q7 164 15 176 Q27 181 49 150 Z" fill="url(#hero-clown-color)" /><path d="M23 110 Q31 129 23 144 Q32 159 24 171" fill="none" stroke="#fff4dd" stroke-width="7" /></g>
+        <g class="hero-body" stroke="#81352c" stroke-width="4" stroke-linejoin="round">
+          <path d="M48 91 Q42 61 68 64 L87 84 M75 164 Q63 187 86 184 L99 163" fill="#e8662e" />
+          <ellipse cx="81" cy="125" rx="54" ry="48" fill="url(#hero-clown-color)" />
+          <path d="M56 82 Q44 124 57 168 M91 80 Q80 123 92 169" fill="none" stroke="#81352c" stroke-width="19" />
+          <path d="M56 82 Q44 124 57 168 M91 80 Q80 123 92 169" fill="none" stroke="#fff8e4" stroke-width="12" />
+          <path class="aqua-fin aqua-fin-left" d="M64 132 Q38 133 43 154 Q54 168 73 145 Z" fill="#ffb452" />
+          <path class="aqua-fin aqua-fin-right" d="M99 142 Q115 160 123 144 Q125 132 108 128 Z" fill="#ffb452" />
+          <g class="hero-eyes" fill="#263544" stroke="none"><ellipse cx="112" cy="112" rx="6" ry="8" /><circle cx="114" cy="109" r="2" fill="#fff" /></g>
+          <path d="M120 129 Q127 136 134 128" fill="none" stroke-width="3" /><path d="M39 105 Q48 93 57 92" fill="none" stroke="#ffe39b" stroke-width="3" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-dolphin">
+      <svg class="hero-art hero-art--dolphin" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" stroke="#346981" stroke-width="4" stroke-linejoin="round"><path d="M67 162 Q57 177 47 178 Q32 174 25 185 Q39 196 58 190 L78 178 Q91 193 111 190 Q122 188 126 181 Q109 173 98 180 L91 160 Z" fill="#65b4ce" /></g>
+        <g class="hero-body" stroke="#346981" stroke-width="4" stroke-linejoin="round">
+          <path d="M55 103 Q30 80 38 62 Q55 69 67 83" fill="#579fbd" />
+          <path d="M58 157 Q35 119 52 79 Q65 47 94 43 Q111 42 119 56 L142 67 Q148 73 137 78 L121 80 Q117 112 106 155 Q92 180 72 172 Z" fill="url(#hero-dolphin-color)" />
+          <path d="M96 78 Q112 84 109 111 Q106 145 91 162 Q72 164 66 151 Q76 154 86 143 Q101 117 96 78 Z" fill="#e2f6f2" stroke="none" />
+          <path class="aqua-fin aqua-fin-left" d="M59 113 Q32 123 29 148 Q45 150 69 130 Z" fill="#6fb7ce" />
+          <path class="aqua-fin aqua-fin-right" d="M101 117 Q121 125 124 141 Q111 146 99 133 Z" fill="#6fb7ce" />
+          <g class="hero-eyes" fill="#1d4559" stroke="none"><ellipse cx="105" cy="64" rx="5" ry="7" /><circle cx="107" cy="62" r="2" fill="#fff" /></g>
+          <path d="M114 76 Q124 82 135 75" fill="none" stroke-width="3" /><path d="M70 62 Q80 54 88 54" fill="none" stroke="#e4ffff" stroke-width="3" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-sea-turtle">
+      <svg class="hero-art hero-art--sea-turtle" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-body" stroke="#285e55" stroke-width="4" stroke-linejoin="round">
+          <path d="M48 145 Q27 155 26 179 Q40 186 60 163 M112 145 Q133 155 134 179 Q120 186 100 163" fill="url(#hero-turtle-color)" />
+          <ellipse cx="80" cy="125" rx="50" ry="51" fill="#438b70" /><ellipse cx="80" cy="122" rx="39" ry="42" fill="#a2c879" />
+          <path d="M80 82 L101 98 L100 124 L80 139 L60 124 L59 98 Z M60 98 L44 103 M100 98 L116 103 M60 124 L47 145 M100 124 L113 145 M80 139 L80 163" fill="none" stroke="#5a9468" stroke-width="3" />
+          <path class="aqua-fin aqua-fin-left" d="M45 113 Q15 99 12 129 Q17 149 53 139 Z" fill="url(#hero-turtle-color)" />
+          <path class="aqua-fin aqua-fin-right" d="M115 113 Q145 99 148 129 Q143 149 107 139 Z" fill="url(#hero-turtle-color)" />
+          <g class="hero-head"><path d="M48 67 Q50 36 80 35 Q110 36 112 67 Q109 91 80 95 Q51 91 48 67 Z" fill="url(#hero-turtle-color)" />
+            <g class="hero-eyes" fill="#214b4a" stroke="none"><ellipse cx="66" cy="65" rx="5" ry="7" /><ellipse cx="94" cy="65" rx="5" ry="7" /><circle cx="68" cy="63" r="2" fill="#fff" /><circle cx="96" cy="63" r="2" fill="#fff" /></g>
+            <path d="M70 79 Q80 86 90 79" fill="none" stroke-width="3" /><path d="M59 49 Q69 42 78 43" fill="none" stroke="#d7f6bf" stroke-width="3" />
+          </g>
+        </g>
+      </svg>
+    </template>
+    <template id="hero-octopus">
+      <svg class="hero-art hero-art--octopus" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-body" stroke="#624582" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <g class="aqua-tentacles" fill="none">
+            <path d="M57 137 Q32 151 23 136 Q14 122 24 118 M68 147 Q48 174 30 166 Q21 162 25 153 M80 149 Q75 187 54 182 Q43 179 48 169 M91 147 Q99 181 119 178 Q131 175 125 165 M102 137 Q125 157 139 143 Q145 136 140 129" stroke-width="15" />
+            <path d="M57 137 Q32 151 23 136 M68 147 Q48 174 30 166 M80 149 Q75 187 54 182 M91 147 Q99 181 119 178 M102 137 Q125 157 139 143" stroke="#dba4ef" stroke-width="8" />
+          </g>
+          <path d="M46 111 Q37 89 43 67 Q48 38 80 35 Q112 38 117 67 Q123 89 114 111 Q109 137 80 151 Q51 137 46 111 Z" fill="url(#hero-octopus-color)" />
+          <path d="M58 57 Q66 47 77 47" fill="none" stroke="#fbe2ff" stroke-width="4" />
+          <g class="hero-eyes"><ellipse cx="64" cy="92" rx="10" ry="12" fill="#fff6ff" /><ellipse cx="96" cy="92" rx="10" ry="12" fill="#fff6ff" /><ellipse cx="66" cy="93" rx="4" ry="6" fill="#3f345d" stroke="none" /><ellipse cx="98" cy="93" rx="4" ry="6" fill="#3f345d" stroke="none" /></g>
+          <path d="M71 113 Q80 121 89 113" fill="none" stroke-width="3" /><circle cx="51" cy="111" r="4" fill="#f3a5db" stroke="none" /><circle cx="109" cy="111" r="4" fill="#f3a5db" stroke="none" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-shark-pup">
+      <svg class="hero-art hero-art--shark-pup" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" stroke="#38566d" stroke-width="4" stroke-linejoin="round"><path d="M70 162 Q49 171 43 187 Q62 190 79 178 Q96 190 115 185 Q107 169 91 162 Z" fill="#668ba8" /></g>
+        <g class="hero-body" stroke="#38566d" stroke-width="4" stroke-linejoin="round">
+          <path d="M54 91 L67 51 L81 85" fill="#577c9b" />
+          <path d="M48 88 Q51 48 80 37 Q109 48 112 88 Q123 122 106 159 Q94 177 80 177 Q66 177 54 159 Q37 122 48 88 Z" fill="url(#hero-shark-color)" />
+          <path d="M57 111 Q80 125 103 111 Q107 144 95 160 Q80 171 65 160 Q53 145 57 111 Z" fill="#e4f0ee" stroke="none" />
+          <path class="aqua-fin aqua-fin-left" d="M51 112 Q22 118 16 151 Q37 150 58 134 Z" fill="#759ab6" />
+          <path class="aqua-fin aqua-fin-right" d="M109 112 Q138 118 144 151 Q123 150 102 134 Z" fill="#759ab6" />
+          <g class="hero-eyes" fill="#263e50" stroke="none"><path d="M57 81 L71 84 L68 90 L59 89 Z" /><path d="M103 81 L89 84 L92 90 L101 89 Z" /></g>
+          <path d="M66 103 Q80 112 94 103 L90 113 L85 109 L80 114 L75 109 L70 113 Z" fill="#fff" stroke-width="2" />
+          <path d="M56 96 L51 101 M104 96 L109 101 M55 103 L50 108 M105 103 L110 108" fill="none" stroke-width="2" />
+        </g>
+      </svg>
+    </template>
+
+    <script src="app.js?v=70"></script>
+  </body>
+</html>

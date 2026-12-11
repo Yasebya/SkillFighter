@@ -1,9 +1,9 @@
-const CACHE_NAME = "animal-crush-v79";
+const CACHE_NAME = "animal-crush-v88";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=58",
-  "./app.js?v=62",
+  "./styles.css?v=64",
+  "./app.js?v=70",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

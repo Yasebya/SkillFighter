@@ -27,30 +27,52 @@ const state = {
   worldEncounter: 0,
   campaignWon: false,
   mosasaurusPhaseTwo: false,
+  newBossPhaseTwo: false,
 };
 
 const enemyNames = [
   "ROBOT", "MAD SCIENTIST", "DEADLY COBRA", "SCORPION", "KING DEVIL",
   "CLOWN KING", "GIANT SQUID", "GREAT WHITE SHARK", "KRAKEN", "MOSASAURUS",
+  "GIANT OWL", "DEER KING", "ALPHA WOLF", "ANCIENT TREANT", "FOREST TITAN",
+  "EMPEROR PENGUIN", "GIANT SEAL", "SNOW FOX SPIRIT", "POLAR BEAR WARLORD", "ICE DRAGON",
+  "GIANT CAMEL", "RATTLESNAKE", "SAND SCORPION", "PHARAOH GUARDIAN", "SAND WYRM",
 ];
 const enemyStyles = [
   "robot", "mad-scientist", "deadly-cobra", "scorpion", "king-devil",
   "clown-king", "giant-squid", "great-white-shark", "kraken", "mosasaurus",
+  "giant-owl", "deer-king", "alpha-wolf", "ancient-treant", "forest-titan",
+  "emperor-penguin", "giant-seal", "snow-fox-spirit", "polar-bear-warlord", "ice-dragon",
+  "giant-camel", "rattlesnake", "sand-scorpion", "pharaoh-guardian", "sand-wyrm",
 ];
 const bossIntroCopy = [
   { title: "ROBOT GUARDIAN", subtitle: "" },
   { title: "MAD SCIENTIST", subtitle: "Master of Toxic Experiments" },
-  { title: "DEADLY COBRA", subtitle: "Guardian of Mosswood" },
+  { title: "DEADLY COBRA", subtitle: "Guardian of Devil's Playground" },
   { title: "SCORPION", subtitle: "The Desert Executioner" },
-  { title: "KING DEVIL", subtitle: "Ruler of Mosswood · World 1 Final Boss" },
+  { title: "KING DEVIL", subtitle: "Ruler of Devil's Playground · World 1 Final Boss" },
   { title: "CLOWN KING", subtitle: "Ruler of the Coral Realm" },
   { title: "GIANT SQUID", subtitle: "Terror of the Depths" },
   { title: "GREAT WHITE SHARK", subtitle: "Hunter of the Open Sea" },
   { title: "KRAKEN", subtitle: "Ancient Lord of Tentacles" },
   { title: "MOSASAURUS", subtitle: "King of the Abyss" },
+  { title: "GIANT OWL", subtitle: "Watcher of the Woods" },
+  { title: "DEER KING", subtitle: "Lord of the Grove" },
+  { title: "ALPHA WOLF", subtitle: "Pack Leader" },
+  { title: "ANCIENT TREANT", subtitle: "Guardian of Roots" },
+  { title: "FOREST TITAN", subtitle: "Ancient Heart of Wildwood" },
+  { title: "EMPEROR PENGUIN", subtitle: "Ruler of the Frozen Coast" },
+  { title: "GIANT SEAL", subtitle: "Master of the Bay" },
+  { title: "SNOW FOX SPIRIT", subtitle: "Guardian of Winter" },
+  { title: "POLAR BEAR WARLORD", subtitle: "King of the North" },
+  { title: "ICE DRAGON", subtitle: "Ancient Frostlord" },
+  { title: "GIANT CAMEL", subtitle: "Beast of the Dunes" },
+  { title: "RATTLESNAKE", subtitle: "Venom of the Sands" },
+  { title: "SAND SCORPION", subtitle: "Executioner of the Desert" },
+  { title: "PHARAOH GUARDIAN", subtitle: "Keeper of the Lost Empire" },
+  { title: "SAND WYRM", subtitle: "Ancient Ruler of the Dunes" },
 ];
 const mapTheme = {
-  name: "MOSSWOOD",
+  name: "DEVIL'S PLAYGROUND",
   ground: "#321715",
   path: "#b69a62",
   sky: "#70403a",
@@ -84,11 +106,12 @@ const aquaStopPositions = [5.5, 9.5, 13.5, 17.5];
 const worldConfigs = [
   {
     id: "mosswood",
-    name: "MOSSWOOD",
-    regions: ["MOSSWOOD", "MOSSWOOD", "MOSSWOOD", "MOSSWOOD", "MOSSWOOD"],
+    name: "DEVIL'S PLAYGROUND",
+    regions: ["DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND"],
     stopPositions,
     portalZ: 21.5,
     gateCount: 4,
+    completionCoinBonus: 100,
   },
   {
     id: "aqua-land",
@@ -97,8 +120,453 @@ const worldConfigs = [
     stopPositions: aquaStopPositions,
     portalZ: 21.5,
     gateCount: 4,
+    completionCoinBonus: 300,
+  },
+  {
+    id: "wildwood", name: "WILDWOOD",
+    regions: ["OWL WOODS", "DEER GROVE", "WOLF TERRITORY", "ANCIENT THICKET", "TITAN GLADE"],
+    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 600,
+  },
+  {
+    id: "arctic-realm", name: "ARCTIC REALM",
+    regions: ["PENGUIN COAST", "SEAL BAY", "FOX PASS", "FROZEN STRONGHOLD", "GLACIER PEAK"],
+    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 800,
+  },
+  {
+    id: "desert-kingdom", name: "DESERT KINGDOM",
+    regions: ["CAMEL CROSSING", "SERPENT DUNES", "SCORPION PIT", "PHARAOH TEMPLE", "GREAT DESERT"],
+    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 1000,
   },
 ];
+
+const rosterWorlds = [
+  { id: "mosswood", name: "DEVIL'S PLAYGROUND", theme: "Burning Forest", available: true },
+  { id: "aqua-land", name: "AQUA LAND", theme: "Underwater Kingdom", available: true, unlockFlag: "aquaUnlocked" },
+  { id: "wildwood", name: "WILDWOOD", theme: "Enchanted Forest", available: true, unlockFlag: "wildwoodUnlocked" },
+  { id: "arctic-realm", name: "ARCTIC REALM", theme: "Frozen Arctic Kingdom", available: true, unlockFlag: "arcticUnlocked" },
+  { id: "desert-kingdom", name: "DESERT KINGDOM", theme: "Ancient Desert Empire", available: true, unlockFlag: "desertUnlocked" },
+];
+const characters = [
+  { id: "gecko", name: "GECKO", world: "mosswood", cost: 0, description: "A lively little adventurer." },
+  { id: "giraffe", name: "GIRAFFE", world: "mosswood", cost: 100, description: "A graceful guardian with a big heart." },
+  { id: "wolf", name: "WOLF", world: "mosswood", cost: 150, description: "A loyal and watchful companion." },
+  { id: "bear", name: "BEAR", world: "mosswood", cost: 200, description: "A sturdy friend with a gentle spirit." },
+  { id: "tiger", name: "TIGER", world: "mosswood", cost: 250, description: "A confident champion with bold stripes." },
+  { id: "clown-fish", name: "CLOWN FISH", world: "aqua-land", cost: 300, description: "Small but fearless." },
+  { id: "sea-turtle", name: "SEA TURTLE", world: "aqua-land", cost: 350, description: "Ancient guardian of the reef." },
+  { id: "dolphin", name: "DOLPHIN", world: "aqua-land", cost: 400, description: "Hero of the waves." },
+  { id: "octopus", name: "OCTOPUS", world: "aqua-land", cost: 450, description: "Master of the deep." },
+  { id: "shark-pup", name: "SHARK PUP", world: "aqua-land", cost: 500, description: "Future king of the ocean." },
+  { id: "owl", name: "OWL", world: "wildwood", cost: 550, description: "A wise watcher of moonlit woods." },
+  { id: "deer", name: "DEER", world: "wildwood", cost: 600, description: "A gentle spirit with a brave heart." },
+  { id: "raccoon", name: "RACCOON", world: "wildwood", cost: 650, description: "A clever explorer with curious paws." },
+  { id: "beaver", name: "BEAVER", world: "wildwood", cost: 700, description: "A cheerful builder of forest dreams." },
+  { id: "hedgehog", name: "HEDGEHOG", world: "wildwood", cost: 750, description: "A little hero with a prickly coat." },
+  { id: "penguin", name: "PENGUIN", world: "arctic-realm", cost: 800, description: "A cheerful traveler on icy shores." },
+  { id: "seal", name: "SEAL", world: "arctic-realm", cost: 850, description: "A playful friend of the frozen sea." },
+  { id: "snow-fox", name: "SNOW FOX", world: "arctic-realm", cost: 900, description: "A nimble wanderer in fresh snow." },
+  { id: "polar-bear", name: "POLAR BEAR", world: "arctic-realm", cost: 950, description: "A steadfast guardian of the ice." },
+  { id: "reindeer", name: "REINDEER", world: "arctic-realm", cost: 1000, description: "A warm-hearted guide through winter." },
+  { id: "camel", name: "CAMEL", world: "desert-kingdom", cost: 1050, description: "A patient traveler of endless dunes." },
+  { id: "horned-lizard", name: "HORNED LIZARD", world: "desert-kingdom", cost: 1100, description: "A spiky little desert defender." },
+  { id: "fennec-fox", name: "FENNEC FOX", world: "desert-kingdom", cost: 1150, description: "A bright-eyed listener of the sands." },
+  { id: "desert-scorpion", name: "DESERT SCORPION", world: "desert-kingdom", cost: 1200, description: "A brave sentinel of ancient ruins." },
+  { id: "rattlesnake", name: "RATTLESNAKE", world: "desert-kingdom", cost: 1250, description: "A spirited guardian of desert trails." },
+];
+const characterById = new Map(characters.map((character) => [character.id, character]));
+const bossCoinRewards = [
+  50, 75, 100, 125, 150, 125, 150, 175, 200, 250,
+  350, 400, 450, 500, 600, 550, 600, 650, 700, 750,
+  750, 850, 950, 1050, 1150,
+];
+const newBossArtwork = {
+  "giant-owl": `
+    <g class="boss-motion" fill="#795034" stroke="#382a26" stroke-width="5">
+      <path d="M66 107 Q3 90 18 174 Q40 183 77 146Z"/><path d="M174 107 Q237 90 222 174 Q200 183 163 146Z"/>
+    </g>
+    <ellipse cx="120" cy="150" rx="72" ry="87" fill="#9a6841" stroke="#443127" stroke-width="6"/>
+    <path d="M63 74 L61 38 L88 59 Q120 47 152 59 L179 38 L177 74" fill="#795034" stroke="#443127" stroke-width="6"/>
+    <path d="M72 155 Q120 132 168 155 L155 206 Q120 229 85 206Z" fill="#ddbc82"/>
+    <circle cx="92" cy="101" r="28" fill="#f3dda2"/><circle cx="148" cy="101" r="28" fill="#f3dda2"/>
+    <circle cx="93" cy="102" r="12" fill="#df9e31"/><circle cx="147" cy="102" r="12" fill="#df9e31"/>
+    <circle cx="94" cy="103" r="5" fill="#202c28"/><circle cx="146" cy="103" r="5" fill="#202c28"/>
+    <path d="M109 122 L120 141 L131 122Z" fill="#f2bc50" stroke="#60412a" stroke-width="3"/>
+    <path d="M83 218 L72 237 M95 220 L95 241 M145 220 L145 241 M157 218 L168 237" stroke="#e6b659" stroke-width="8" stroke-linecap="round"/>`,
+  "deer-king": `
+    <g class="boss-motion" fill="none" stroke="#d7bb79" stroke-width="9" stroke-linecap="round">
+      <path d="M82 75 Q50 60 41 22 M57 57 L23 42 M48 40 L55 15 M158 75 Q190 60 199 22 M183 57 L217 42 M192 40 L185 15"/>
+    </g>
+    <path d="M68 165 Q72 116 120 113 Q168 116 172 165 L188 222 L153 229 L144 194 L96 194 L87 229 L52 222Z" fill="#835b3e" stroke="#493927" stroke-width="6"/>
+    <path d="M72 70 Q47 55 42 79 Q49 101 74 98 M168 70 Q193 55 198 79 Q191 101 166 98" fill="#b8875d" stroke="#493927" stroke-width="5"/>
+    <path d="M75 76 Q120 43 165 76 L158 130 Q120 158 82 130Z" fill="#ba8b5e" stroke="#493927" stroke-width="6"/>
+    <path d="M91 111 Q120 99 149 111 L143 136 Q120 150 97 136Z" fill="#ead3a2"/>
+    <circle cx="99" cy="96" r="6" fill="#192c23"/><circle cx="141" cy="96" r="6" fill="#192c23"/>
+    <path d="M113 119 L127 119 L120 127Z" fill="#553a2e"/>
+    <path d="M103 61 L110 49 L120 59 L130 49 L137 61" fill="none" stroke="#d5ef8c" stroke-width="5"/>`,
+  "alpha-wolf": `
+    <g class="boss-motion"><path d="M172 166 Q228 132 224 87 Q252 164 182 199Z" fill="#829394" stroke="#384c4e" stroke-width="6"/></g>
+    <path d="M62 152 Q66 110 120 111 Q174 110 178 152 L194 220 L156 228 L144 190 L96 190 L84 228 L46 220Z" fill="#728586" stroke="#344749" stroke-width="6"/>
+    <path d="M72 84 L64 35 L99 62 Q120 52 141 62 L176 35 L168 84 Q171 126 120 143 Q69 126 72 84Z" fill="#8b9b99" stroke="#344749" stroke-width="6"/>
+    <path d="M76 90 L106 108 L120 101 L134 108 L164 90 L151 126 L120 143 L89 126Z" fill="#d2d7c6"/>
+    <path d="M83 85 L103 91 M157 85 L137 91" stroke="#233d3d" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="98" cy="93" r="4" fill="#f6ce5a"/><circle cx="142" cy="93" r="4" fill="#f6ce5a"/>
+    <path d="M109 118 L131 118 L120 127Z" fill="#293d3b"/>`,
+  "ancient-treant": `
+    <g class="boss-motion" fill="#4d7650" stroke="#294c35" stroke-width="5">
+      <circle cx="60" cy="63" r="35"/><circle cx="107" cy="42" r="39"/><circle cx="154" cy="45" r="38"/><circle cx="190" cy="71" r="33"/>
+    </g>
+    <path d="M84 67 Q120 53 156 67 L166 155 L210 203 L189 218 L151 190 L163 232 L77 232 L89 190 L51 218 L30 203 L74 155Z" fill="#755839" stroke="#3d412b" stroke-width="7"/>
+    <path d="M98 79 Q89 142 101 213 M137 74 Q150 140 138 216 M117 159 L125 199" fill="none" stroke="#ae8952" stroke-width="5"/>
+    <path d="M84 110 L107 103 L104 117 L88 119 M156 110 L133 103 L136 117 L152 119" fill="#d5ef84"/>
+    <path d="M102 143 Q120 152 138 143" fill="none" stroke="#293b29" stroke-width="5"/>
+    <circle cx="122" cy="183" r="11" fill="#a2e87a" stroke="#507e43" stroke-width="4"/>`,
+  "forest-titan": `
+    <g class="boss-motion" fill="#537e43" stroke="#294b33" stroke-width="5"><path d="M32 87 Q10 31 73 42 L91 85Z"/><path d="M208 87 Q230 31 167 42 L149 85Z"/></g>
+    <path d="M66 77 L83 41 L157 41 L174 77 L199 101 L215 190 L186 206 L163 158 L158 224 L82 224 L77 158 L54 206 L25 190 L41 101Z" fill="#59634c" stroke="#283e30" stroke-width="8"/>
+    <path d="M81 89 Q120 64 159 89 L151 146 L89 146Z" fill="#8b7752" stroke="#3c4834" stroke-width="5"/>
+    <path d="M92 102 L110 97 L106 111 L92 113 M148 102 L130 97 L134 111 L148 113" fill="#d5ff98"/>
+    <path d="M87 169 L120 149 L153 169 L147 203 L120 218 L93 203Z" fill="#89cb6d" stroke="#d2f89b" stroke-width="5"/>
+    <path d="M120 159 L111 180 L125 179 L116 207" fill="none" stroke="#ecffd1" stroke-width="5"/>`,
+  "emperor-penguin": `
+    <g class="boss-motion" fill="#294556" stroke="#1b3140" stroke-width="5"><path d="M65 124 Q15 123 26 192 L73 170Z"/><path d="M175 124 Q225 123 214 192 L167 170Z"/></g>
+    <ellipse cx="120" cy="152" rx="69" ry="87" fill="#34586a" stroke="#203845" stroke-width="6"/>
+    <ellipse cx="120" cy="163" rx="47" ry="66" fill="#f5f4e3"/>
+    <circle cx="120" cy="82" r="51" fill="#294556" stroke="#203845" stroke-width="6"/>
+    <path d="M72 81 Q82 59 99 67 L120 89 L141 67 Q158 59 168 81 L151 109 Q120 120 89 109Z" fill="#f4f4e5"/>
+    <circle cx="100" cy="87" r="6" fill="#17303c"/><circle cx="140" cy="87" r="6" fill="#17303c"/>
+    <path d="M108 100 L132 100 L120 115Z" fill="#edae43"/>
+    <path d="M88 43 L94 24 L107 35 L120 18 L133 35 L146 24 L152 43Z" fill="#efd381" stroke="#9e8d55" stroke-width="3"/>
+    <path d="M78 229 L105 229 M135 229 L162 229" stroke="#e5a84c" stroke-width="12" stroke-linecap="round"/>`,
+  "giant-seal": `
+    <g class="boss-motion" fill="#7399a7" stroke="#3a6574" stroke-width="6"><path d="M169 159 Q224 153 220 204 Q195 222 157 192Z"/></g>
+    <path d="M35 173 Q29 117 75 94 Q123 67 172 113 Q211 149 190 190 Q162 224 72 211 Q38 207 35 173Z" fill="#a6c5cc" stroke="#426979" stroke-width="6"/>
+    <path d="M78 176 Q94 164 108 191 Q93 214 65 210Z" fill="#7399a7" stroke="#426979" stroke-width="5"/>
+    <circle cx="82" cy="132" r="7" fill="#203d4b"/><circle cx="132" cy="127" r="7" fill="#203d4b"/>
+    <ellipse cx="107" cy="150" rx="27" ry="16" fill="#e0e9df"/>
+    <path d="M101 145 L113 145 L107 153Z" fill="#345261"/>
+    <path d="M79 151 L48 145 M80 157 L46 159 M134 151 L165 144 M134 157 L168 158" stroke="#66858d" stroke-width="3"/>`,
+  "snow-fox-spirit": `
+    <g class="boss-motion"><path d="M163 176 Q225 174 214 84 Q252 157 197 218 Q176 231 148 207Z" fill="#d7eff3" stroke="#80b0ca" stroke-width="6"/><path d="M199 127 Q220 150 205 180" fill="none" stroke="#fff" stroke-width="10"/></g>
+    <path d="M72 150 Q120 110 168 150 L175 224 L139 228 L132 194 L108 194 L101 228 L65 224Z" fill="#c6e5ec" stroke="#6d9db3" stroke-width="6"/>
+    <path d="M72 88 L62 35 L102 63 Q120 54 138 63 L178 35 L168 88 Q164 132 120 145 Q76 132 72 88Z" fill="#e9f8f6" stroke="#80aabc" stroke-width="6"/>
+    <path d="M72 93 L105 111 L120 104 L135 111 L168 93 L150 130 L120 145 L90 130Z" fill="#fff"/>
+    <path d="M88 91 L105 96 M152 91 L135 96" stroke="#456e80" stroke-width="5"/><path d="M115 119 L125 119 L120 125Z" fill="#4d7484"/>
+    <path d="M120 48 L126 57 L120 66 L114 57Z" fill="#96eaff"/>`,
+  "polar-bear-warlord": `
+    <g class="boss-motion" fill="#8eb7c6" stroke="#527b91" stroke-width="6"><path d="M77 128 Q30 116 30 180 L61 201 L83 158Z"/><path d="M163 128 Q210 116 210 180 L179 201 L157 158Z"/></g>
+    <ellipse cx="120" cy="163" rx="67" ry="69" fill="#d7eceb" stroke="#7296a2" stroke-width="6"/>
+    <circle cx="82" cy="62" r="21" fill="#c5e1e1" stroke="#7296a2" stroke-width="5"/><circle cx="158" cy="62" r="21" fill="#c5e1e1" stroke="#7296a2" stroke-width="5"/>
+    <ellipse cx="120" cy="85" rx="54" ry="48" fill="#e4f2ee" stroke="#7296a2" stroke-width="6"/>
+    <path d="M72 75 L80 47 L160 47 L168 75 L147 66 L120 79 L93 66Z" fill="#547d91" stroke="#345b72" stroke-width="5"/>
+    <circle cx="101" cy="88" r="6" fill="#2b4850"/><circle cx="139" cy="88" r="6" fill="#2b4850"/>
+    <ellipse cx="120" cy="106" rx="24" ry="15" fill="#fff"/><path d="M112 100 L128 100 L120 109Z" fill="#304e56"/>
+    <path d="M74 151 L120 130 L166 151 L155 192 L120 212 L85 192Z" fill="#628b9f" stroke="#c5e8e9" stroke-width="5"/>`,
+  "ice-dragon": `
+    <g class="boss-motion" fill="#709fbf" stroke="#a8e8f4" stroke-width="5">
+      <path d="M91 126 Q46 45 12 55 L28 157 L71 144Z"/><path d="M149 126 Q194 45 228 55 L212 157 L169 144Z"/>
+    </g>
+    <path d="M89 140 Q63 187 86 228 L154 228 Q177 187 151 140Z" fill="#5a89a9" stroke="#c5eff5" stroke-width="6"/>
+    <path d="M84 79 L70 25 L105 53 L120 34 L135 53 L170 25 L156 79 L154 121 L120 147 L86 121Z" fill="#8fc2d6" stroke="#d6f8f8" stroke-width="6"/>
+    <path d="M85 91 L107 99 M155 91 L133 99" stroke="#365d7e" stroke-width="8"/>
+    <circle cx="102" cy="97" r="5" fill="#e3ffff"/><circle cx="138" cy="97" r="5" fill="#e3ffff"/>
+    <path d="M99 117 L120 132 L141 117 L135 139 L120 146 L105 139Z" fill="#426d89"/>
+    <path d="M101 167 L120 147 L139 167 L132 211 L120 220 L108 211Z" fill="#c3f4f7"/>`,
+  "giant-camel": `
+    <g class="boss-motion"><path d="M172 156 Q211 159 209 110" fill="none" stroke="#966b42" stroke-width="10" stroke-linecap="round"/></g>
+    <path d="M52 167 Q49 120 78 114 Q85 70 111 111 Q133 76 150 115 Q182 120 184 167 L176 224 L152 224 L145 183 L92 183 L85 224 L61 224Z" fill="#c99b65" stroke="#815c38" stroke-width="6"/>
+    <path d="M70 127 Q54 99 58 59 Q62 30 91 35 Q116 38 114 66 L109 117Z" fill="#d7ad79" stroke="#815c38" stroke-width="6"/>
+    <ellipse cx="79" cy="77" rx="31" ry="22" fill="#e9c796" stroke="#815c38" stroke-width="5"/>
+    <circle cx="83" cy="54" r="5" fill="#3b3028"/><path d="M57 81 Q73 91 90 81" fill="none" stroke="#815c38" stroke-width="4"/>
+    <path d="M103 135 L158 135 L165 165 L96 165Z" fill="#a44837" stroke="#edc578" stroke-width="5"/>
+    <path d="M110 145 L120 154 L130 145 L140 154 L150 145" fill="none" stroke="#f8d786" stroke-width="4"/>`,
+  rattlesnake: `
+    <g class="boss-motion"><path d="M162 194 Q212 177 204 117 L223 99" fill="none" stroke="#a47c42" stroke-width="16" stroke-linecap="round"/><circle cx="224" cy="95" r="13" fill="#e8c77d" stroke="#866536" stroke-width="5"/></g>
+    <path d="M56 207 Q29 190 48 170 Q67 150 112 160 Q157 170 150 192 Q145 210 102 207 Q80 205 84 190 Q88 181 106 185" fill="none" stroke="#715338" stroke-width="27" stroke-linecap="round"/>
+    <path d="M56 207 Q29 190 48 170 Q67 150 112 160 Q157 170 150 192 Q145 210 102 207 Q80 205 84 190 Q88 181 106 185" fill="none" stroke="#d2ae6c" stroke-width="18" stroke-linecap="round"/>
+    <path d="M78 164 Q72 138 84 110 L145 110 Q158 144 142 170Z" fill="#b08b50" stroke="#715338" stroke-width="6"/>
+    <path d="M68 77 Q74 45 116 45 Q158 45 164 77 L149 110 Q117 129 83 110Z" fill="#c9a567" stroke="#715338" stroke-width="6"/>
+    <path d="M81 76 L104 82 M151 76 L128 82" stroke="#59472f" stroke-width="7"/>
+    <circle cx="99" cy="83" r="5" fill="#e7d56f"/><circle cx="133" cy="83" r="5" fill="#e7d56f"/>
+    <path d="M107 103 L116 112 L125 103 M116 112 L116 124 L108 130 M116 124 L124 130" fill="none" stroke="#ad493c" stroke-width="4"/>`,
+  "sand-scorpion": `
+    <g class="boss-motion"><path d="M154 148 Q206 139 190 73 Q181 38 157 52 L165 69 Q181 64 178 83 Q179 111 150 115" fill="none" stroke="#a75e38" stroke-width="18"/><path d="M158 46 L144 32 L149 66Z" fill="#f0c275"/></g>
+    <ellipse cx="120" cy="160" rx="55" ry="49" fill="#c5824b" stroke="#7b452e" stroke-width="6"/>
+    <path d="M72 143 Q38 120 34 158 L14 145 Q0 159 19 177 Q34 185 50 176 L72 181 M168 143 Q202 120 206 158 L226 145 Q240 159 221 177 Q206 185 190 176 L168 181" fill="#b86e40" stroke="#7b452e" stroke-width="7"/>
+    <path d="M77 181 L49 208 M91 196 L75 225 M163 181 L191 208 M149 196 L165 225" stroke="#8b5033" stroke-width="9" stroke-linecap="round"/>
+    <path d="M83 134 Q120 114 157 134 L148 161 L92 161Z" fill="#e2a35f"/><circle cx="103" cy="140" r="5" fill="#342b25"/><circle cx="137" cy="140" r="5" fill="#342b25"/>`,
+  "pharaoh-guardian": `
+    <g class="boss-motion" fill="#bd9148" stroke="#67462f" stroke-width="6"><path d="M70 135 L37 155 L24 212 L56 216 L80 168Z"/><path d="M170 135 L203 155 L216 212 L184 216 L160 168Z"/></g>
+    <path d="M71 125 L88 111 L152 111 L169 125 L161 220 L79 220Z" fill="#d5ae66" stroke="#755536" stroke-width="6"/>
+    <path d="M70 82 L57 30 L96 57 Q120 45 144 57 L183 30 L170 82 L159 120 L120 139 L81 120Z" fill="#4f6473" stroke="#c89d51" stroke-width="7"/>
+    <path d="M76 77 L98 84 M164 77 L142 84" stroke="#ead28e" stroke-width="7"/>
+    <path d="M100 97 L140 97 L135 118 L120 128 L105 118Z" fill="#d5af6c"/>
+    <path d="M93 158 L120 140 L147 158 L120 178Z" fill="#54879a" stroke="#f1d77d" stroke-width="5"/>
+    <path d="M79 191 L161 191 M85 205 L155 205" stroke="#826544" stroke-width="5"/>`,
+  "sand-wyrm": `
+    <g class="boss-motion" fill="#b9783f" stroke="#70442f" stroke-width="6">
+      <path d="M80 181 Q30 154 27 101 Q51 124 76 122 L96 151Z"/><path d="M160 181 Q210 154 213 101 Q189 124 164 122 L144 151Z"/>
+    </g>
+    <path d="M83 236 Q69 200 75 160 Q79 121 120 105 Q161 121 165 160 Q171 200 157 236Z" fill="#c99051" stroke="#73482f" stroke-width="7"/>
+    <path d="M91 177 Q120 165 149 177 M88 197 Q120 187 152 197 M88 217 Q120 209 152 217" fill="none" stroke="#ecbf75" stroke-width="6"/>
+    <path d="M67 89 Q68 31 120 24 Q172 31 173 89 L161 139 L79 139Z" fill="#d7a564" stroke="#73482f" stroke-width="7"/>
+    <path d="M80 78 L103 88 M160 78 L137 88" stroke="#73482f" stroke-width="8"/>
+    <circle cx="99" cy="86" r="5" fill="#ffef9d"/><circle cx="141" cy="86" r="5" fill="#ffef9d"/>
+    <ellipse cx="120" cy="113" rx="35" ry="28" fill="#58382d" stroke="#f1c47b" stroke-width="5"/>
+    <path d="M91 103 L101 117 L108 100 M149 103 L139 117 L132 100 M94 126 L105 114 L111 131 M146 126 L135 114 L129 131" fill="#f8dfac"/>`,
+};
+const newBossAttacks = {
+  "giant-owl": { first: { name: "FEATHER STORM", shape: "area", count: 3, radius: 39, delay: 780 } },
+  "deer-king": { first: { name: "NATURE CHARGE", shape: "lane", delay: 800, size: 60 } },
+  "alpha-wolf": { first: { name: "PREDATOR RUSH", shape: "lane", delay: 660, size: 54 } },
+  "ancient-treant": { first: { name: "ROOT SLAM", shape: "area", count: 2, radius: 54, delay: 850 } },
+  "forest-titan": { first: { name: "TITAN SLAM", shape: "area", count: 1, radius: 70, delay: 950 }, second: { name: "FOREST FURY", shape: "area", count: 3, radius: 48, delay: 760 } },
+  "emperor-penguin": { first: { name: "ICE SLIDE", shape: "lane", delay: 780, size: 60 } },
+  "giant-seal": { first: { name: "SNOW WAVE", shape: "lane", delay: 850, size: 76 } },
+  "snow-fox-spirit": { first: { name: "SPIRIT DASH", shape: "area", count: 2, radius: 42, delay: 700 } },
+  "polar-bear-warlord": { first: { name: "GLACIER SMASH", shape: "area", count: 1, radius: 65, delay: 900 } },
+  "ice-dragon": { first: { name: "FROST BREATH", shape: "lane", delay: 850, size: 90 }, second: { name: "FROZEN STORM", shape: "area", count: 3, radius: 49, delay: 760 } },
+  "giant-camel": { first: { name: "DESERT CHARGE", shape: "lane", delay: 800, size: 65 } },
+  rattlesnake: { first: { name: "POISON STRIKE", shape: "area", count: 1, radius: 55, delay: 720 } },
+  "sand-scorpion": { first: { name: "TAIL SLAM", shape: "area", count: 2, radius: 48, delay: 800 } },
+  "pharaoh-guardian": { first: { name: "CURSE BLAST", shape: "area", count: 1, radius: 68, delay: 900 } },
+  "sand-wyrm": { first: { name: "BURROW STRIKE", shape: "area", count: 1, radius: 65, delay: 850 }, second: { name: "SANDSTORM FURY", shape: "lane", delay: 760, size: 100 } },
+};
+const newBossVictories = {
+  "giant-owl": "The woods fall quiet.", "deer-king": "The grove is at peace.",
+  "alpha-wolf": "The pack retreats.", "ancient-treant": "The roots settle.",
+  "forest-titan": "Wildwood's heart is free.", "emperor-penguin": "The frozen coast is clear.",
+  "giant-seal": "Calm returns to the bay.", "snow-fox-spirit": "The winter spirit rests.",
+  "polar-bear-warlord": "The stronghold is yours.", "ice-dragon": "The frost begins to thaw.",
+  "giant-camel": "The crossing is clear.", rattlesnake: "The dunes are safe.",
+  "sand-scorpion": "The pit falls silent.", "pharaoh-guardian": "The temple yields its secrets.",
+  "sand-wyrm": "The desert empire is at peace.",
+};
+function newBossSvg(style, context) {
+  const gradient = `boss-shading-${style}-${context}`;
+  const mask = `boss-mask-${style}-${context}`;
+  const art = newBossArtwork[style];
+  return `<svg viewBox="0 0 240 260" role="presentation">
+    <defs>
+      <linearGradient id="${gradient}" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".36"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#081320" stop-opacity=".38"/>
+      </linearGradient>
+      <mask id="${mask}" style="mask-type:alpha">${art}</mask>
+    </defs>
+    ${art}
+    <rect width="240" height="260" fill="url(#${gradient})" mask="url(#${mask})"/>
+  </svg>`;
+}
+let newBossAttackCount = 0;
+const futureHeroArt = {
+  owl: {
+    fur: "#bd8f65", shade: "#694d42", light: "#f6dbac",
+    back: '<path d="M45 113 Q13 111 18 153 Q32 170 52 146 M115 113 Q147 111 142 153 Q128 170 108 146" fill="#9a7056"/>',
+    ears: '<path d="M45 62 L42 27 L66 42 M115 62 L118 27 L94 42" fill="#9a7056"/>',
+    face: '<ellipse cx="64" cy="69" rx="14" ry="16" fill="#f6dbac"/><ellipse cx="96" cy="69" rx="14" ry="16" fill="#f6dbac"/><path d="M74 81 L86 81 L80 91 Z" fill="#e6a747"/>',
+  },
+  deer: {
+    fur: "#c89264", shade: "#805b47", light: "#f5d6af",
+    back: '<path d="M43 149 Q20 151 25 168 Q33 175 46 163" fill="#f5d6af"/>',
+    ears: '<path d="M52 48 L45 20 M45 29 L34 20 M45 29 L55 18 M108 48 L115 20 M115 29 L126 20 M115 29 L105 18" fill="none" stroke-width="5"/><path d="M48 53 Q25 35 26 58 L47 70 M112 53 Q135 35 134 58 L113 70" fill="#c89264"/>',
+    face: '<ellipse cx="80" cy="83" rx="20" ry="11" fill="#f5d6af"/><path d="M76 78 L84 78 L80 84 Z" fill="#694d42"/>',
+  },
+  raccoon: {
+    fur: "#96a2a3", shade: "#485b64", light: "#e9e9d8",
+    back: '<path d="M45 143 Q15 123 12 153 Q13 174 38 173" fill="#7c8b91"/><path d="M17 141 L33 150 M14 153 L29 162" fill="none" stroke="#45545d" stroke-width="6"/>',
+    ears: '<path d="M43 57 L40 28 L63 42 M117 57 L120 28 L97 42" fill="#7c8b91"/>',
+    face: '<path d="M48 65 Q60 51 77 65 L77 78 Q60 85 48 73 M112 65 Q100 51 83 65 L83 78 Q100 85 112 73" fill="#48535a"/><ellipse cx="80" cy="85" rx="17" ry="9" fill="#e9e9d8"/>',
+  },
+  beaver: {
+    fur: "#a87750", shade: "#624737", light: "#e3bc8c",
+    back: '<path d="M48 143 Q15 130 13 154 Q12 183 49 177 Z" fill="#6a5142"/><path d="M21 150 L38 168 M19 161 L29 172 M32 143 L43 154" fill="none" stroke="#a27e60" stroke-width="2"/>',
+    ears: '<circle cx="47" cy="48" r="12" fill="#a87750"/><circle cx="113" cy="48" r="12" fill="#a87750"/>',
+    face: '<ellipse cx="80" cy="81" rx="22" ry="11" fill="#e3bc8c"/><path d="M73 87 L73 99 L80 99 L80 88 M80 88 L80 99 L87 99 L87 87" fill="#fff5df"/>',
+  },
+  hedgehog: {
+    fur: "#bf9a79", shade: "#644d43", light: "#f6dcc0",
+    back: '<path d="M35 116 L19 95 L34 93 L20 75 L36 73 L28 54 L48 57 L57 42 L104 42 L114 57 L132 54 L124 73 L140 75 L126 93 L141 95 L125 116 Z" fill="#755447"/>',
+    ears: '<circle cx="48" cy="54" r="10" fill="#d2a787"/><circle cx="112" cy="54" r="10" fill="#d2a787"/>',
+    face: '<ellipse cx="80" cy="83" rx="23" ry="12" fill="#f6dcc0"/><circle cx="80" cy="80" r="4" fill="#513a34"/>',
+  },
+  penguin: {
+    fur: "#536c7d", shade: "#304757", light: "#f4f4e9",
+    back: '<path d="M42 110 Q16 114 23 155 L48 141 M118 110 Q144 114 137 155 L112 141" fill="#536c7d"/>',
+    ears: "",
+    face: '<ellipse cx="80" cy="74" rx="32" ry="26" fill="#f4f4e9"/><path d="M71 80 L89 80 L80 91 Z" fill="#efa842"/>',
+  },
+  seal: {
+    fur: "#a8c9cd", shade: "#56818b", light: "#e6f4ee",
+    back: '<path d="M49 148 Q18 158 24 179 Q43 180 58 165 M111 148 Q142 158 136 179 Q117 180 102 165" fill="#82afb7"/>',
+    ears: "",
+    face: '<ellipse cx="80" cy="83" rx="21" ry="12" fill="#e6f4ee"/><path d="M58 82 L39 78 M58 88 L38 89 M102 82 L121 78 M102 88 L122 89" fill="none" stroke-width="2"/><circle cx="80" cy="80" r="4" fill="#385a65"/>',
+  },
+  "snow-fox": {
+    fur: "#e5f0ec", shade: "#86a2ad", light: "#ffffff",
+    back: '<path d="M46 139 Q12 125 15 158 Q20 183 48 168 Z" fill="#e5f0ec"/><path d="M15 154 Q11 177 33 175 L38 168 Q26 169 15 154" fill="#fff" stroke="none"/>',
+    ears: '<path d="M43 59 L37 19 L65 43 M117 59 L123 19 L95 43" fill="#e5f0ec"/><path d="M44 48 L43 32 L55 42 M116 48 L117 32 L105 42" fill="#e6c6c6" stroke="none"/>',
+    face: '<path d="M51 79 Q80 100 109 79 Q102 97 80 99 Q58 97 51 79" fill="#fff"/><circle cx="80" cy="82" r="4" fill="#536b75"/>',
+  },
+  "polar-bear": {
+    fur: "#e1ece6", shade: "#8caab1", light: "#ffffff",
+    back: '<circle cx="43" cy="149" r="10" fill="#e1ece6"/>',
+    ears: '<circle cx="46" cy="45" r="14" fill="#e1ece6"/><circle cx="114" cy="45" r="14" fill="#e1ece6"/><circle cx="46" cy="45" r="6" fill="#b9c9c6" stroke="none"/><circle cx="114" cy="45" r="6" fill="#b9c9c6" stroke="none"/>',
+    face: '<ellipse cx="80" cy="83" rx="22" ry="12" fill="#fff"/><path d="M73 80 Q80 75 87 80 L83 86 L77 86 Z" fill="#506c75"/>',
+  },
+  reindeer: {
+    fur: "#a97d5b", shade: "#6b4c3b", light: "#ecd2af",
+    back: '<path d="M42 148 Q21 153 28 168 L46 162" fill="#ecd2af"/>',
+    ears: '<path d="M52 49 L41 19 L29 14 M41 19 L36 6 M42 27 L27 23 M108 49 L119 19 L131 14 M119 19 L124 6 M118 27 L133 23" fill="none" stroke-width="6"/><path d="M50 54 Q26 40 29 62 L48 70 M110 54 Q134 40 131 62 L112 70" fill="#a97d5b"/>',
+    face: '<ellipse cx="80" cy="83" rx="21" ry="12" fill="#ecd2af"/><ellipse cx="80" cy="80" rx="5" ry="4" fill="#624737"/>',
+  },
+  camel: {
+    fur: "#d8aa71", shade: "#916744", light: "#f4d8a6",
+    back: '<path d="M42 122 Q42 90 60 101 Q67 83 80 102 Q96 84 106 103 Q120 98 118 126" fill="#bf8e5c"/>',
+    ears: '<path d="M48 53 Q31 34 31 58 L48 69 M112 53 Q129 34 129 58 L112 69" fill="#d8aa71"/>',
+    face: '<ellipse cx="80" cy="84" rx="23" ry="13" fill="#f4d8a6"/><path d="M72 82 L75 82 M85 82 L88 82" fill="none" stroke-width="4"/>',
+  },
+  "horned-lizard": {
+    fur: "#c89d6b", shade: "#826148", light: "#f3d9a8",
+    back: '<path d="M43 130 L19 118 L34 143 L17 151 L45 157 M117 130 L141 118 L126 143 L143 151 L115 157" fill="#c89d6b"/>',
+    ears: '<path d="M45 56 L31 31 L51 43 L56 24 L67 40 M115 56 L129 31 L109 43 L104 24 L93 40" fill="#c89d6b"/>',
+    face: '<ellipse cx="80" cy="83" rx="23" ry="11" fill="#f3d9a8"/><path d="M60 51 L65 55 M100 51 L95 55" stroke-width="3"/>',
+  },
+  "fennec-fox": {
+    fur: "#efd099", shade: "#ac825a", light: "#fff1d2",
+    back: '<path d="M46 140 Q11 127 14 158 Q19 184 49 168 Z" fill="#efd099"/><path d="M14 156 Q12 178 31 176 L37 168 Q24 169 14 156" fill="#fff1d2" stroke="none"/>',
+    ears: '<path d="M45 61 Q20 39 25 5 Q55 12 66 44 M115 61 Q140 39 135 5 Q105 12 94 44" fill="#efd099"/><path d="M43 48 Q32 29 32 17 Q48 21 55 42 M117 48 Q128 29 128 17 Q112 21 105 42" fill="#eebdb0" stroke="none"/>',
+    face: '<ellipse cx="80" cy="83" rx="20" ry="10" fill="#fff1d2"/><circle cx="80" cy="80" r="4" fill="#795641"/>',
+  },
+  "desert-scorpion": {
+    fur: "#db9663", shade: "#8b503b", light: "#f5c69a",
+    back: '<path d="M109 138 Q147 125 137 89 Q132 73 144 62 Q158 49 144 37 L132 44 L140 52 Q121 58 122 79 Q128 113 108 117" fill="#c7784f"/><path d="M43 123 Q14 113 18 139 Q22 151 39 143 M117 123 Q146 113 142 139 Q138 151 121 143" fill="#db9663"/>',
+    ears: "",
+    face: '<path d="M60 84 Q80 94 100 84" fill="none" stroke-width="3"/><path d="M49 59 L66 62 M111 59 L94 62" fill="none" stroke-width="4"/>',
+  },
+  rattlesnake: {
+    fur: "#bfad72", shade: "#77643e", light: "#e8d7a3",
+    back: '<path d="M47 140 Q5 133 16 168 Q24 190 58 175 M114 145 Q142 130 138 109" fill="none" stroke="#77643e" stroke-width="17"/><path d="M47 140 Q5 133 16 168 Q24 190 58 175 M114 145 Q142 130 138 109" fill="none" stroke="#bfad72" stroke-width="10"/><circle cx="138" cy="104" r="8" fill="#e8c66c"/>',
+    ears: "",
+    face: '<path d="M53 54 L65 59 M107 54 L95 59" fill="none" stroke-width="4"/><path d="M70 84 Q80 89 90 84 M80 89 L80 97 L75 101 M80 97 L85 101" fill="none" stroke-width="2"/>',
+  },
+};
+const profileStorageKey = "animal-crush-profile-v1";
+let profile = null;
+let pendingReward = null;
+let rewardedCombatSession = -1;
+let collectionReturn = "menu";
+let selectionMode = "start";
+
+function createFutureHeroTemplates() {
+  for (const [id, art] of Object.entries(futureHeroArt)) {
+    const template = document.createElement("template");
+    template.id = `hero-${id}`;
+    template.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="hero-art hero-art--future hero-art--${id}" viewBox="0 0 160 210" aria-hidden="true">
+      <g class="hero-tail" stroke="${art.shade}" stroke-width="3" stroke-linejoin="round">${art.back}</g>
+      <g class="hero-body" stroke="${art.shade}" stroke-width="3" stroke-linejoin="round">
+        <path d="M55 153 L48 185 Q48 198 64 198 L77 193 L80 174 L83 193 L96 198 Q112 198 112 185 L105 153" fill="${art.fur}"/>
+        <ellipse cx="80" cy="130" rx="42" ry="47" fill="${art.fur}"/>
+        <ellipse cx="80" cy="138" rx="23" ry="28" fill="${art.light}" stroke="none"/>
+        <path class="hero-arm hero-arm-left" d="M49 110 Q31 112 28 145 L33 164 Q40 170 49 162 L59 137" fill="${art.fur}"/>
+        <path class="hero-arm hero-arm-right" d="M111 110 Q129 112 132 145 L127 164 Q120 170 111 162 L101 137" fill="${art.fur}"/>
+        <g class="hero-head">
+          <g class="hero-ears">${art.ears}</g>
+          <ellipse cx="80" cy="68" rx="37" ry="32" fill="${art.fur}"/>
+          ${art.face}
+          <g class="hero-eyes" fill="#263e43" stroke="none"><ellipse cx="65" cy="68" rx="4" ry="6"/><ellipse cx="95" cy="68" rx="4" ry="6"/><circle cx="66" cy="66" r="1.5" fill="#fff"/><circle cx="96" cy="66" r="1.5" fill="#fff"/></g>
+        </g>
+      </g>
+    </svg>`;
+    document.body.append(template);
+  }
+}
+
+function newProfile() {
+  return {
+    version: 1, playerName: "", coins: 0, owned: ["gecko"], selected: "gecko",
+    aquaUnlocked: false, wildwoodUnlocked: false, arcticUnlocked: false,
+    desertUnlocked: false, clownGiftClaimed: false,
+  };
+}
+
+function validProfile(value) {
+  return value && value.version === 1
+    && typeof value.playerName === "string" && value.playerName.length <= 24
+    && Number.isSafeInteger(value.coins) && value.coins >= 0
+    && Array.isArray(value.owned) && value.owned.includes("gecko")
+    && value.owned.every((id) => characterById.has(id) && rosterWorlds.find((world) => world.id === characterById.get(id).world).available)
+    && new Set(value.owned).size === value.owned.length
+    && value.owned.includes(value.selected)
+    && typeof value.aquaUnlocked === "boolean"
+    && typeof value.wildwoodUnlocked === "boolean"
+    && (value.arcticUnlocked === undefined || typeof value.arcticUnlocked === "boolean")
+    && (value.desertUnlocked === undefined || typeof value.desertUnlocked === "boolean")
+    && typeof value.clownGiftClaimed === "boolean"
+    && (!value.clownGiftClaimed || value.owned.includes("clown-fish"));
+}
+
+function showStorageError(message) {
+  const notice = document.querySelector("#storageNotice");
+  const host = pendingReward && !pendingReward.saved
+    ? document.querySelector("#victoryModal") : document.querySelector(".modal.open");
+  if (host) host.append(notice);
+  document.querySelector("#storageMessage").textContent = message;
+  notice.hidden = false;
+  setTimeout(() => {
+    if (!notice.hidden && notice.offsetParent !== null) {
+      document.querySelector("#storageRetry").focus({ preventScroll: true });
+    }
+  }, 200);
+}
+
+function loadProfile() {
+  try {
+    const saved = localStorage.getItem(profileStorageKey);
+    const loaded = saved === null ? newProfile() : JSON.parse(saved);
+    if (!validProfile(loaded)) throw new Error("The saved profile is invalid.");
+    profile = {
+      ...loaded,
+      arcticUnlocked: loaded.arcticUnlocked === undefined ? false : loaded.arcticUnlocked,
+      desertUnlocked: loaded.desertUnlocked === undefined ? false : loaded.desertUnlocked,
+    };
+    document.querySelector("#storageNotice").hidden = true;
+    return true;
+  } catch (error) {
+    console.error("Could not load Animal Crush profile:", error);
+    showStorageError("Your profile could not be loaded. Check browser storage and retry; it has not been overwritten.");
+    return false;
+  }
+}
+
+function saveProfile(next) {
+  if (!validProfile(next)) {
+    showStorageError("The profile could not be saved because its data is invalid.");
+    return false;
+  }
+  try {
+    localStorage.setItem(profileStorageKey, JSON.stringify(next));
+  } catch (error) {
+    console.error("Could not save Animal Crush profile:", error);
+    showStorageError("Your progress could not be saved. Check browser storage and retry.");
+    return false;
+  }
+  profile = next;
+  document.querySelector("#storageNotice").hidden = true;
+  updateProfileUI();
+  return true;
+}
+
+function updateProfileUI() {
+  document.querySelectorAll("[data-coin-balance]").forEach((element) => {
+    element.textContent = `${profile.coins} COINS`;
+  });
+  document.querySelector("#profilePlayerName").textContent = profile.playerName;
+  document.querySelector("#menuGreeting").textContent = profile.playerName
+    ? `Welcome back, ${profile.playerName}.`
+    : "Choose your champion. Explore the worlds.";
+  document.querySelector("#victoryPlayer").textContent = profile.playerName;
+}
 
 function currentWorld() {
   return worldConfigs[state.worldIndex];
@@ -190,6 +658,9 @@ const els = {
   mapCanvas: document.querySelector("#mapCanvas"),
   mapLocation: document.querySelector("#mapLocation"),
   regionName: document.querySelector("#regionName"),
+  hudWorld: document.querySelector("#hudWorld"),
+  hudRegion: document.querySelector("#hudRegion"),
+  hudPortrait: document.querySelector("#hudPortrait"),
   floorCount: document.querySelector("#floorCount"),
   mapHint: document.querySelector("#mapHint"),
   riftWarning: document.querySelector("#riftWarning"),
@@ -212,6 +683,7 @@ const els = {
   levelValue: document.querySelector("#levelValue"),
   exitFight: document.querySelector("#exitFightButton"),
   bossIntro: document.querySelector("#bossIntroBanner"),
+  bossIntroArt: document.querySelector("#bossIntroArt"),
   bossIntroTitle: document.querySelector("#bossIntroTitle"),
   bossIntroSubtitle: document.querySelector("#bossIntroSubtitle"),
   worldTransition: document.querySelector("#worldTransition"),
@@ -241,8 +713,14 @@ const els = {
 const mapInput = { x: 0, y: 0 };
 const fightInput = { x: 0, y: 0 };
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const characterIdleSpeeds = { gecko: 2.8, giraffe: 1.15, tiger: 1.6, wolf: 2, bear: 0.9 };
+const characterIdleSpeeds = {
+  gecko: 2.8, giraffe: 1.15, tiger: 1.6, wolf: 2, bear: 0.9,
+  "clown-fish": 3, dolphin: 1.6, "sea-turtle": 1, octopus: 1.5, "shark-pup": 2,
+};
+for (const id of Object.keys(futureHeroArt)) characterIdleSpeeds[id] = 1.5;
 const characterIdleSway = { giraffe: 0.025, tiger: 0.008, wolf: 0.014, bear: 0.005 };
+const aquaCharacters = new Set(["clown-fish", "dolphin", "sea-turtle", "octopus", "shark-pup"]);
+const futureMapSprites = new Map();
 const pressedKeys = new Set();
 const mapPosition = { x: 0, z: 1.4 };
 const mapFacing = { x: 0, z: -1 };
@@ -271,16 +749,29 @@ function updateUI() {
   els.enemyLevel.textContent = `LV.${state.enemyLevel}`;
   const enemyStyle = currentBossStyle();
   els.enemy.dataset.boss = enemyStyle;
+  els.arena.dataset.boss = enemyStyle;
+  const newArt = newBossArtwork[enemyStyle];
+  els.arena.classList.toggle("new-campaign-arena", Boolean(newArt));
+  const artHost = els.enemy.querySelector(".new-boss-art");
+  if (newArt && artHost.dataset.boss !== enemyStyle) {
+    artHost.innerHTML = newBossSvg(enemyStyle, "arena");
+    artHost.dataset.boss = enemyStyle;
+  }
+  els.enemy.classList.toggle("new-campaign-boss", Boolean(newArt));
   for (const style of enemyStyles) {
     els.enemy.parentElement.classList.toggle(`${style}-boss`, enemyStyle === style);
   }
   els.exitFight.disabled = state.gameOver || state.enemyHp <= 0;
   els.enemy.setAttribute("aria-label", enemyNames[currentBossIndex()]);
   els.playerLevel.textContent = `LV.${state.level}`;
-  els.playerName.textContent = state.characterName;
-  if (els.player.dataset.character !== state.character || !els.playerArt.firstElementChild) {
+  els.playerName.textContent = profile && profile.playerName
+    ? `${profile.playerName} · ${state.characterName}`
+    : state.characterName;
+  els.playerName.title = els.playerName.textContent;
+  if (els.player.dataset.character !== state.character || !els.playerArt.firstElementChild || !els.hudPortrait.firstElementChild) {
     const template = document.getElementById(`hero-${state.character}`);
     els.playerArt.replaceChildren(template.content.cloneNode(true));
+    els.hudPortrait.replaceChildren(template.content.cloneNode(true));
   }
   els.player.dataset.character = state.character;
   els.levelValue.textContent = state.level;
@@ -325,8 +816,11 @@ function setExploring(exploring) {
 function updateMapHud() {
   const world = currentWorld();
   const bossName = enemyNames[currentBossIndex()];
+  const region = currentRegionName();
+  els.hudWorld.textContent = world.name;
+  els.hudRegion.textContent = region === world.name ? "" : region;
   els.mapLocation.textContent = world.name;
-  els.regionName.textContent = world.id === "aqua-land" ? currentRegionName() : "";
+  els.regionName.textContent = world.id === "mosswood" ? "" : region;
   els.floorCount.textContent = isGateEncounter()
     ? `${bossName} ${state.worldEncounter + 1} / ${world.gateCount}`
     : bossName;
@@ -337,18 +831,18 @@ function updateMapHud() {
   } else {
     els.mapHint.innerHTML = world.id === "mosswood"
       ? 'FOUR GUARDIANS DEFEATED <span>·</span> FACE THE KING DEVIL'
-      : 'FOUR REGIONS CLEARED <span>·</span> FACE THE MOSASAURUS';
+      : `FOUR REGIONS CLEARED <span>·</span> FACE THE ${bossName}`;
   }
   els.mapView.setAttribute(
     "aria-label",
     world.id === "mosswood"
-      ? "Four named fights and King Devil at the portal on the Mosswood trail"
+      ? "Four named fights and King Devil at the portal on the Devil's Playground trail"
       : `${world.name}: ${currentRegionName()} exploration`,
   );
   els.mapCanvas.setAttribute(
     "aria-label",
     world.id === "mosswood"
-      ? "The Mosswood trail, four named enemies, and King Devil at the portal"
+      ? "The Devil's Playground trail, four named enemies, and King Devil at the portal"
       : `${world.name} world path; current objective ${bossName}`,
   );
 }
@@ -367,7 +861,7 @@ function resizeMapCanvas() {
   mapContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   mapWidth = bounds.width;
   mapHeight = bounds.height;
-  mapScale = mapHeight * mapZoom;
+  mapScale = mapHeight * mapZoom * (mapWidth / mapHeight >= 1.4 ? 0.9 : 1);
 }
 
 function projectWorld(x, y, z) {
@@ -501,7 +995,7 @@ function drawGround(theme) {
 }
 
 function floorObjects() {
-  if (currentWorld().id === "aqua-land") {
+  if (currentWorld().id !== "mosswood") {
     return [
       ...currentWorld().stopPositions.map((z, index) => ({ type: "stop", x: 0, z, number: index + 1 })),
       { type: "rift", x: 0, z: currentWorld().portalZ },
@@ -1635,6 +2129,14 @@ function drawCreature() {
   mapContext.fillStyle = "rgba(10, 25, 30, .34)";
   mapContext.fill();
 
+  if (futureHeroArt[state.character]) {
+    drawFutureCreature(cx, footY, size, idleTime);
+    return;
+  }
+  if (aquaCharacters.has(state.character)) {
+    drawAquaCreature(cx, footY, size, idleTime);
+    return;
+  }
   if (state.character !== "gecko") {
     drawSelectedCreature(cx, footY, size, idleTime);
     return;
@@ -1750,6 +2252,121 @@ function drawCreature() {
     }
   }
 
+  mapContext.restore();
+}
+
+function drawFutureCreature(x, footY, size, idleTime) {
+  const character = state.character;
+  let sprite = futureMapSprites.get(character);
+  if (!sprite) {
+    const artwork = document.getElementById(`hero-${character}`).content.firstElementChild;
+    const svg = new XMLSerializer().serializeToString(artwork);
+    sprite = new Image();
+    sprite.onerror = () => console.error(`Could not render map artwork for ${character}.`);
+    sprite.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    futureMapSprites.set(character, sprite);
+  }
+  if (!sprite.complete || !sprite.naturalWidth) return;
+  mapContext.save();
+  mapContext.translate(x, footY);
+  mapContext.scale(mapFacing.x < 0 ? -1 : 1, 1);
+  if (idleTime) mapContext.rotate(Math.sin(idleTime * 1.5) * 0.025);
+  mapContext.drawImage(sprite, -size * 0.62, -size * 1.65, size * 1.24, size * 1.65);
+  mapContext.restore();
+}
+
+function drawAquaCreature(x, footY, size, idleTime) {
+  const colors = {
+    "clown-fish": ["#f78a32", "#943d2b", "#fff5db"],
+    dolphin: ["#79c3d6", "#3a758b", "#e0f6f3"],
+    "sea-turtle": ["#82c28b", "#346b5d", "#c5e1a1"],
+    octopus: ["#bf86d9", "#6f4a8f", "#f4d0f0"],
+    "shark-pup": ["#86a9bf", "#45677b", "#e7f2ef"],
+  };
+  const [base, outline, light] = colors[state.character];
+  const motion = idleTime ? Math.sin(idleTime * characterIdleSpeeds[state.character]) : 0;
+  mapContext.save();
+  mapContext.translate(x, footY);
+  mapContext.scale(mapFacing.x < 0 ? -size : size, size);
+  mapContext.lineJoin = "round";
+  mapContext.lineCap = "round";
+  mapContext.lineWidth = 0.045;
+  mapContext.strokeStyle = outline;
+  const ellipse = (cx, cy, rx, ry, fill) => {
+    mapContext.beginPath();
+    mapContext.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    mapContext.fillStyle = fill;
+    mapContext.fill();
+    mapContext.stroke();
+  };
+  const shape = (points, fill) => {
+    mapContext.beginPath();
+    mapContext.moveTo(points[0][0], points[0][1]);
+    for (const point of points.slice(1)) mapContext.lineTo(point[0], point[1]);
+    mapContext.closePath();
+    mapContext.fillStyle = fill;
+    mapContext.fill();
+    mapContext.stroke();
+  };
+  const eye = (cx, cy) => {
+    ellipse(cx, cy, 0.075, 0.095, "#fff");
+    ellipse(cx + 0.015, cy, 0.03, 0.055, "#253e4a");
+  };
+
+  if (state.character === "clown-fish") {
+    shape([[-0.35, -0.83], [-0.76, -1.08 + motion * 0.06], [-0.68, -0.78], [-0.76, -0.53 + motion * 0.06], [-0.34, -0.65]], base);
+    shape([[-0.2, -1.04], [-0.12, -1.29], [0.15, -1.04]], base);
+    ellipse(0, -0.8, 0.49, 0.38, base);
+    mapContext.strokeStyle = outline;
+    mapContext.lineWidth = 0.18;
+    for (const stripe of [-0.16, 0.13]) {
+      mapContext.beginPath(); mapContext.moveTo(stripe, -1.15); mapContext.quadraticCurveTo(stripe - 0.08, -0.8, stripe, -0.45); mapContext.stroke();
+    }
+    mapContext.strokeStyle = light;
+    mapContext.lineWidth = 0.11;
+    for (const stripe of [-0.16, 0.13]) {
+      mapContext.beginPath(); mapContext.moveTo(stripe, -1.15); mapContext.quadraticCurveTo(stripe - 0.08, -0.8, stripe, -0.45); mapContext.stroke();
+    }
+    mapContext.strokeStyle = outline; mapContext.lineWidth = 0.045;
+    ellipse(0.02, -0.67 + motion * 0.025, 0.15, 0.11, base);
+    eye(0.31, -0.88);
+  } else if (state.character === "sea-turtle") {
+    shape([[-0.32, -0.65], [-0.67, -0.82 + motion * 0.06], [-0.67, -0.54], [-0.34, -0.46]], base);
+    shape([[0.32, -0.65], [0.67, -0.82 - motion * 0.06], [0.67, -0.54], [0.34, -0.46]], base);
+    ellipse(0, -0.64, 0.43, 0.46, "#579477");
+    ellipse(0, -0.64, 0.31, 0.34, light);
+    shape([[-0.19, -0.72], [0, -0.87], [0.19, -0.72], [0.16, -0.54], [0, -0.42], [-0.16, -0.54]], "#89ba82");
+    ellipse(0, -1.19, 0.32, 0.27, base);
+    eye(-0.13, -1.21); eye(0.13, -1.21);
+  } else if (state.character === "octopus") {
+    mapContext.lineWidth = 0.16;
+    mapContext.strokeStyle = outline;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        mapContext.beginPath();
+        mapContext.moveTo(side * 0.16, -0.55);
+        mapContext.quadraticCurveTo(side * (0.36 + i * 0.1), -0.12 + motion * 0.04, side * (0.47 + i * 0.1), -0.25 + i * 0.07);
+        mapContext.stroke();
+      }
+    }
+    mapContext.lineWidth = 0.045; mapContext.strokeStyle = outline;
+    ellipse(0, -0.9, 0.39, 0.52, base);
+    eye(-0.15, -0.9); eye(0.15, -0.9);
+    mapContext.beginPath(); mapContext.arc(0, -0.73, 0.1, 0.15, Math.PI - 0.15); mapContext.stroke();
+  } else {
+    shape([[-0.16, -0.4], [-0.48, -0.12 + motion * 0.06], [-0.12, -0.15], [0, -0.29], [0.14, -0.15], [0.45, -0.12 - motion * 0.06], [0.16, -0.4]], base);
+    shape([[-0.3, -0.95], [-0.12, -1.4], [0.05, -0.95]], base);
+    ellipse(0, -0.78, 0.34, 0.57, base);
+    ellipse(0.05, -0.68, 0.22, 0.37, light);
+    shape([[-0.24, -0.76], [-0.61, -0.53 + motion * 0.04], [-0.28, -0.51]], base);
+    shape([[0.24, -0.76], [0.57, -0.53 - motion * 0.04], [0.28, -0.51]], base);
+    eye(0.15, -1.05);
+    if (state.character === "dolphin") {
+      shape([[0.21, -1.02], [0.48, -0.98], [0.25, -0.91]], base);
+    } else {
+      mapContext.beginPath(); mapContext.moveTo(0.04, -0.87); mapContext.lineTo(0.22, -0.87); mapContext.stroke();
+    }
+  }
   mapContext.restore();
 }
 
@@ -2151,12 +2768,351 @@ function drawMosswoodMap() {
   drawCreature();
 }
 
+const newWorldScenes = {
+  wildwood: {
+    palettes: [
+      ["#1c483c", "#32745a", "#143a2c", "#658d52", "#b4f08a"],
+      ["#305b3e", "#50815b", "#264b32", "#91a965", "#e7ee8b"],
+      ["#1c3840", "#32594d", "#172e2d", "#657a59", "#c5e1bc"],
+      ["#193b2e", "#355c3a", "#1a3225", "#698b4c", "#96ef81"],
+      ["#102d25", "#295a37", "#10271c", "#517c42", "#b4ff91"],
+    ],
+    decorations: ["tree", "mushroom", "ruin", "roots", "circle"],
+  },
+  "arctic-realm": {
+    palettes: [
+      ["#8cc6da", "#b7e5ed", "#488198", "#c5e7e8", "#ebffff"],
+      ["#669cb9", "#a9cfdb", "#35667f", "#aed5e1", "#d9faff"],
+      ["#5d789e", "#8db4c4", "#304d68", "#9ebfcd", "#ccf3ff"],
+      ["#426580", "#719fb7", "#25495d", "#8db7c7", "#c4efff"],
+      ["#263d61", "#577d9c", "#1a3650", "#7da6c1", "#b4f4ff"],
+    ],
+    decorations: ["glacier", "lake", "statue", "ruin", "cave"],
+  },
+  "desert-kingdom": {
+    palettes: [
+      ["#e6b16f", "#ce9458", "#ad6c3e", "#e7c686", "#fff1b1"],
+      ["#d99d57", "#bd7445", "#9a5932", "#e8ba75", "#ffe29a"],
+      ["#c98949", "#a95c39", "#81462c", "#dba96d", "#ffd77d"],
+      ["#bb8146", "#9f6339", "#70452f", "#d4aa70", "#ffdb80"],
+      ["#c38038", "#96502b", "#673623", "#d9a25c", "#ffe59b"],
+    ],
+    decorations: ["palm", "pyramid", "ruin", "statue", "dune", "oasis"],
+  },
+};
+
+function drawNewWorldDecoration(object, scene, theme) {
+  const p = projectWorld(object.x, 0, object.z);
+  const s = p.scale;
+  const kind = object.kind;
+  mapContext.save();
+  mapContext.translate(p.x, p.y);
+  mapContext.scale(s, s);
+  mapContext.lineJoin = "round";
+  mapContext.lineCap = "round";
+  mapContext.lineWidth = 0.045;
+  mapContext.strokeStyle = theme.accent;
+  if (scene === "wildwood") {
+    if (kind === "tree" || kind === "roots") {
+      mapContext.fillStyle = "#294330";
+      mapContext.beginPath();
+      mapContext.moveTo(-0.2, 0); mapContext.lineTo(-0.13, -1.65);
+      mapContext.lineTo(0.13, -1.65); mapContext.lineTo(0.22, 0); mapContext.closePath();
+      mapContext.fill();
+      mapContext.strokeStyle = "#759656";
+      for (const side of [-1, 1]) {
+        mapContext.beginPath(); mapContext.moveTo(0, -0.15);
+        mapContext.quadraticCurveTo(side * 0.32, -0.28, side * 0.62, 0);
+        mapContext.stroke();
+      }
+      mapContext.fillStyle = "#437c4b";
+      for (const [x, y, r] of [[-0.31, -1.55, 0.37], [0.28, -1.6, 0.4], [0, -1.88, 0.43]]) {
+        mapContext.beginPath(); mapContext.arc(x, y, r, 0, Math.PI * 2); mapContext.fill();
+      }
+      mapContext.fillStyle = "#bdf38a";
+      for (const [x, y] of [[-0.4, -1.5], [0.1, -1.9], [0.34, -1.5]]) {
+        mapContext.beginPath(); mapContext.arc(x, y, 0.045, 0, Math.PI * 2); mapContext.fill();
+      }
+    } else if (kind === "mushroom") {
+      for (const [x, size] of [[-0.2, 0.45], [0.24, 0.3]]) {
+        mapContext.fillStyle = "#c8dfa6"; mapContext.fillRect(x - size * 0.08, -size * 0.55, size * 0.16, size * 0.55);
+        mapContext.fillStyle = "#a9ed87"; mapContext.beginPath();
+        mapContext.ellipse(x, -size * 0.55, size * 0.4, size * 0.21, 0, Math.PI, 0);
+        mapContext.fill();
+      }
+    } else if (kind === "circle") {
+      mapContext.strokeStyle = "#b0d287";
+      mapContext.beginPath(); mapContext.ellipse(0, -0.07, 0.62, 0.15, 0, 0, Math.PI * 2); mapContext.stroke();
+      mapContext.fillStyle = "#668568";
+      for (const x of [-0.48, -0.16, 0.16, 0.48]) mapContext.fillRect(x - 0.055, -0.3, 0.11, 0.25);
+    } else {
+      mapContext.fillStyle = "#526e57";
+      for (const x of [-0.36, 0.05, 0.34]) {
+        mapContext.fillRect(x - 0.1, -0.7 - (x === 0.05 ? 0.2 : 0), 0.2, 0.7);
+        mapContext.strokeRect(x - 0.1, -0.7 - (x === 0.05 ? 0.2 : 0), 0.2, 0.7);
+      }
+    }
+  } else if (scene === "arctic-realm") {
+    mapContext.fillStyle = kind === "lake" ? "#8cc9df" : "#c2e9ee";
+    if (kind === "lake") {
+      mapContext.beginPath(); mapContext.ellipse(0, -0.06, 0.65, 0.13, 0, 0, Math.PI * 2); mapContext.fill();
+    } else if (kind === "statue") {
+      mapContext.beginPath(); mapContext.arc(0, -0.9, 0.2, 0, Math.PI * 2); mapContext.fill();
+      mapContext.beginPath(); mapContext.moveTo(-0.2, -0.65); mapContext.lineTo(0.2, -0.65);
+      mapContext.lineTo(0.3, 0); mapContext.lineTo(-0.3, 0); mapContext.closePath(); mapContext.fill(); mapContext.stroke();
+      mapContext.fillRect(-0.4, -0.06, 0.8, 0.08);
+    } else if (kind === "ruin") {
+      mapContext.fillRect(-0.48, -0.85, 0.18, 0.85); mapContext.fillRect(0.3, -0.85, 0.18, 0.85);
+      mapContext.fillRect(-0.55, -0.92, 1.1, 0.13);
+    } else if (kind === "cave") {
+      mapContext.beginPath(); mapContext.moveTo(-0.68, 0); mapContext.lineTo(-0.4, -0.95);
+      mapContext.lineTo(0.38, -1.05); mapContext.lineTo(0.68, 0); mapContext.closePath(); mapContext.fill();
+      mapContext.fillStyle = "#345d75";
+      mapContext.beginPath(); mapContext.arc(0, 0, 0.3, Math.PI, 0); mapContext.fill();
+    } else {
+      mapContext.beginPath(); mapContext.moveTo(-0.65, 0); mapContext.lineTo(-0.24, -0.95);
+      mapContext.lineTo(0.02, -0.56); mapContext.lineTo(0.36, -1.25);
+      mapContext.lineTo(0.68, 0); mapContext.closePath(); mapContext.fill(); mapContext.stroke();
+      mapContext.strokeStyle = "#75b5d1";
+      mapContext.beginPath(); mapContext.moveTo(-0.24, -0.95); mapContext.lineTo(-0.08, -0.15);
+      mapContext.moveTo(0.36, -1.25); mapContext.lineTo(0.2, -0.18); mapContext.stroke();
+    }
+  } else if (kind === "palm" || kind === "oasis") {
+    if (kind === "oasis") {
+      mapContext.fillStyle = "#6ab6ad"; mapContext.beginPath();
+      mapContext.ellipse(0, -0.05, 0.7, 0.16, 0, 0, Math.PI * 2); mapContext.fill();
+    }
+    mapContext.strokeStyle = "#79542e"; mapContext.lineWidth = 0.15;
+    mapContext.beginPath(); mapContext.moveTo(0, 0); mapContext.quadraticCurveTo(0.2, -0.65, 0, -1.2); mapContext.stroke();
+    mapContext.strokeStyle = "#67914a"; mapContext.lineWidth = 0.09;
+    for (const side of [-1, 1]) {
+      mapContext.beginPath(); mapContext.moveTo(0, -1.2);
+      mapContext.quadraticCurveTo(side * 0.35, -1.5, side * 0.6, -1.05); mapContext.stroke();
+    }
+  } else if (kind === "dune") {
+    mapContext.strokeStyle = "#f3ca87"; mapContext.lineWidth = 0.09;
+    mapContext.beginPath(); mapContext.moveTo(-0.7, -0.04);
+    mapContext.quadraticCurveTo(-0.15, -0.5, 0.65, -0.05); mapContext.stroke();
+    mapContext.beginPath(); mapContext.moveTo(-0.3, -0.01);
+    mapContext.quadraticCurveTo(0.2, -0.22, 0.7, 0); mapContext.stroke();
+  } else if (kind === "statue") {
+    mapContext.fillStyle = "#c4955c";
+    mapContext.fillRect(-0.5, -0.18, 1, 0.18);
+    mapContext.fillRect(-0.3, -0.67, 0.6, 0.49);
+    mapContext.beginPath(); mapContext.arc(0, -0.82, 0.2, 0, Math.PI * 2); mapContext.fill();
+    mapContext.strokeStyle = "#f6d393"; mapContext.strokeRect(-0.3, -0.67, 0.6, 0.49);
+  } else if (kind === "ruin") {
+    mapContext.fillStyle = "#c5965e";
+    mapContext.fillRect(-0.45, -0.86, 0.16, 0.86); mapContext.fillRect(0.29, -0.86, 0.16, 0.86);
+    mapContext.fillRect(-0.55, -0.94, 1.1, 0.14);
+  } else {
+    mapContext.fillStyle = kind === "statue" ? "#b88752" : "#d4a36a";
+    mapContext.beginPath(); mapContext.moveTo(-0.65, 0);
+    mapContext.lineTo(kind === "ruin" ? -0.48 : 0, kind === "ruin" ? -0.9 : -1.05);
+    mapContext.lineTo(kind === "ruin" ? 0.48 : 0.65, kind === "ruin" ? -0.9 : 0);
+    mapContext.lineTo(0.65, 0); mapContext.closePath(); mapContext.fill(); mapContext.stroke();
+  }
+  mapContext.restore();
+}
+
+function drawNewWorldGate(object, scene, theme) {
+  const base = projectWorld(object.x, 0, object.z);
+  const active = object.number === state.worldEncounter + 1;
+  const cleared = object.number <= state.worldEncounter;
+  const p = (x, y) => projectWorld(object.x + x, y, object.z);
+  const top = 1.35;
+  const scale = base.scale;
+  mapContext.save();
+  mapContext.globalAlpha *= cleared ? 0.42 : active ? 1 : 0.66;
+  mapContext.strokeStyle = theme.accent;
+  mapContext.fillStyle = theme.hill;
+  mapContext.lineWidth = Math.max(3, scale * 0.12);
+  mapContext.lineCap = "round";
+  if (active) { mapContext.shadowColor = theme.accent; mapContext.shadowBlur = Math.min(20, scale * 0.3); }
+  for (const side of [-1, 1]) {
+    mapContext.beginPath(); mapContext.moveTo(p(side * 0.65, 0).x, p(side * 0.65, 0).y);
+    mapContext.lineTo(p(side * 0.65, top).x, p(side * 0.65, top).y); mapContext.stroke();
+  }
+  mapContext.beginPath(); mapContext.moveTo(p(-0.65, top).x, p(-0.65, top).y);
+  mapContext.quadraticCurveTo(p(0, top + 0.5).x, p(0, top + 0.5).y, p(0.65, top).x, p(0.65, top).y);
+  mapContext.stroke();
+  mapContext.shadowBlur = 0;
+  mapContext.lineWidth = Math.max(2, scale * 0.05);
+  for (const side of [-1, 1]) {
+    const tip = p(side * 0.95, top + 0.45);
+    const crest = p(side * 0.3, top + 0.1);
+    if (scene === "wildwood" && object.number === 1) {
+      polygon([crest, tip, p(side * 0.8, top - 0.15), p(side * 0.45, top - 0.05)], "#b9d690", theme.accent);
+      const lantern = p(side * 0.7, 0.65);
+      mapContext.fillStyle = "#ffe49a"; mapContext.beginPath(); mapContext.arc(lantern.x, lantern.y, Math.max(2, scale * 0.08), 0, Math.PI * 2); mapContext.fill();
+    } else if (scene === "wildwood" && object.number === 2) {
+      mapContext.beginPath(); mapContext.moveTo(crest.x, crest.y); mapContext.lineTo(tip.x, tip.y);
+      mapContext.lineTo(p(side * 0.85, top + 0.7).x, p(side * 0.85, top + 0.7).y); mapContext.stroke();
+    } else if (scene === "wildwood" && object.number === 3) {
+      polygon([p(side * 0.52, top + 0.05), p(side * 0.83, top + 0.3), p(side * 0.88, top - 0.05), p(side * 0.7, top - 0.25)], "#869688", theme.accent);
+      for (let claw = 0; claw < 3; claw += 1) {
+        const a = p(side * (0.6 + claw * 0.08), 0.5);
+        const b = p(side * (0.66 + claw * 0.08), 0.72);
+        mapContext.beginPath(); mapContext.moveTo(a.x, a.y); mapContext.lineTo(b.x, b.y); mapContext.stroke();
+      }
+    } else if (scene === "wildwood") {
+      mapContext.beginPath(); mapContext.moveTo(p(side * 0.9, 0).x, p(side * 0.9, 0).y);
+      mapContext.quadraticCurveTo(p(side * 0.3, 0.5).x, p(side * 0.3, 0.5).y, tip.x, tip.y); mapContext.stroke();
+    } else if (scene === "arctic-realm" && object.number === 2) {
+      mapContext.beginPath(); mapContext.moveTo(p(side * 0.9, 0.35).x, p(side * 0.9, 0.35).y);
+      mapContext.quadraticCurveTo(p(side * 0.2, 0.55).x, p(side * 0.2, 0.55).y, p(side * 0.55, 0.9).x, p(side * 0.55, 0.9).y); mapContext.stroke();
+    } else if (scene === "arctic-realm") {
+      polygon([crest, tip, p(side * 0.75, top - 0.1)], object.number === 4 ? "#5d8aa3" : "#d6f5f4", theme.accent);
+      if (object.number === 4) polygon([p(side * 0.65, top), p(side * 0.95, top), p(side * 0.95, 0.55), p(side * 0.65, 0.7)], "#375f82");
+    } else if (object.number === 1) {
+      mapContext.beginPath(); mapContext.moveTo(crest.x, crest.y); mapContext.quadraticCurveTo(tip.x, tip.y, p(side * 1.15, top).x, p(side * 1.15, top).y); mapContext.stroke();
+    } else if (object.number === 2) {
+      mapContext.beginPath(); mapContext.moveTo(p(side * 0.75, 0).x, p(side * 0.75, 0).y);
+      mapContext.quadraticCurveTo(p(side * 0.35, 0.6).x, p(side * 0.35, 0.6).y, tip.x, tip.y); mapContext.stroke();
+    } else if (object.number === 3) {
+      mapContext.beginPath(); mapContext.moveTo(crest.x, crest.y); mapContext.lineTo(tip.x, tip.y);
+      mapContext.lineTo(p(side * 0.7, top + 0.65).x, p(side * 0.7, top + 0.65).y); mapContext.stroke();
+    } else {
+      polygon([crest, p(0, top + 0.65), tip], "#e4b85c", theme.accent);
+    }
+  }
+  for (let rune = -1; rune <= 1; rune += 1) {
+    const mark = p(rune * 0.22, top + 0.15);
+    mapContext.beginPath(); mapContext.arc(mark.x, mark.y, Math.max(1.5, scale * 0.04), 0, Math.PI * 2);
+    mapContext.fillStyle = theme.accent; mapContext.fill();
+  }
+  if (scene === "wildwood" && object.number === 3) {
+    const moon = p(0, top + 0.45);
+    mapContext.fillStyle = "#e7f7d0"; mapContext.beginPath();
+    mapContext.arc(moon.x, moon.y, Math.max(3, scale * 0.12), 0, Math.PI * 2); mapContext.fill();
+  }
+  if (scene === "desert-kingdom" && object.number === 1) {
+    const oasis = p(0, 0.12);
+    mapContext.fillStyle = "#72c9bf"; mapContext.beginPath();
+    mapContext.ellipse(oasis.x, oasis.y, scale * 0.36, scale * 0.07, 0, 0, Math.PI * 2); mapContext.fill();
+  }
+  mapContext.fillStyle = "#fff";
+  mapContext.textAlign = "center";
+  mapContext.font = `900 ${Math.max(8, scale * 0.2)}px Arial`;
+  mapContext.fillText(enemyNames[state.worldIndex * 5 + object.number - 1], base.x, base.y + scale * 0.18, scale * 2.4);
+  mapContext.restore();
+}
+
+function drawNewWorldRift(object, theme) {
+  const base = projectWorld(object.x, 0, object.z);
+  const open = isWorldFinalBoss();
+  const height = base.scale * (open ? 7.5 : 3.2);
+  const width = base.scale * (open ? 3.7 : 1.4);
+  const centerY = base.y - height / 2;
+  mapContext.save();
+  mapContext.shadowColor = theme.accent;
+  mapContext.shadowBlur = open ? Math.min(45, base.scale * 0.65) : 0;
+  mapContext.fillStyle = open ? theme.hill : theme.ground;
+  mapContext.strokeStyle = theme.accent;
+  mapContext.lineWidth = Math.max(3, base.scale * 0.18);
+  mapContext.beginPath(); mapContext.ellipse(base.x, centerY, width, height / 2, 0, 0, Math.PI * 2);
+  mapContext.fill(); mapContext.stroke();
+  mapContext.shadowBlur = 0;
+  const world = currentWorld().id;
+  if (world === "wildwood") {
+    for (const side of [-1, 1]) {
+      polygon([
+        { x: base.x + side * width * 0.9, y: base.y },
+        { x: base.x + side * width * 1.14, y: base.y },
+        { x: base.x + side * width * 1.1, y: centerY - height * 0.4 },
+        { x: base.x + side * width * 0.86, y: centerY - height * 0.4 },
+      ], "#61765a", theme.accent);
+    }
+  } else if (world === "arctic-realm") {
+    for (const side of [-1, 1]) {
+      polygon([
+        { x: base.x + side * width * 0.8, y: base.y },
+        { x: base.x + side * width * 1.3, y: base.y },
+        { x: base.x + side * width * 1.08, y: centerY - height * 0.38 },
+      ], "#b9e8ef", theme.accent);
+    }
+  } else {
+    mapContext.strokeStyle = theme.accent;
+    mapContext.lineWidth = Math.max(2, base.scale * 0.07);
+    mapContext.beginPath();
+    for (let i = 0; i <= 30; i += 1) {
+      const angle = i * Math.PI / 7;
+      const radius = (i / 30) * width * 0.75;
+      const x = base.x + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius * 0.65;
+      if (i === 0) mapContext.moveTo(x, y); else mapContext.lineTo(x, y);
+    }
+    mapContext.stroke();
+  }
+  for (let i = 0; i < 10; i += 1) {
+    const angle = i * Math.PI / 5;
+    const x = base.x + Math.cos(angle) * width;
+    const y = centerY + Math.sin(angle) * height / 2;
+    mapContext.save(); mapContext.translate(x, y); mapContext.rotate(angle);
+    mapContext.strokeRect(-base.scale * 0.06, -base.scale * 0.06, base.scale * 0.12, base.scale * 0.12);
+    mapContext.restore();
+  }
+  mapContext.fillStyle = "#fff";
+  mapContext.textAlign = "center";
+  mapContext.font = `900 ${Math.max(8, base.scale * 0.24)}px Arial`;
+  mapContext.fillText(open ? enemyNames[state.worldIndex * 5 + 4] : "SEALED RIFT", base.x, base.y + base.scale * 0.3);
+  mapContext.restore();
+}
+
+function drawNewWorldMap() {
+  const sceneId = currentWorld().id;
+  const scene = newWorldScenes[sceneId];
+  const [skyColor, hill, ground, path, accent] = scene.palettes[state.worldEncounter];
+  const theme = { sky: skyColor, hill, ground, path, accent };
+  const sky = mapContext.createLinearGradient(0, 0, 0, mapHeight);
+  sky.addColorStop(0, theme.sky); sky.addColorStop(0.45, theme.hill); sky.addColorStop(1, theme.ground);
+  mapContext.fillStyle = sky; mapContext.fillRect(0, 0, mapWidth, mapHeight);
+  if (sceneId === "arctic-realm") {
+    mapContext.save(); mapContext.globalAlpha = 0.25; mapContext.strokeStyle = "#97ffe3"; mapContext.lineWidth = mapHeight * 0.06;
+    mapContext.beginPath(); mapContext.moveTo(0, mapHeight * 0.16);
+    mapContext.bezierCurveTo(mapWidth * 0.3, mapHeight * 0.02, mapWidth * 0.6, mapHeight * 0.3, mapWidth, mapHeight * 0.1);
+    mapContext.stroke(); mapContext.restore();
+  }
+  drawAquaGround(theme);
+  const decorations = [];
+  for (let i = 0; i < 14; i += 1) {
+    decorations.push({ type: "decoration", kind: scene.decorations[i % scene.decorations.length], x: i % 2 ? 2.9 : -2.9, z: 2.4 + i * 1.4 });
+  }
+  const objects = [...floorObjects(), ...decorations]
+    .filter((object) => object.z >= mapPosition.z - 7)
+    .sort((a, b) => b.z - a.z);
+  for (const object of objects) {
+    mapContext.save();
+    if (object.type !== "decoration") mapContext.globalAlpha = objectiveOpacity(object);
+    if (object.type === "stop") drawNewWorldGate(object, sceneId, theme);
+    else if (object.type === "rift") drawNewWorldRift(object, theme);
+    else drawNewWorldDecoration(object, sceneId, theme);
+    mapContext.restore();
+  }
+  const time = reducedMotion.matches ? 0 : performance.now() * 0.00015;
+  mapContext.save(); mapContext.fillStyle = theme.accent; mapContext.globalAlpha = 0.65;
+  for (let i = 0; i < 20; i += 1) {
+    const x = mapWidth * ((i * 0.379 + time * (sceneId === "wildwood" ? 0.04 : 0.16)) % 1);
+    const y = mapHeight * (0.08 + ((i * 0.217 + time * 0.1) % 0.52));
+    mapContext.beginPath(); mapContext.arc(x, y, sceneId === "wildwood" ? 2 : 1.5, 0, Math.PI * 2); mapContext.fill();
+  }
+  mapContext.restore();
+  const objective = isGateEncounter()
+    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
+    : { type: "rift", x: 0, z: currentWorld().portalZ };
+  drawObjectiveBeacon(objective, theme);
+  drawCreature();
+}
+
 function drawMap() {
   updateRiftApproach();
   if (!state.exploring || !mapContext || !mapWidth || !mapHeight) return;
   if (currentWorld().id === "aqua-land") drawAquaMap();
-  else drawMosswoodMap();
+  else if (currentWorld().id === "mosswood") drawMosswoodMap();
+  else drawNewWorldMap();
 }
+
+let lastBattlePlayerPoint = null;
 
 function positionBattleActors() {
   const width = els.arena.clientWidth;
@@ -2169,6 +3125,7 @@ function positionBattleActors() {
   els.player.style.top = `${battlePosition.player.y * maxY}px`;
   els.enemy.style.left = `${battlePosition.enemy.x * enemyMaxX}px`;
   els.enemy.style.top = `${battlePosition.enemy.y * maxY}px`;
+  lastBattlePlayerPoint = playerArenaPoint();
 }
 
 function resetBattlefield() {
@@ -2296,7 +3253,7 @@ function showImpact(element, kind) {
 
 function clearAquaticEffects() {
   els.arena.querySelectorAll(
-    ".bubble-telegraph, .aqua-bubble-zone, .ink-patch, .shark-charge-line, .mosasaurus-charge-line, .kraken-slam-mark, .mosasaurus-sweep-mark",
+    ".bubble-telegraph, .aqua-bubble-zone, .ink-patch, .shark-charge-line, .mosasaurus-charge-line, .kraken-slam-mark, .mosasaurus-sweep-mark, .new-attack-warning",
   ).forEach((effect) => effect.remove());
   els.arena.classList.remove("ink-clouded");
   els.enemy.classList.remove("shark-charging");
@@ -2333,8 +3290,34 @@ function shakeArena(intensity) {
   setTimeout(() => els.arena.classList.remove(className), durations[intensity]);
 }
 
+const arenaPositions = new WeakMap();
+
+function trackArenaPosition(element, point, fullWidth = false, end = null) {
+  arenaPositions.set(element, { point, fullWidth, end });
+}
+
+function resizeArenaPositions(dx, dy) {
+  const width = els.arena.clientWidth;
+  if (!width || !els.arena.clientHeight) return;
+  // Keep each active hazard's distance from the player unchanged on rotation.
+  els.arena.querySelectorAll("*").forEach((element) => {
+    const position = arenaPositions.get(element);
+    if (!position) return;
+    position.point.x = position.fullWidth ? width / 2 : position.point.x + dx;
+    position.point.y += dy;
+    element.style.left = `${position.point.x}px`;
+    element.style.top = `${position.point.y}px`;
+    if (position.fullWidth) element.style.width = `${width}px`;
+    if (position.end) {
+      position.end.x += dx;
+      position.end.y += dy;
+    }
+  });
+}
+
 function showPoisonBreak(x, y, sessionId = combatSession) {
   const cloudDurationSeconds = state.scientistPhaseTwo ? 6 : 4;
+  const target = { x, y };
   const burst = document.createElement("div");
   burst.className = "poison-break";
   burst.setAttribute("aria-hidden", "true");
@@ -2353,6 +3336,7 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
   }
 
   els.arena.appendChild(burst);
+  trackArenaPosition(burst, target);
   let ticks = 0;
   const poisonTick = () => {
     if (!isActiveCombatSession(sessionId)) {
@@ -2364,8 +3348,8 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
     const playerRect = els.player.getBoundingClientRect();
     const playerCenterX = playerRect.left + playerRect.width / 2 - arenaRect.left;
     const playerCenterY = playerRect.top + playerRect.height / 2 - arenaRect.top;
-    const dx = (playerCenterX - x) / 66;
-    const dy = (playerCenterY - y) / 56;
+    const dx = (playerCenterX - target.x) / 66;
+    const dy = (playerCenterY - target.y) / 56;
 
     if (dx * dx + dy * dy <= 1) {
       state.playerHp = Math.max(0, state.playerHp - 5);
@@ -2408,6 +3392,7 @@ function throwPoisonBottle(onBreak, sessionId = combatSession) {
   bottle.style.setProperty("--flight-x", `${end.x - start.x}px`);
   bottle.style.setProperty("--flight-y", `${end.y - start.y}px`);
   els.arena.appendChild(bottle);
+  trackArenaPosition(bottle, start, false, end);
   requestAnimationFrame(() => {
     if (isActiveCombatSession(sessionId)) bottle.classList.add("flying");
   });
@@ -2509,8 +3494,11 @@ function isActiveCombatSession(sessionId) {
 function resetScientistPhase() {
   state.scientistPhaseTwo = false;
   state.mosasaurusPhaseTwo = false;
+  state.newBossPhaseTwo = false;
+  newBossAttackCount = 0;
   els.enemy.classList.remove("scientist-phase-two");
   els.enemy.classList.remove("mosasaurus-phase-two");
+  els.enemy.classList.remove("new-boss-phase-two");
   els.scientistPhaseAlert.classList.remove("visible");
   els.scientistPhaseAlert.setAttribute("aria-hidden", "true");
   els.bossPhaseAlert.classList.remove("visible");
@@ -2549,6 +3537,23 @@ function triggerMosasaurusPhaseTwo(sessionId) {
   state.mosasaurusPhaseTwo = true;
   els.enemy.classList.add("mosasaurus-phase-two");
   els.bossPhaseAlert.textContent = "ABYSSAL PHASE II";
+  els.bossPhaseAlert.classList.add("visible");
+  els.bossPhaseAlert.setAttribute("aria-hidden", "false");
+  setTimeout(() => {
+    if (sessionId !== combatSession) return;
+    els.bossPhaseAlert.classList.remove("visible");
+    els.bossPhaseAlert.setAttribute("aria-hidden", "true");
+  }, 1600);
+}
+
+function triggerNewBossPhaseTwo(sessionId) {
+  const attack = newBossAttacks[currentBossStyle()];
+  if (!isActiveCombatSession(sessionId) || !attack || !attack.second || state.newBossPhaseTwo
+      || state.enemyHp <= 0 || state.enemyHp >= state.enemyMaxHp / 2) return;
+  state.newBossPhaseTwo = true;
+  newBossAttackCount = 0;
+  els.enemy.classList.add("new-boss-phase-two");
+  els.bossPhaseAlert.textContent = `${currentWorld().name} PHASE II`;
   els.bossPhaseAlert.classList.add("visible");
   els.bossPhaseAlert.setAttribute("aria-hidden", "false");
   setTimeout(() => {
@@ -2638,14 +3643,7 @@ function missileBarrage(sessionId = combatSession) {
     y: playerRect.top + playerRect.height / 2 - arenaRect.top,
   };
   const radius = 60;
-  const warning = document.createElement("span");
-  warning.className = "missile-warning";
-  warning.setAttribute("aria-hidden", "true");
-  warning.style.left = `${target.x}px`;
-  warning.style.top = `${target.y}px`;
-  warning.style.width = `${radius * 2}px`;
-  warning.style.height = `${radius * 2}px`;
-  els.arena.appendChild(warning);
+  const warning = addArenaMarker("missile-warning", target.x, target.y, radius * 2, radius * 2, target);
   animate(els.enemy, "attack");
 
   setTimeout(() => {
@@ -2681,7 +3679,7 @@ function playerArenaPoint() {
   };
 }
 
-function addArenaMarker(className, x, y, width, height = width) {
+function addArenaMarker(className, x, y, width, height = width, point = { x, y }, fullWidth = false) {
   const marker = document.createElement("span");
   marker.className = className;
   marker.setAttribute("aria-hidden", "true");
@@ -2690,6 +3688,7 @@ function addArenaMarker(className, x, y, width, height = width) {
   marker.style.width = `${width}px`;
   marker.style.height = `${height}px`;
   els.arena.appendChild(marker);
+  trackArenaPosition(marker, point, fullWidth);
   return marker;
 }
 
@@ -2704,6 +3703,54 @@ function finishEnemyResponse(sessionId, message = "DODGED") {
 function playerInsideAnyTarget(targets) {
   const player = playerArenaPoint();
   return targets.some((target) => Math.hypot(player.x - target.x, player.y - target.y) <= target.radius);
+}
+
+function performNewBossAttack(sessionId, attack) {
+  const arena = els.arena.getBoundingClientRect();
+  const player = playerArenaPoint();
+  const style = currentBossStyle();
+  const markers = [];
+  let targets = [];
+  let laneY = 0;
+  if (attack.shape === "lane") {
+    laneY = Math.max(attack.size / 2, Math.min(arena.height - attack.size / 2, player.y));
+    markers.push(addArenaMarker(`new-attack-warning ${style}-warning lane-warning`, arena.width / 2, laneY, arena.width, attack.size, { x: arena.width / 2, y: laneY }, true));
+  } else {
+    const radius = Math.min(attack.radius, arena.width * 0.18);
+    targets = Array.from({ length: attack.count }, (_, index) => {
+      const direction = index === 1 ? -1 : index === 2 ? 1 : 0;
+      return {
+        x: Math.max(radius, Math.min(arena.width - radius, player.x + direction * radius * 1.65)),
+        y: Math.max(radius, Math.min(arena.height - radius, player.y + direction * radius * 0.6)),
+        radius,
+      };
+    });
+    targets.forEach((target) => markers.push(addArenaMarker(
+      `new-attack-warning ${style}-warning`, target.x, target.y, target.radius * 2, target.radius * 2, target,
+    )));
+  }
+  showFloatingText(attack.name, "#fff1bd");
+  setTimeout(() => {
+    if (!isActiveCombatSession(sessionId)) {
+      markers.forEach((marker) => marker.remove());
+      return;
+    }
+    markers.forEach((marker) => marker.classList.add("impact"));
+    animate(els.enemy, "attack", 360);
+    setTimeout(() => {
+      if (!isActiveCombatSession(sessionId)) {
+        markers.forEach((marker) => marker.remove());
+        return;
+      }
+      const current = playerArenaPoint();
+      const hit = attack.shape === "lane"
+        ? Math.abs(current.y - arenaPositions.get(markers[0]).point.y) <= attack.size / 2 + els.player.offsetHeight * 0.2
+        : playerInsideAnyTarget(targets);
+      markers.forEach((marker) => marker.remove());
+      if (hit) resolveEnemyAttack(false, false, 1, attack.name);
+      else finishEnemyResponse(sessionId, `${attack.name} DODGED`);
+    }, 140);
+  }, attack.delay);
 }
 
 function clownKingBubbleBurst(sessionId) {
@@ -2721,7 +3768,7 @@ function clownKingBubbleBurst(sessionId) {
   }));
   const burstId = `bubble-${++aquaBurstId}`;
   const markers = targets.map((target) => {
-    const marker = addArenaMarker("bubble-telegraph", target.x, target.y, target.radius * 2);
+    const marker = addArenaMarker("bubble-telegraph", target.x, target.y, target.radius * 2, target.radius * 2, target);
     marker.dataset.burstId = burstId;
     return marker;
   });
@@ -2770,7 +3817,8 @@ function squidInkCloud(sessionId) {
       return;
     }
     const currentPlayer = playerArenaPoint();
-    const hit = ((currentPlayer.x - x) / 95) ** 2 + ((currentPlayer.y - y) / 66) ** 2 <= 1;
+    const target = arenaPositions.get(patch).point;
+    const hit = ((currentPlayer.x - target.x) / 95) ** 2 + ((currentPlayer.y - target.y) / 66) ** 2 <= 1;
     patch.classList.remove("warning");
     patch.classList.add("active");
     els.arena.classList.add("ink-clouded");
@@ -2795,6 +3843,8 @@ function sharkCharge(sessionId, mosasaurus = false) {
     laneY,
     arenaRect.width,
     laneHeight,
+    { x: arenaRect.width / 2, y: laneY },
+    true,
   );
   animate(els.enemy, "attack", 420);
 
@@ -2811,7 +3861,7 @@ function sharkCharge(sessionId, mosasaurus = false) {
         return;
       }
       const player = playerArenaPoint();
-      const hit = Math.abs(player.y - laneY) <= laneHeight / 2 + els.player.offsetHeight * 0.24;
+      const hit = Math.abs(player.y - arenaPositions.get(indicator).point.y) <= laneHeight / 2 + els.player.offsetHeight * 0.24;
       indicator.remove();
       els.enemy.classList.remove("shark-charging");
       positionBattleActors();
@@ -2834,7 +3884,7 @@ function krakenTentacleSlam(sessionId) {
     },
   ];
   const markers = targets.map((target) =>
-    addArenaMarker("kraken-slam-mark", target.x, target.y, target.radius * 2));
+    addArenaMarker("kraken-slam-mark", target.x, target.y, target.radius * 2, target.radius * 2, target));
   setTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       markers.forEach((marker) => marker.remove());
@@ -2856,7 +3906,7 @@ function mosasaurusTailSweep(sessionId) {
   const player = playerArenaPoint();
   const laneHeight = Math.max(78, arenaRect.height * 0.19);
   const laneY = Math.max(laneHeight / 2, Math.min(arenaRect.height - laneHeight / 2, player.y));
-  const marker = addArenaMarker("mosasaurus-sweep-mark", arenaRect.width / 2, laneY, arenaRect.width, laneHeight);
+  const marker = addArenaMarker("mosasaurus-sweep-mark", arenaRect.width / 2, laneY, arenaRect.width, laneHeight, { x: arenaRect.width / 2, y: laneY }, true);
   setTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       marker.remove();
@@ -2866,7 +3916,7 @@ function mosasaurusTailSweep(sessionId) {
     setTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       const currentPlayer = playerArenaPoint();
-      const hit = Math.abs(currentPlayer.y - laneY) <= laneHeight / 2 + els.player.offsetHeight * 0.2;
+      const hit = Math.abs(currentPlayer.y - arenaPositions.get(marker).point.y) <= laneHeight / 2 + els.player.offsetHeight * 0.2;
       marker.remove();
       if (hit) resolveEnemyAttack(false, false, 1.5, "TIDAL TAIL SWEEP");
       else finishEnemyResponse(sessionId, "DODGED");
@@ -2900,6 +3950,14 @@ function enemyTurn() {
       return;
     }
     const aquaStyle = currentBossStyle();
+      if (newBossAttacks[aquaStyle]) {
+        const attack = newBossAttacks[aquaStyle];
+        const useSecond = state.newBossPhaseTwo && attack.second && newBossAttackCount % 2 === 0;
+        newBossAttackCount += 1;
+        shakeArena("medium");
+        performNewBossAttack(sessionId, useSecond ? attack.second : attack.first);
+        return;
+      }
     if (aquaStyle === "clown-king" && Math.random() < 0.6) {
       shakeArena("medium");
       clownKingBubbleBurst(sessionId);
@@ -2962,6 +4020,7 @@ function performAttack() {
   updateUI();
   triggerScientistPhaseTwo(sessionId);
   triggerMosasaurusPhaseTwo(sessionId);
+  triggerNewBossPhaseTwo(sessionId);
 
   if (state.enemyHp <= 0) {
     setTimeout(() => {
@@ -3003,6 +4062,7 @@ function useAbility() {
   updateUI();
   triggerScientistPhaseTwo(sessionId);
   triggerMosasaurusPhaseTwo(sessionId);
+  triggerNewBossPhaseTwo(sessionId);
 
   els.cooldown.textContent = state.abilityCooldown;
   els.cooldown.classList.add("active");
@@ -3028,14 +4088,40 @@ function cooldownTick() {
 }
 
 function winFight(sessionId = combatSession) {
-  if (!isActiveCombatSession(sessionId)) return;
+  if (!isActiveCombatSession(sessionId) || rewardedCombatSession === sessionId) return;
+  rewardedCombatSession = sessionId;
   state.busy = true;
+  state.introActive = true;
+  pressedKeys.clear();
+  fightJoystickPointer = null;
+  fightInput.x = 0;
+  fightInput.y = 0;
+  els.fightJoystickThumb.style.transform = "translate(0, 0)";
   setControlsDisabled(true);
   clearAquaticEffects();
   shakeArena("heavy");
   flashArena("impact-victory");
   const xpGain = 38 + state.enemyLevel * 12;
   state.xp += xpGain;
+  const bossIndex = currentBossIndex();
+  const worldBonus = isWorldFinalBoss() ? currentWorld().completionCoinBonus : 0;
+  const coinsEarned = bossCoinRewards[bossIndex] + worldBonus;
+  const gift = bossIndex === 4 && !profile.clownGiftClaimed && !profile.owned.includes("clown-fish");
+  const nextProfile = {
+    ...profile,
+    coins: profile.coins + coinsEarned,
+    owned: gift ? [...profile.owned, "clown-fish"] : [...profile.owned],
+    aquaUnlocked: profile.aquaUnlocked || bossIndex === 4,
+    wildwoodUnlocked: profile.wildwoodUnlocked || bossIndex === 9,
+    arcticUnlocked: profile.arcticUnlocked || bossIndex === 14,
+    desertUnlocked: profile.desertUnlocked || bossIndex === 19,
+    clownGiftClaimed: profile.clownGiftClaimed || bossIndex === 4,
+  };
+  pendingReward = {
+    xp: xpGain, coins: coinsEarned, worldBonus, boss: enemyNames[bossIndex],
+    gift, nextProfile, saved: false,
+  };
+  pendingReward.saved = saveProfile(nextProfile);
   showFloatingText(
     `${enemyNames[currentBossIndex()]} DEFEATED +${xpGain} XP`,
     "#ffc857",
@@ -3043,18 +4129,52 @@ function winFight(sessionId = combatSession) {
 
   setTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
-    if (isFinalCampaignBoss()) {
-      endFight(true);
-      return;
-    }
-    if (state.xp >= state.xpNeeded) {
-      state.xp -= state.xpNeeded;
-      pendingVictoryAction = isWorldFinalBoss() ? "world-transition" : "advance";
-      openSkillModal();
-      return;
-    }
-    continueAfterVictory();
+    openVictoryModal();
   }, 650);
+}
+
+function openVictoryModal() {
+  const bossStyle = enemyStyles[enemyNames.indexOf(pendingReward.boss)];
+  const message = newBossVictories[bossStyle];
+  const victory = document.querySelector("#victoryModal");
+  victory.dataset.boss = message ? bossStyle : "";
+  const portrait = document.querySelector("#victoryBossPortrait");
+  portrait.hidden = !message;
+  portrait.innerHTML = message ? newBossSvg(bossStyle, "victory") : "";
+  document.querySelector("#victoryBossMessage").hidden = !message;
+  document.querySelector("#victoryBossMessage").textContent = message || "";
+  document.querySelector("#victoryBoss").textContent = pendingReward.boss;
+  document.querySelector("#victoryXp").textContent = `+${pendingReward.xp}`;
+  document.querySelector("#victoryCoins").textContent = `+${pendingReward.coins}`;
+  document.querySelector("#victoryWorldBonusRow").hidden = !pendingReward.worldBonus;
+  document.querySelector("#victoryWorldBonus").textContent = `+${pendingReward.worldBonus}`;
+  document.querySelector("#victoryGift").hidden = !pendingReward.gift;
+  document.querySelector("#victoryContinueButton").disabled = !pendingReward.saved;
+  document.querySelector("#victoryCollectionButton").disabled = !pendingReward.saved;
+  document.querySelector("#victoryCollectionButton").classList.toggle(
+    "affordable", pendingReward.saved && hasAffordableCharacter(),
+  );
+  els.gameShell.inert = true;
+  showModal(document.querySelector("#victoryModal"));
+}
+
+function continueVictory() {
+  if (!pendingReward || !pendingReward.saved) return;
+  hideModal(document.querySelector("#victoryModal"));
+  pendingReward = null;
+  els.gameShell.inert = false;
+  state.introActive = false;
+  if (isFinalCampaignBoss()) {
+    endFight(true);
+    return;
+  }
+  if (state.xp >= state.xpNeeded) {
+    state.xp -= state.xpNeeded;
+    pendingVictoryAction = isWorldFinalBoss() ? "world-transition" : "advance";
+    openSkillModal();
+    return;
+  }
+  continueAfterVictory();
 }
 
 function continueAfterVictory() {
@@ -3114,6 +4234,8 @@ function advanceStop() {
 }
 
 function beginWorldTransition() {
+  const completedWorld = currentWorld();
+  const nextWorld = worldConfigs[state.worldIndex + 1];
   const sessionId = ++combatSession;
   state.busy = true;
   state.introActive = true;
@@ -3132,19 +4254,20 @@ function beginWorldTransition() {
 
   const showStage = (stage, kicker, title, subtitle = "") => {
     els.worldTransition.className = `world-transition visible ${stage}`;
+    els.worldTransition.dataset.world = stage === "world-complete" ? completedWorld.id : nextWorld.id;
     els.worldTransitionKicker.textContent = kicker;
     els.worldTransitionTitle.textContent = title;
     els.worldTransitionSubtitle.textContent = subtitle;
     els.worldTransition.setAttribute("aria-hidden", "false");
   };
-  showStage("world-complete", "WORLD COMPLETE", "MOSSWOOD CLEARED");
+  showStage("world-complete", "WORLD COMPLETE", `${completedWorld.name} CLEARED`);
 
   setTimeout(() => {
     if (sessionId !== combatSession) return;
-    showStage("world-unlocked", "NEW WORLD UNLOCKED", "AQUA LAND");
+    showStage("world-unlocked", "NEW WORLD UNLOCKED", nextWorld.name);
     setTimeout(() => {
       if (sessionId !== combatSession) return;
-      state.worldIndex = 1;
+      state.worldIndex += 1;
       state.worldEncounter = 0;
       state.floor++;
       state.enemyLevel = state.floor + state.level - 1;
@@ -3171,10 +4294,14 @@ function beginWorldTransition() {
         els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal");
         els.worldTransition.setAttribute("aria-hidden", "true");
         els.mapView.classList.remove("world-reveal");
-        state.transitionActive = false;
-        state.introActive = false;
-        state.busy = false;
-        setControlsDisabled(false);
+        if (nextWorld.id === "aqua-land") openAquaCharacterSelection();
+        else {
+          state.transitionActive = false;
+          state.introActive = false;
+          state.busy = false;
+          setControlsDisabled(false);
+          els.joystick.focus({ preventScroll: true });
+        }
       }, 1050);
     }, 1550);
   }, 1650);
@@ -3199,6 +4326,45 @@ function clearBossIntroStyle() {
   els.bossIntro.classList.remove("toxic-intro");
 }
 
+function renderBossIntroArt(style) {
+  els.bossIntroArt.replaceChildren();
+  if (newBossArtwork[style]) {
+    els.bossIntroArt.innerHTML = newBossSvg(style, "intro");
+    return;
+  }
+  const artClass = style === "deadly-cobra" ? "cobra" : style === "great-white-shark" ? "great-white" : style;
+  const source = els.enemy.querySelector(`.${artClass}-art`);
+  if (source) {
+    const art = source.cloneNode(true);
+    const ids = new Map();
+    art.querySelectorAll("[id]").forEach((element) => {
+      ids.set(element.id, `intro-${element.id}`);
+      element.id = ids.get(element.id);
+    });
+    for (const element of [art, ...art.querySelectorAll("*")]) {
+      for (const attribute of [...element.attributes]) {
+        let value = attribute.value.replace(/url\(#([^)]+)\)/g, (match, id) =>
+          ids.has(id) ? `url(#${ids.get(id)})` : match);
+        if ((attribute.name === "href" || attribute.name === "xlink:href") && value.startsWith("#")) {
+          const id = value.slice(1);
+          if (ids.has(id)) value = `#${ids.get(id)}`;
+        }
+        if (value !== attribute.value) element.setAttribute(attribute.name, value);
+      }
+    }
+    els.bossIntroArt.append(art);
+    return;
+  }
+  const model = els.enemy.cloneNode(false);
+  model.removeAttribute("id");
+  model.removeAttribute("style");
+  model.classList.add("intro-boss-model");
+  for (const selector of [".enemy-horns", ".enemy-body"]) {
+    model.append(els.enemy.querySelector(selector).cloneNode(true));
+  }
+  els.bossIntroArt.append(model);
+}
+
 function startBossIntro() {
   const sessionId = combatSession;
   const fadeDuration = 380;
@@ -3206,6 +4372,7 @@ function startBossIntro() {
   const bossStyle = enemyStyles[state.floor - 1];
   const intro = bossIntroCopy[state.floor - 1];
   clearBossIntroStyle();
+  renderBossIntroArt(bossStyle);
   els.bossIntroTitle.textContent = intro.title;
   els.bossIntroSubtitle.textContent = intro.subtitle;
   els.bossIntro.classList.add(`${bossStyle}-intro`);
@@ -3228,6 +4395,7 @@ function startBossIntro() {
       if (!isActiveCombatSession(sessionId)) return;
       els.bossIntro.setAttribute("aria-hidden", "true");
       els.bossIntro.classList.remove("toxic-intro");
+      triggerNewBossPhaseTwo(sessionId);
       state.introActive = false;
       state.busy = false;
       setControlsDisabled(false);
@@ -3284,7 +4452,7 @@ function endFight(won) {
   clearAquaticEffects();
   els.gameOverTitle.textContent = won ? "Campaign complete!" : "Defeat";
   els.gameOverText.textContent = won
-    ? "You defeated the guardians of Mosswood and Aqua Land."
+    ? "You defeated the guardians of all five worlds."
     : `${enemyNames[currentBossIndex()]} is still standing. Rest up and try again.`;
   els.continueButton.textContent = won ? "PLAY AGAIN" : "TRY AGAIN";
   els.gameOverModal.classList.add("open");
@@ -3403,20 +4571,272 @@ els.exitFight.addEventListener("click", exitFight);
 els.continueButton.addEventListener("click", resetFight);
 els.burnRestartButton.addEventListener("click", restartAfterBurn);
 const characterModal = document.querySelector("#characterModal");
-const characterOptions = document.querySelectorAll(".character-option");
-characterOptions.forEach((option) => {
-  const template = document.getElementById(`hero-${option.dataset.character}`);
-  option.querySelector(".character-icon").append(template.content.cloneNode(true));
-  option.addEventListener("click", () => {
-    const character = option.dataset.character;
-    state.character = character;
-    state.characterName = character.toUpperCase();
-    updateUI();
-    characterModal.classList.remove("open");
-    characterModal.setAttribute("aria-hidden", "true");
-    setExploring(true);
-    setControlsDisabled(false);
-  });
+const characterOptionsLand = document.querySelector("#characterOptions");
+const characterKicker = document.querySelector("#characterKicker");
+const characterTitle = document.querySelector("#characterTitle");
+const characterSubtitle = document.querySelector("#characterSubtitle");
+const mainMenu = document.querySelector("#mainMenu");
+const nameModal = document.querySelector("#nameModal");
+const collectionModal = document.querySelector("#collectionModal");
+const victoryModal = document.querySelector("#victoryModal");
+createFutureHeroTemplates();
+els.gameShell.inert = true;
+
+function showModal(modal) {
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  setTimeout(() => {
+    if (modal.classList.contains("open")) {
+      const target = modal === characterModal
+        ? modal.querySelector(".character-option:not(:disabled)")
+        : modal.querySelector("input, button:not(:disabled)");
+      if (target) target.focus({ preventScroll: true });
+    }
+  }, 200);
+}
+
+function hideModal(modal) {
+  if (modal.contains(document.activeElement)) document.activeElement.blur();
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+function canPurchase(character) {
+  const world = rosterWorlds.find((entry) => entry.id === character.world);
+  return world.available && (!world.unlockFlag || profile[world.unlockFlag])
+    && !profile.owned.includes(character.id) && profile.coins >= character.cost;
+}
+
+function hasAffordableCharacter() {
+  return characters.some(canPurchase);
+}
+
+function createCharacterCard(character, mode) {
+  const world = rosterWorlds.find((entry) => entry.id === character.world);
+  const owned = profile.owned.includes(character.id);
+  const selected = profile.selected === character.id;
+  const affordable = canPurchase(character);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "character-option";
+  button.dataset.character = character.id;
+  button.classList.toggle("affordable", affordable);
+  button.classList.toggle("selected", selected);
+  button.disabled = !owned && !affordable;
+
+  const icon = document.createElement("span");
+  icon.className = "character-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.append(document.getElementById(`hero-${character.id}`).content.cloneNode(true));
+  const name = document.createElement("strong");
+  name.textContent = character.name;
+  const description = document.createElement("span");
+  description.className = "character-description";
+  description.textContent = character.description;
+  const price = document.createElement("span");
+  price.className = "character-price";
+  price.textContent = character.cost ? `${character.cost} COINS` : "FREE";
+  const status = document.createElement("span");
+  status.className = "character-state";
+  status.textContent = !world.available ? "COMING SOON"
+    : selected ? "SELECTED"
+      : owned ? "OWNED"
+        : world.unlockFlag && !profile[world.unlockFlag] ? `LOCKED · UNLOCK ${world.name}`
+          : affordable ? "LOCKED · UNLOCK" : "LOCKED";
+  button.append(icon, name, description, price, status);
+  button.addEventListener("click", () => chooseCharacter(character, mode));
+  return button;
+}
+
+function chooseCharacter(character, mode) {
+  const owned = profile.owned.includes(character.id);
+  if (!owned && !canPurchase(character)) return;
+  const next = {
+    ...profile,
+    coins: profile.coins - (owned ? 0 : character.cost),
+    owned: owned ? [...profile.owned] : [...profile.owned, character.id],
+    selected: mode === "collection" && !owned ? profile.selected : character.id,
+  };
+  if (!saveProfile(next)) return;
+  state.character = profile.selected;
+  state.characterName = characterById.get(profile.selected).name;
+  updateUI();
+  if (mode === "collection") {
+    document.querySelector("#collectionMessage").textContent = owned
+      ? `${character.name} selected.` : `${character.name} unlocked. Select it to play.`;
+    renderCollection();
+    const updated = collectionModal.querySelector(`[data-character="${character.id}"]`);
+    if (updated && !updated.disabled) updated.focus({ preventScroll: true });
+    return;
+  }
+  els.gameShell.inert = false;
+  pressedKeys.clear();
+  state.transitionActive = false;
+  state.introActive = false;
+  state.busy = false;
+  setExploring(true);
+  setControlsDisabled(false);
+  els.joystick.focus({ preventScroll: true });
+  hideModal(characterModal);
+}
+
+function renderCharacterSelection() {
+  characterOptionsLand.replaceChildren();
+  const available = characters.filter((character) => (
+    selectionMode === "aqua" ? character.world === "aqua-land"
+      : character.world === "mosswood" || character.world === "aqua-land"
+        || profile.owned.includes(character.id)
+        || profile[rosterWorlds.find((world) => world.id === character.world).unlockFlag]
+  ));
+  for (const character of available) {
+    characterOptionsLand.append(createCharacterCard(character, "selection"));
+  }
+}
+
+function openAquaCharacterSelection() {
+  selectionMode = "aqua";
+  characterModal.classList.add("aqua-selection", "open");
+  characterKicker.hidden = true;
+  characterTitle.textContent = "CHOOSE YOUR AQUA CHAMPION";
+  characterSubtitle.textContent = "Select your hero for Aqua Land";
+  characterSubtitle.hidden = false;
+  document.querySelector("#characterBackButton").hidden = true;
+  renderCharacterSelection();
+  els.gameShell.inert = true;
+  showModal(characterModal);
+}
+
+function renderCollection() {
+  const worlds = document.querySelector("#collectionWorlds");
+  const scrollContainer = worlds.closest(".character-card");
+  const scrollTop = scrollContainer.scrollTop;
+  worlds.replaceChildren();
+  for (const world of rosterWorlds) {
+    const section = document.createElement("section");
+    section.className = "collection-world";
+    const heading = document.createElement("h2");
+    heading.textContent = `${world.name} · ${world.theme}${world.available ? "" : " · COMING SOON"}`;
+    const grid = document.createElement("div");
+    grid.className = "character-options";
+    for (const character of characters.filter((entry) => entry.world === world.id)) {
+      grid.append(createCharacterCard(character, "collection"));
+    }
+    section.append(heading, grid);
+    worlds.append(section);
+  }
+  scrollContainer.scrollTop = scrollTop;
+}
+
+function openCollection(origin) {
+  if (!profile) return;
+  if (origin === "map" && (!state.exploring || state.introActive || state.transitionActive || state.gameOver)) return;
+  collectionReturn = origin;
+  if (origin === "menu") hideModal(mainMenu);
+  if (origin === "victory") hideModal(victoryModal);
+  if (origin === "map") {
+    state.introActive = true;
+    pressedKeys.clear();
+    joystickPointer = null;
+    mapInput.x = 0;
+    mapInput.y = 0;
+    els.joystickThumb.style.transform = "translate(0, 0)";
+    els.gameShell.inert = true;
+  }
+  document.querySelector("#collectionMessage").textContent = "";
+  renderCollection();
+  showModal(collectionModal);
+}
+
+function closeCollection() {
+  hideModal(collectionModal);
+  if (collectionReturn === "menu") showModal(mainMenu);
+  else if (collectionReturn === "victory") {
+    document.querySelector("#victoryCollectionButton").classList.toggle("affordable", hasAffordableCharacter());
+    showModal(victoryModal);
+  } else {
+    state.introActive = false;
+    els.gameShell.inert = false;
+    pressedKeys.clear();
+    els.joystick.focus({ preventScroll: true });
+  }
+}
+
+document.querySelector("#newGameButton").addEventListener("click", () => {
+  if (!profile) return;
+  hideModal(mainMenu);
+  document.querySelector("#playerNameInput").value = profile.playerName;
+  document.querySelector("#nameError").textContent = "";
+  showModal(nameModal);
+});
+document.querySelector("#nameForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const playerName = document.querySelector("#playerNameInput").value.trim();
+  if (!playerName) {
+    document.querySelector("#nameError").textContent = "Enter a player name.";
+    return;
+  }
+  if (!saveProfile({ ...profile, playerName })) return;
+  hideModal(nameModal);
+  selectionMode = "start";
+  characterModal.classList.remove("aqua-selection");
+  characterKicker.hidden = false;
+  characterTitle.textContent = "Select an animal";
+  characterSubtitle.textContent = "Choose an owned hero or unlock a new one.";
+  characterSubtitle.hidden = false;
+  document.querySelector("#characterBackButton").hidden = false;
+  renderCharacterSelection();
+  showModal(characterModal);
+});
+document.querySelector("#nameBackButton").addEventListener("click", () => {
+  hideModal(nameModal);
+  showModal(mainMenu);
+});
+document.querySelector("#characterBackButton").addEventListener("click", () => {
+  hideModal(characterModal);
+  showModal(nameModal);
+});
+document.querySelector("#menuCollectionButton").addEventListener("click", () => openCollection("menu"));
+document.querySelector("#openCollectionButton").addEventListener("click", () => openCollection("map"));
+document.querySelector("#victoryCollectionButton").addEventListener("click", () => openCollection("victory"));
+document.querySelector("#victoryContinueButton").addEventListener("click", continueVictory);
+document.querySelector("#collectionCloseButton").addEventListener("click", closeCollection);
+document.querySelector("#collectionCloseTop").addEventListener("click", closeCollection);
+document.querySelector("#storageRetry").addEventListener("click", () => {
+  if (pendingReward && !pendingReward.saved) {
+    pendingReward.saved = saveProfile(pendingReward.nextProfile);
+    if (pendingReward.saved) {
+      document.querySelector("#victoryContinueButton").disabled = false;
+      document.querySelector("#victoryCollectionButton").disabled = false;
+      document.querySelector("#victoryCollectionButton").classList.toggle("affordable", hasAffordableCharacter());
+    }
+  } else if (!profile) {
+    if (loadProfile()) {
+      state.character = profile.selected;
+      state.characterName = characterById.get(profile.selected).name;
+      updateProfileUI();
+      updateUI();
+      document.querySelector("#newGameButton").disabled = false;
+      document.querySelector("#menuCollectionButton").disabled = false;
+    }
+  } else {
+    saveProfile(profile);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab") return;
+  const modal = document.querySelector(".modal.open");
+  if (!modal) return;
+  const controls = [...modal.querySelectorAll("button:not(:disabled), input:not(:disabled)")]
+    .filter((element) => element.offsetParent !== null);
+  if (!controls.length) return;
+  if (event.shiftKey && (document.activeElement === controls[0] || !modal.contains(document.activeElement))) {
+    event.preventDefault();
+    controls[controls.length - 1].focus();
+  } else if (!event.shiftKey && document.activeElement === controls[controls.length - 1]) {
+    event.preventDefault();
+    controls[0].focus();
+  }
 });
 els.joystick.addEventListener("pointerdown", (event) => {
   event.preventDefault();
@@ -3430,15 +4850,20 @@ els.joystick.addEventListener("pointermove", (event) => {
     updateJoystick(event, els.joystick, els.joystickThumb, mapInput);
   }
 });
-const releaseJoystick = (event) => {
-  if (event.pointerId !== joystickPointer) return;
+function resetMapJoystick() {
+  const pointer = joystickPointer;
   joystickPointer = null;
+  if (pointer !== null && els.joystick.hasPointerCapture(pointer)) els.joystick.releasePointerCapture(pointer);
   mapInput.x = 0;
   mapInput.y = 0;
   els.joystickThumb.style.transform = "translate(0, 0)";
+}
+const releaseJoystick = (event) => {
+  if (event.pointerId === joystickPointer) resetMapJoystick();
 };
 els.joystick.addEventListener("pointerup", releaseJoystick);
 els.joystick.addEventListener("pointercancel", releaseJoystick);
+els.joystick.addEventListener("lostpointercapture", releaseJoystick);
 els.fightJoystick.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   if (state.introActive) return;
@@ -3451,16 +4876,22 @@ els.fightJoystick.addEventListener("pointermove", (event) => {
     updateJoystick(event, els.fightJoystick, els.fightJoystickThumb, fightInput);
   }
 });
-const releaseFightJoystick = (event) => {
-  if (event.pointerId !== fightJoystickPointer) return;
+function resetFightJoystick() {
+  const pointer = fightJoystickPointer;
   fightJoystickPointer = null;
+  if (pointer !== null && els.fightJoystick.hasPointerCapture(pointer)) els.fightJoystick.releasePointerCapture(pointer);
   fightInput.x = 0;
   fightInput.y = 0;
   els.fightJoystickThumb.style.transform = "translate(0, 0)";
+}
+const releaseFightJoystick = (event) => {
+  if (event.pointerId === fightJoystickPointer) resetFightJoystick();
 };
 els.fightJoystick.addEventListener("pointerup", releaseFightJoystick);
 els.fightJoystick.addEventListener("pointercancel", releaseFightJoystick);
+els.fightJoystick.addEventListener("lostpointercapture", releaseFightJoystick);
 window.addEventListener("keydown", (event) => {
+  if (document.querySelector(".modal.open")) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(key)) {
     if (state.exploring || !state.gameOver) event.preventDefault();
@@ -3474,14 +4905,33 @@ window.addEventListener("keyup", (event) => {
 });
 window.addEventListener("blur", () => pressedKeys.clear());
 window.addEventListener("resize", () => {
+  if (joystickPointer !== null && !els.joystick.hasPointerCapture(joystickPointer)) resetMapJoystick();
+  if (fightJoystickPointer !== null && !els.fightJoystick.hasPointerCapture(fightJoystickPointer)) resetFightJoystick();
   if (state.exploring) {
     resizeMapCanvas();
     drawMap();
   } else {
+    const previousPlayerPoint = lastBattlePlayerPoint;
+    els.gameShell.classList.add("resizing");
     positionBattleActors();
+    if (previousPlayerPoint && lastBattlePlayerPoint) {
+      resizeArenaPositions(
+        lastBattlePlayerPoint.x - previousPlayerPoint.x,
+        lastBattlePlayerPoint.y - previousPlayerPoint.y,
+      );
+    }
+    els.gameShell.classList.remove("resizing");
   }
 });
 setInterval(cooldownTick, 1000);
+if (loadProfile()) {
+  state.character = profile.selected;
+  state.characterName = characterById.get(profile.selected).name;
+  updateProfileUI();
+} else {
+  document.querySelector("#newGameButton").disabled = true;
+  document.querySelector("#menuCollectionButton").disabled = true;
+}
 state.enemyLevel = state.floor;
 state.enemyMaxHp = enemyHealthForCurrentStop();
 state.enemyHp = state.enemyMaxHp;

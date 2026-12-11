@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=58" />
+    <link rel="stylesheet" href="styles.css?v=64" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -17,7 +17,14 @@
           <span class="brand-mark">AC</span>
           <span>ANIMAL CRUSH</span>
         </div>
+        <div class="topbar-location" aria-label="Current world and region">
+          <strong id="hudWorld"></strong>
+          <span id="hudRegion"></span>
+        </div>
         <div class="topbar-actions">
+          <span class="topbar-player" id="profilePlayerName"></span>
+          <span class="coin-balance" data-coin-balance>0 COINS</span>
+          <button class="collection-button" id="openCollectionButton" type="button">COLLECTION</button>
           <button class="exit-fight" id="exitFightButton" type="button" aria-label="Exit fight and return to the world">EXIT</button>
           <div class="level-pill">LV <strong id="levelValue">1</strong></div>
         </div>
@@ -36,6 +43,7 @@
         <div class="arena-hint">WASD / ARROWS · MOVE TO DODGE</div>
 
         <div class="status-card player-status">
+          <div class="hud-portrait" id="hudPortrait" aria-hidden="true"></div>
           <div class="status-name">
             <span id="playerName">GECKO</span>
             <span id="playerLevel">LV.1</span>
@@ -68,6 +76,7 @@
         <div class="enemy-wrap">
           <div class="fighter enemy" id="enemy">
             <div class="enemy-aura"></div>
+            <div class="new-boss-art" aria-hidden="true"></div>
             <svg class="clown-king-art" viewBox="0 0 240 260" aria-hidden="true">
               <defs>
                 <linearGradient id="clownBody" x1="0" y1="0" x2="0.8" y2="1">
@@ -483,7 +492,7 @@
         <div class="map-world" id="mapWorld">
           <canvas id="mapCanvas" aria-label="World exploration path"></canvas>
         </div>
-        <div class="map-title"><span id="mapLocation">MOSSWOOD</span><span id="regionName" class="region-name"></span><span class="floor-count" id="floorCount">ROBOT 1 / 4</span></div>
+        <div class="map-title"><span id="mapLocation">DEVIL'S PLAYGROUND</span><span id="regionName" class="region-name"></span><span class="floor-count" id="floorCount">ROBOT 1 / 4</span></div>
         <div class="map-hint" id="mapHint">ROBOT AHEAD <span>·</span> WASD / ARROWS</div>
         <div class="rift-warning" id="riftWarning" aria-hidden="true" aria-live="polite">THE RIFT OPENS</div>
         <div class="joystick" id="joystick" role="button" tabindex="0" aria-label="Movement joystick">
@@ -516,42 +525,101 @@
         </button>
       </section>
       <div class="boss-intro" id="bossIntroBanner" aria-hidden="true" aria-live="assertive">
-        <span>WARNING</span>
-        <strong id="bossIntroTitle">ROBOT GUARDIAN</strong>
-        <em id="bossIntroSubtitle"></em>
+        <div class="boss-intro-art" id="bossIntroArt" aria-hidden="true"></div>
+        <div class="boss-intro-copy">
+          <span>WARNING</span>
+          <strong id="bossIntroTitle">ROBOT GUARDIAN</strong>
+          <em id="bossIntroSubtitle"></em>
+        </div>
       </div>
       <div class="world-transition" id="worldTransition" aria-hidden="true" aria-live="assertive">
         <span id="worldTransitionKicker">WORLD COMPLETE</span>
-        <strong id="worldTransitionTitle">MOSSWOOD CLEARED</strong>
+        <strong id="worldTransitionTitle">DEVIL'S PLAYGROUND CLEARED</strong>
         <em id="worldTransitionSubtitle"></em>
+        <span class="coin-balance" data-coin-balance>0 COINS</span>
       </div>
     </main>
 
-    <div class="modal open" id="characterModal" aria-hidden="false">
+    <div class="storage-notice" id="storageNotice" role="alert" hidden>
+      <span id="storageMessage"></span>
+      <button id="storageRetry" type="button">RETRY</button>
+    </div>
+
+    <div class="modal open" id="mainMenu" aria-hidden="false" role="dialog" aria-modal="true" aria-labelledby="mainMenuTitle">
+      <div class="modal-card menu-card">
+        <span class="modal-kicker">WELCOME TO</span>
+        <h1 id="mainMenuTitle">ANIMAL CRUSH</h1>
+        <p id="menuGreeting">Choose your champion. Explore the worlds.</p>
+        <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
+        <button class="continue-button" id="newGameButton" type="button">NEW GAME</button>
+        <button class="secondary-button" id="menuCollectionButton" type="button">CHARACTER COLLECTION</button>
+      </div>
+    </div>
+
+    <div class="modal" id="nameModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+      <form class="modal-card compact" id="nameForm">
+        <span class="modal-kicker">PLAYER SETUP</span>
+        <h1 id="nameTitle">Enter Player Name</h1>
+        <label for="playerNameInput">Player name</label>
+        <input id="playerNameInput" name="playerName" maxlength="24" autocomplete="nickname" required />
+        <p class="form-error" id="nameError" role="alert"></p>
+        <button class="continue-button" type="submit">CHOOSE CHARACTER</button>
+        <button class="secondary-button" id="nameBackButton" type="button">BACK</button>
+      </form>
+    </div>
+
+    <div class="modal" id="characterModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="characterTitle" aria-describedby="characterSubtitle">
       <div class="modal-card character-card">
-        <span class="modal-kicker">CHOOSE YOUR FIGHTER</span>
-        <h1>Select an animal</h1>
-        <div class="character-options" id="characterOptions">
-          <button class="character-option" type="button" data-character="gecko">
-            <span class="character-icon" aria-hidden="true"></span>
-            <strong>GECKO</strong>
-          </button>
-          <button class="character-option" type="button" data-character="giraffe">
-            <span class="character-icon" aria-hidden="true"></span>
-            <strong>GIRAFFE</strong>
-          </button>
-          <button class="character-option" type="button" data-character="tiger">
-            <span class="character-icon" aria-hidden="true"></span>
-            <strong>TIGER</strong>
-          </button>
-          <button class="character-option" type="button" data-character="wolf">
-            <span class="character-icon" aria-hidden="true"></span>
-            <strong>WOLF</strong>
-          </button>
-          <button class="character-option" type="button" data-character="bear">
-            <span class="character-icon" aria-hidden="true"></span>
-            <strong>BEAR</strong>
-          </button>
+        <div class="character-dialog-header">
+          <div>
+            <span class="modal-kicker" id="characterKicker">CHOOSE YOUR FIGHTER</span>
+            <h1 id="characterTitle">Select an animal</h1>
+            <p class="character-subtitle" id="characterSubtitle" hidden></p>
+          </div>
+          <div class="character-header-actions">
+            <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
+            <button class="secondary-button" id="characterBackButton" type="button">BACK</button>
+          </div>
+        </div>
+        <div class="character-options" id="characterOptions"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="collectionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="collectionTitle">
+      <div class="modal-card character-card collection-card">
+        <div class="character-dialog-header">
+          <div>
+            <span class="modal-kicker">YOUR CHAMPIONS</span>
+            <h1 id="collectionTitle">CHARACTER COLLECTION</h1>
+          </div>
+          <div class="character-header-actions">
+            <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
+            <button class="secondary-button collection-close-top" id="collectionCloseTop" type="button">BACK</button>
+          </div>
+        </div>
+        <p id="collectionMessage" aria-live="polite"></p>
+        <div id="collectionWorlds"></div>
+        <button class="secondary-button" id="collectionCloseButton" type="button">BACK</button>
+      </div>
+    </div>
+
+    <div class="modal" id="victoryModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <div class="modal-card compact victory-card">
+        <div class="victory-summary">
+          <span class="modal-kicker" id="victoryBoss"></span>
+          <h1 id="victoryTitle">VICTORY</h1>
+          <div class="victory-boss-portrait" id="victoryBossPortrait" aria-hidden="true" hidden></div>
+          <p id="victoryBossMessage" hidden></p>
+          <p id="victoryPlayer"></p>
+        </div>
+        <div class="victory-rewards">
+          <p>XP Earned <strong id="victoryXp">0</strong></p>
+          <p>Coins Earned <strong id="victoryCoins">0</strong></p>
+          <p id="victoryWorldBonusRow" hidden>World bonus (included) <strong id="victoryWorldBonus">0</strong></p>
+          <p>Current Coin Total <strong class="coin-balance" data-coin-balance>0 COINS</strong></p>
+          <p id="victoryGift" hidden>Clown Fish joined your collection as a gift!</p>
+          <button class="continue-button" id="victoryCollectionButton" type="button">UNLOCK CHARACTER</button>
+          <button class="secondary-button" id="victoryContinueButton" type="button">CONTINUE</button>
         </div>
       </div>
     </div>
@@ -589,6 +657,11 @@
         <linearGradient id="hero-tiger-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd06a" /><stop offset=".48" stop-color="#f28b32" /><stop offset="1" stop-color="#b84a20" /></linearGradient>
         <linearGradient id="hero-wolf-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4eef0" /><stop offset=".48" stop-color="#9aafb4" /><stop offset="1" stop-color="#526d7a" /></linearGradient>
         <linearGradient id="hero-bear-fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7bd87" /><stop offset=".48" stop-color="#a8754e" /><stop offset="1" stop-color="#66422f" /></linearGradient>
+        <linearGradient id="hero-clown-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdc70" /><stop offset=".48" stop-color="#ff8b32" /><stop offset="1" stop-color="#d34027" /></linearGradient>
+        <linearGradient id="hero-dolphin-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dbf9ff" /><stop offset=".48" stop-color="#75c5dc" /><stop offset="1" stop-color="#347897" /></linearGradient>
+        <linearGradient id="hero-turtle-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6f1a0" /><stop offset=".48" stop-color="#6fbf83" /><stop offset="1" stop-color="#287c6d" /></linearGradient>
+        <linearGradient id="hero-octopus-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8c5f9" /><stop offset=".48" stop-color="#bd7fe5" /><stop offset="1" stop-color="#6a4aaa" /></linearGradient>
+        <linearGradient id="hero-shark-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9edfa" /><stop offset=".48" stop-color="#80a9c5" /><stop offset="1" stop-color="#466a8c" /></linearGradient>
       </defs>
     </svg>
 
@@ -738,6 +811,80 @@
       </svg>
     </template>
 
-    <script src="app.js?v=62"></script>
+    <template id="hero-clown-fish">
+      <svg class="hero-art hero-art--clown-fish" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" stroke="#81352c" stroke-width="4" stroke-linejoin="round"><path d="M47 125 Q15 91 12 103 Q7 124 17 141 Q7 164 15 176 Q27 181 49 150 Z" fill="url(#hero-clown-color)" /><path d="M23 110 Q31 129 23 144 Q32 159 24 171" fill="none" stroke="#fff4dd" stroke-width="7" /></g>
+        <g class="hero-body" stroke="#81352c" stroke-width="4" stroke-linejoin="round">
+          <path d="M48 91 Q42 61 68 64 L87 84 M75 164 Q63 187 86 184 L99 163" fill="#e8662e" />
+          <ellipse cx="81" cy="125" rx="54" ry="48" fill="url(#hero-clown-color)" />
+          <path d="M56 82 Q44 124 57 168 M91 80 Q80 123 92 169" fill="none" stroke="#81352c" stroke-width="19" />
+          <path d="M56 82 Q44 124 57 168 M91 80 Q80 123 92 169" fill="none" stroke="#fff8e4" stroke-width="12" />
+          <path class="aqua-fin aqua-fin-left" d="M64 132 Q38 133 43 154 Q54 168 73 145 Z" fill="#ffb452" />
+          <path class="aqua-fin aqua-fin-right" d="M99 142 Q115 160 123 144 Q125 132 108 128 Z" fill="#ffb452" />
+          <g class="hero-eyes" fill="#263544" stroke="none"><ellipse cx="112" cy="112" rx="6" ry="8" /><circle cx="114" cy="109" r="2" fill="#fff" /></g>
+          <path d="M120 129 Q127 136 134 128" fill="none" stroke-width="3" /><path d="M39 105 Q48 93 57 92" fill="none" stroke="#ffe39b" stroke-width="3" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-dolphin">
+      <svg class="hero-art hero-art--dolphin" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" stroke="#346981" stroke-width="4" stroke-linejoin="round"><path d="M67 162 Q57 177 47 178 Q32 174 25 185 Q39 196 58 190 L78 178 Q91 193 111 190 Q122 188 126 181 Q109 173 98 180 L91 160 Z" fill="#65b4ce" /></g>
+        <g class="hero-body" stroke="#346981" stroke-width="4" stroke-linejoin="round">
+          <path d="M55 103 Q30 80 38 62 Q55 69 67 83" fill="#579fbd" />
+          <path d="M58 157 Q35 119 52 79 Q65 47 94 43 Q111 42 119 56 L142 67 Q148 73 137 78 L121 80 Q117 112 106 155 Q92 180 72 172 Z" fill="url(#hero-dolphin-color)" />
+          <path d="M96 78 Q112 84 109 111 Q106 145 91 162 Q72 164 66 151 Q76 154 86 143 Q101 117 96 78 Z" fill="#e2f6f2" stroke="none" />
+          <path class="aqua-fin aqua-fin-left" d="M59 113 Q32 123 29 148 Q45 150 69 130 Z" fill="#6fb7ce" />
+          <path class="aqua-fin aqua-fin-right" d="M101 117 Q121 125 124 141 Q111 146 99 133 Z" fill="#6fb7ce" />
+          <g class="hero-eyes" fill="#1d4559" stroke="none"><ellipse cx="105" cy="64" rx="5" ry="7" /><circle cx="107" cy="62" r="2" fill="#fff" /></g>
+          <path d="M114 76 Q124 82 135 75" fill="none" stroke-width="3" /><path d="M70 62 Q80 54 88 54" fill="none" stroke="#e4ffff" stroke-width="3" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-sea-turtle">
+      <svg class="hero-art hero-art--sea-turtle" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-body" stroke="#285e55" stroke-width="4" stroke-linejoin="round">
+          <path d="M48 145 Q27 155 26 179 Q40 186 60 163 M112 145 Q133 155 134 179 Q120 186 100 163" fill="url(#hero-turtle-color)" />
+          <ellipse cx="80" cy="125" rx="50" ry="51" fill="#438b70" /><ellipse cx="80" cy="122" rx="39" ry="42" fill="#a2c879" />
+          <path d="M80 82 L101 98 L100 124 L80 139 L60 124 L59 98 Z M60 98 L44 103 M100 98 L116 103 M60 124 L47 145 M100 124 L113 145 M80 139 L80 163" fill="none" stroke="#5a9468" stroke-width="3" />
+          <path class="aqua-fin aqua-fin-left" d="M45 113 Q15 99 12 129 Q17 149 53 139 Z" fill="url(#hero-turtle-color)" />
+          <path class="aqua-fin aqua-fin-right" d="M115 113 Q145 99 148 129 Q143 149 107 139 Z" fill="url(#hero-turtle-color)" />
+          <g class="hero-head"><path d="M48 67 Q50 36 80 35 Q110 36 112 67 Q109 91 80 95 Q51 91 48 67 Z" fill="url(#hero-turtle-color)" />
+            <g class="hero-eyes" fill="#214b4a" stroke="none"><ellipse cx="66" cy="65" rx="5" ry="7" /><ellipse cx="94" cy="65" rx="5" ry="7" /><circle cx="68" cy="63" r="2" fill="#fff" /><circle cx="96" cy="63" r="2" fill="#fff" /></g>
+            <path d="M70 79 Q80 86 90 79" fill="none" stroke-width="3" /><path d="M59 49 Q69 42 78 43" fill="none" stroke="#d7f6bf" stroke-width="3" />
+          </g>
+        </g>
+      </svg>
+    </template>
+    <template id="hero-octopus">
+      <svg class="hero-art hero-art--octopus" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-body" stroke="#624582" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <g class="aqua-tentacles" fill="none">
+            <path d="M57 137 Q32 151 23 136 Q14 122 24 118 M68 147 Q48 174 30 166 Q21 162 25 153 M80 149 Q75 187 54 182 Q43 179 48 169 M91 147 Q99 181 119 178 Q131 175 125 165 M102 137 Q125 157 139 143 Q145 136 140 129" stroke-width="15" />
+            <path d="M57 137 Q32 151 23 136 M68 147 Q48 174 30 166 M80 149 Q75 187 54 182 M91 147 Q99 181 119 178 M102 137 Q125 157 139 143" stroke="#dba4ef" stroke-width="8" />
+          </g>
+          <path d="M46 111 Q37 89 43 67 Q48 38 80 35 Q112 38 117 67 Q123 89 114 111 Q109 137 80 151 Q51 137 46 111 Z" fill="url(#hero-octopus-color)" />
+          <path d="M58 57 Q66 47 77 47" fill="none" stroke="#fbe2ff" stroke-width="4" />
+          <g class="hero-eyes"><ellipse cx="64" cy="92" rx="10" ry="12" fill="#fff6ff" /><ellipse cx="96" cy="92" rx="10" ry="12" fill="#fff6ff" /><ellipse cx="66" cy="93" rx="4" ry="6" fill="#3f345d" stroke="none" /><ellipse cx="98" cy="93" rx="4" ry="6" fill="#3f345d" stroke="none" /></g>
+          <path d="M71 113 Q80 121 89 113" fill="none" stroke-width="3" /><circle cx="51" cy="111" r="4" fill="#f3a5db" stroke="none" /><circle cx="109" cy="111" r="4" fill="#f3a5db" stroke="none" />
+        </g>
+      </svg>
+    </template>
+    <template id="hero-shark-pup">
+      <svg class="hero-art hero-art--shark-pup" viewBox="0 0 160 210" aria-hidden="true">
+        <g class="hero-tail" stroke="#38566d" stroke-width="4" stroke-linejoin="round"><path d="M70 162 Q49 171 43 187 Q62 190 79 178 Q96 190 115 185 Q107 169 91 162 Z" fill="#668ba8" /></g>
+        <g class="hero-body" stroke="#38566d" stroke-width="4" stroke-linejoin="round">
+          <path d="M54 91 L67 51 L81 85" fill="#577c9b" />
+          <path d="M48 88 Q51 48 80 37 Q109 48 112 88 Q123 122 106 159 Q94 177 80 177 Q66 177 54 159 Q37 122 48 88 Z" fill="url(#hero-shark-color)" />
+          <path d="M57 111 Q80 125 103 111 Q107 144 95 160 Q80 171 65 160 Q53 145 57 111 Z" fill="#e4f0ee" stroke="none" />
+          <path class="aqua-fin aqua-fin-left" d="M51 112 Q22 118 16 151 Q37 150 58 134 Z" fill="#759ab6" />
+          <path class="aqua-fin aqua-fin-right" d="M109 112 Q138 118 144 151 Q123 150 102 134 Z" fill="#759ab6" />
+          <g class="hero-eyes" fill="#263e50" stroke="none"><path d="M57 81 L71 84 L68 90 L59 89 Z" /><path d="M103 81 L89 84 L92 90 L101 89 Z" /></g>
+          <path d="M66 103 Q80 112 94 103 L90 113 L85 109 L80 114 L75 109 L70 113 Z" fill="#fff" stroke-width="2" />
+          <path d="M56 96 L51 101 M104 96 L109 101 M55 103 L50 108 M105 103 L110 108" fill="none" stroke-width="2" />
+        </g>
+      </svg>
+    </template>
+
+    <script src="app.js?v=70"></script>
   </body>
 </html>
