@@ -558,8 +558,11 @@ const futureHeroArt = {
   },
 };
 const profileStorageKey = "animal-crush-profile-v1";
+const treasureCoinRewards = [150, 200, 250, 300, 350, 400];
+const treasureChestKinds = ["coins", "skill", "mystery"];
 let profile = null;
 let pendingReward = null;
+let pendingTreasureChamber = null;
 let rewardedCombatSession = -1;
 let collectionReturn = "menu";
 let selectionMode = "start";
@@ -778,6 +781,7 @@ const els = {
   fightJoystickThumb: document.querySelector("#fightJoystickThumb"),
   arena: document.querySelector("#arena"),
   player: document.querySelector("#player"),
+  playerHitbox: document.querySelector("#playerHitbox"),
   playerArt: document.querySelector(".player-art"),
   enemy: document.querySelector("#enemy"),
   playerHealth: document.querySelector("#playerHealth"),
@@ -816,6 +820,17 @@ const els = {
   continueButton: document.querySelector("#continueButton"),
   burnModal: document.querySelector("#burnModal"),
   burnRestartButton: document.querySelector("#burnRestartButton"),
+  treasureModal: document.querySelector("#treasureModal"),
+  treasureWorld: document.querySelector("#treasureWorld"),
+  treasurePrompt: document.querySelector("#treasurePrompt"),
+  treasureChests: [...document.querySelectorAll(".treasure-chest")],
+  treasureReward: document.querySelector("#treasureReward"),
+  treasureRewardKicker: document.querySelector("#treasureRewardKicker"),
+  treasureRewardTitle: document.querySelector("#treasureRewardTitle"),
+  treasureRewardDescription: document.querySelector("#treasureRewardDescription"),
+  treasureContinue: document.querySelector("#treasureContinueButton"),
+  skillKicker: document.querySelector("#skillKicker"),
+  skillTitle: document.querySelector("#skillTitle"),
 };
 
 const mapInput = { x: 0, y: 0 };
@@ -845,7 +860,6 @@ let mapHeight = 0;
 let mapScale = 1;
 let walkTime = 0;
 let combatSession = 0;
-let pendingVictoryAction = "";
 let aquaBurstId = 0;
 
 function updateUI() {
@@ -3442,8 +3456,12 @@ function positionBattleActors() {
   const playerMaxX = Math.max(0, width - els.player.offsetWidth);
   const enemyMaxX = Math.max(0, width - els.enemy.offsetWidth);
   const maxY = Math.max(0, height - els.player.offsetHeight);
-  els.player.style.left = `${battlePosition.player.x * playerMaxX}px`;
-  els.player.style.top = `${battlePosition.player.y * maxY}px`;
+  const playerLeft = `${battlePosition.player.x * playerMaxX}px`;
+  const playerTop = `${battlePosition.player.y * maxY}px`;
+  els.player.style.left = playerLeft;
+  els.player.style.top = playerTop;
+  els.playerHitbox.style.left = playerLeft;
+  els.playerHitbox.style.top = playerTop;
   els.enemy.style.left = `${battlePosition.enemy.x * enemyMaxX}px`;
   els.enemy.style.top = `${battlePosition.enemy.y * maxY}px`;
   lastBattlePlayerPoint = playerArenaPoint();
@@ -3551,11 +3569,18 @@ function updateJoystick(event, joystick, thumb, input) {
 
 function animate(element, className, duration = 300) {
   const sessionId = combatSession;
+  const hitbox = element === els.player ? els.playerHitbox : null;
   element.classList.remove(className);
+  if (hitbox) hitbox.classList.remove(className);
   void element.offsetWidth;
+  if (hitbox) void hitbox.offsetWidth;
   element.classList.add(className);
+  if (hitbox) hitbox.classList.add(className);
   setTimeout(() => {
-    if (sessionId === combatSession) element.classList.remove(className);
+    if (sessionId === combatSession) {
+      element.classList.remove(className);
+      if (hitbox) hitbox.classList.remove(className);
+    }
   }, duration);
 }
 
@@ -3666,7 +3691,7 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
     }
 
     const arenaRect = els.arena.getBoundingClientRect();
-    const playerRect = els.player.getBoundingClientRect();
+    const playerRect = els.playerHitbox.getBoundingClientRect();
     const playerCenterX = playerRect.left + playerRect.width / 2 - arenaRect.left;
     const playerCenterY = playerRect.top + playerRect.height / 2 - arenaRect.top;
     const dx = (playerCenterX - target.x) / 66;
@@ -3696,7 +3721,7 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
 function throwPoisonBottle(onBreak, sessionId = combatSession) {
   const arenaRect = els.arena.getBoundingClientRect();
   const enemyRect = els.enemy.getBoundingClientRect();
-  const playerRect = els.player.getBoundingClientRect();
+  const playerRect = els.playerHitbox.getBoundingClientRect();
   const start = {
     x: enemyRect.left + enemyRect.width * 0.22 - arenaRect.left,
     y: enemyRect.top + enemyRect.height * 0.4 - arenaRect.top,
@@ -3750,7 +3775,7 @@ function lightningPoints(start, end, segments = 12) {
 
 function strikeLightning() {
   const arenaRect = els.arena.getBoundingClientRect();
-  const playerRect = els.player.getBoundingClientRect();
+  const playerRect = els.playerHitbox.getBoundingClientRect();
   const enemyRect = els.enemy.getBoundingClientRect();
   if (!arenaRect.width || !arenaRect.height) return;
 
@@ -3960,7 +3985,7 @@ function rushCobra(onBite, sessionId = combatSession) {
 
 function missileBarrage(sessionId = combatSession) {
   const arenaRect = els.arena.getBoundingClientRect();
-  const playerRect = els.player.getBoundingClientRect();
+  const playerRect = els.playerHitbox.getBoundingClientRect();
   const target = {
     x: playerRect.left + playerRect.width / 2 - arenaRect.left,
     y: playerRect.top + playerRect.height / 2 - arenaRect.top,
@@ -3975,7 +4000,7 @@ function missileBarrage(sessionId = combatSession) {
       return;
     }
     const currentArenaRect = els.arena.getBoundingClientRect();
-    const currentPlayerRect = els.player.getBoundingClientRect();
+    const currentPlayerRect = els.playerHitbox.getBoundingClientRect();
     const playerCenterX = currentPlayerRect.left + currentPlayerRect.width / 2 - currentArenaRect.left;
     const playerCenterY = currentPlayerRect.top + currentPlayerRect.height / 2 - currentArenaRect.top;
     const directHit = Math.hypot(playerCenterX - target.x, playerCenterY - target.y) <= radius;
@@ -3995,7 +4020,7 @@ function missileBarrage(sessionId = combatSession) {
 
 function playerArenaPoint() {
   const arenaRect = els.arena.getBoundingClientRect();
-  const playerRect = els.player.getBoundingClientRect();
+  const playerRect = els.playerHitbox.getBoundingClientRect();
   return {
     x: playerRect.left + playerRect.width / 2 - arenaRect.left,
     y: playerRect.top + playerRect.height / 2 - arenaRect.top,
@@ -4490,24 +4515,255 @@ function continueVictory() {
   pendingReward = null;
   els.gameShell.inert = false;
   state.introActive = false;
-  if (isFinalCampaignBoss()) {
-    showFinalWorldCompletion();
-    return;
-  }
-  if (state.xp >= state.xpNeeded) {
+  if (!isFinalCampaignBoss() && state.xp >= state.xpNeeded) {
     state.xp -= state.xpNeeded;
-    pendingVictoryAction = isWorldFinalBoss() ? "world-transition" : "advance";
-    openSkillModal();
+    openSkillModal(true, continueAfterVictory);
     return;
   }
   continueAfterVictory();
 }
 
 function continueAfterVictory() {
-  if (isWorldFinalBoss() && state.worldIndex < worldConfigs.length - 1) {
-    beginWorldTransition();
-  } else {
+  if (!isWorldFinalBoss()) {
     advanceStop();
+    return;
+  }
+  beginTreasureChamber(() => {
+    if (isFinalCampaignBoss()) showFinalWorldCompletion();
+    else beginWorldTransition();
+  });
+}
+
+function treasureRewardFor(kind) {
+  const coinReward = treasureCoinRewards[state.worldIndex];
+  if (kind === "coins") return { type: "coins", amount: coinReward, mystery: false };
+  if (kind === "skill") {
+    return isFinalCampaignBoss()
+      ? { type: "coins", amount: coinReward * 2, mystery: false, completionFallback: true }
+      : { type: "skill", mystery: false };
+  }
+  if (kind === "mystery") {
+    if (isFinalCampaignBoss()) {
+      return {
+        type: "coins",
+        amount: coinReward * (Math.random() < 0.5 ? 2 : 3),
+        mystery: true,
+      };
+    }
+    if (Math.random() < 0.5) {
+      return {
+        type: "coins",
+        amount: coinReward * 2,
+        mystery: true,
+      };
+    }
+    return { type: "skill", mystery: true };
+  }
+  throw new Error(`Unknown treasure chest reward: ${kind}`);
+}
+
+function shuffledTreasureKinds() {
+  const kinds = [...treasureChestKinds];
+  for (let index = kinds.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [kinds[index], kinds[swapIndex]] = [kinds[swapIndex], kinds[index]];
+  }
+  return kinds;
+}
+
+function beginTreasureChamber(onComplete) {
+  const world = currentWorld();
+  const chestKinds = shuffledTreasureKinds();
+  pendingTreasureChamber = {
+    onComplete,
+    selected: false,
+    selectedChest: null,
+    rewards: new Map(els.treasureChests.map((chest, index) => [
+      chest,
+      treasureRewardFor(chestKinds[index]),
+    ])),
+    reward: null,
+    nextProfile: null,
+    saved: false,
+    revealComplete: false,
+  };
+  els.treasureModal.dataset.world = world.id;
+  els.treasureWorld.textContent = `${world.name} RELIC VAULT`;
+  els.treasurePrompt.textContent = "Pick a chest. Your reward appears first; the others reveal what you missed.";
+  els.treasureChests.forEach((chest) => {
+    chest.disabled = false;
+    chest.classList.remove("chosen", "opened", "opening");
+    chest.setAttribute("aria-label", `Closed treasure chest ${chest.dataset.chestNumber}`);
+    const result = chest.querySelector(".treasure-chest-result");
+    result.hidden = true;
+    result.textContent = "";
+    result.classList.remove("revealed");
+    chest.querySelectorAll(".treasure-spark").forEach((spark) => spark.remove());
+  });
+  els.treasureReward.hidden = true;
+  els.treasureReward.classList.remove("revealed");
+  els.treasureRewardKicker.textContent = "";
+  els.treasureRewardTitle.textContent = "";
+  els.treasureRewardDescription.textContent = "";
+  els.treasureContinue.disabled = true;
+  state.busy = true;
+  state.introActive = true;
+  setControlsDisabled(true);
+  els.gameShell.inert = true;
+  showModal(els.treasureModal);
+}
+
+function treasureRewardLabel(reward) {
+  return reward.type === "coins" ? `+${reward.amount} COINS` : "SKILL POINT";
+}
+
+function updateTreasureRewardDescription(chamber) {
+  const reward = chamber.reward;
+  if (reward.type !== "coins") {
+    els.treasureRewardDescription.textContent = "Choose one upgrade for this run.";
+    return;
+  }
+  if (!chamber.saved) {
+    els.treasureRewardDescription.textContent = "This reward is not saved yet. Retry before continuing.";
+  } else if (reward.completionFallback) {
+    els.treasureRewardDescription.textContent = "With no battles left, the final skill reward becomes coins.";
+  } else if (reward.mystery) {
+    els.treasureRewardDescription.textContent = "The mystery chest held a generous cache of coins.";
+  } else {
+    els.treasureRewardDescription.textContent = "The coins have been added to your collection balance.";
+  }
+}
+
+function celebrateTreasureChest(chest, selected) {
+  if (reducedMotion.matches) return;
+  const art = chest.querySelector(".treasure-chest-art");
+  const particleCount = selected ? 16 : 10;
+  for (let index = 0; index < particleCount; index += 1) {
+    const angle = (Math.PI * 2 * index) / particleCount;
+    const distance = 28 + Math.random() * (selected ? 42 : 30);
+    const spark = document.createElement("span");
+    spark.className = "treasure-spark";
+    spark.style.setProperty("--spark-x", `${Math.round(Math.cos(angle) * distance)}px`);
+    spark.style.setProperty("--spark-y", `${Math.round(Math.sin(angle) * distance)}px`);
+    spark.style.setProperty("--spark-delay", `${index % 4 * 18}ms`);
+    art.append(spark);
+    setTimeout(() => spark.remove(), 1100);
+  }
+}
+
+function revealTreasureChest(chamber, chest, selected) {
+  if (pendingTreasureChamber !== chamber) return;
+  const reward = chamber.rewards.get(chest);
+  const label = treasureRewardLabel(reward);
+  const number = chest.dataset.chestNumber;
+  const result = chest.querySelector(".treasure-chest-result");
+  chest.classList.add("opened");
+  chest.setAttribute(
+    "aria-label",
+    `Treasure chest ${number}, ${selected ? "your reward" : "missed reward"}: ${label}`,
+  );
+  result.textContent = `${selected ? "YOUR PICK" : "MISSED"} · ${label}`;
+  result.hidden = false;
+  void result.offsetWidth;
+  result.classList.add("revealed");
+  celebrateTreasureChest(chest, selected);
+
+  if (!selected) {
+    els.treasurePrompt.textContent = `Chest ${number} held ${label}. The other unopened chest is next.`;
+  }
+}
+
+function revealNextMissedTreasureChest(chamber, remainingChests, index) {
+  if (pendingTreasureChamber !== chamber) return;
+  if (index >= remainingChests.length) {
+    chamber.revealComplete = true;
+    els.treasurePrompt.textContent = "All chests are open. The other rewards were not claimed.";
+    els.treasureContinue.disabled = !chamber.saved;
+    if (chamber.saved) els.treasureContinue.focus({ preventScroll: true });
+    return;
+  }
+
+  const chest = remainingChests[index];
+  chest.classList.add("opening");
+  setTimeout(() => {
+    if (pendingTreasureChamber !== chamber) return;
+    chest.classList.add("opened");
+    setTimeout(() => {
+      if (pendingTreasureChamber !== chamber) return;
+      revealTreasureChest(chamber, chest, false);
+      if (index + 1 === remainingChests.length) {
+        revealNextMissedTreasureChest(chamber, remainingChests, index + 1);
+      } else {
+        setTimeout(() => {
+          revealNextMissedTreasureChest(chamber, remainingChests, index + 1);
+        }, 520);
+      }
+    }, 420);
+  }, 80);
+}
+
+function selectTreasureChest(event) {
+  const chamber = pendingTreasureChamber;
+  if (!chamber || chamber.selected) return;
+  const selectedChest = event.currentTarget;
+  chamber.selected = true;
+  chamber.selectedChest = selectedChest;
+  chamber.reward = chamber.rewards.get(selectedChest);
+  els.treasureChests.forEach((chest) => {
+    chest.disabled = true;
+    if (chest === selectedChest) chest.classList.add("chosen", "opening");
+  });
+  selectedChest.setAttribute("aria-label", `Treasure chest ${selectedChest.dataset.chestNumber}, selected and opening`);
+  els.treasurePrompt.textContent = "Your chest is opening. Then the others reveal what you missed.";
+  setTimeout(() => {
+    if (pendingTreasureChamber === chamber) selectedChest.classList.add("opened");
+  }, 80);
+
+  setTimeout(() => {
+    if (pendingTreasureChamber !== chamber) return;
+    const reward = chamber.reward;
+    if (reward.type === "coins") {
+      chamber.nextProfile = {
+        ...profile,
+        coins: profile.coins + reward.amount,
+      };
+      chamber.saved = saveProfile(chamber.nextProfile);
+      els.treasureRewardKicker.textContent = reward.completionFallback
+        ? reward.mystery ? "FINAL MYSTERY REWARD" : "FINAL BONUS"
+        : reward.mystery ? "MYSTERY REWARD" : "COIN CACHE";
+      els.treasureRewardTitle.textContent = `+${reward.amount} COINS`;
+    } else {
+      chamber.saved = true;
+      els.treasureRewardKicker.textContent = reward.mystery ? "MYSTERY REWARD" : "SKILL POINT";
+      els.treasureRewardTitle.textContent = "+1 SKILL POINT";
+    }
+    updateTreasureRewardDescription(chamber);
+    els.treasureReward.hidden = false;
+    void els.treasureReward.offsetWidth;
+    els.treasureReward.classList.add("revealed");
+    revealTreasureChest(chamber, selectedChest, true);
+    els.treasurePrompt.textContent = `Your reward: ${treasureRewardLabel(reward)}. The other chests are opening.`;
+    const remainingChests = els.treasureChests.filter((chest) => chest !== selectedChest);
+    setTimeout(() => revealNextMissedTreasureChest(chamber, remainingChests, 0), 520);
+  }, 620);
+}
+
+function continueFromTreasureChamber() {
+  const chamber = pendingTreasureChamber;
+  if (!chamber || !chamber.reward || !chamber.saved || !chamber.revealComplete) return;
+  pendingTreasureChamber = null;
+  hideModal(els.treasureModal);
+  els.gameShell.inert = false;
+  if (chamber.reward.type === "skill") {
+    state.busy = true;
+    state.introActive = true;
+    setControlsDisabled(true);
+    openSkillModal(false, chamber.onComplete);
+  } else {
+    state.busy = false;
+    state.introActive = false;
+    setControlsDisabled(false);
+    chamber.onComplete();
   }
 }
 
@@ -4517,6 +4773,7 @@ function showFinalWorldCompletion() {
   state.busy = true;
   state.introActive = true;
   state.transitionActive = true;
+  setControlsDisabled(true);
   els.worldTransition.className = "world-transition visible world-complete final-world-complete";
   els.worldTransition.dataset.world = world.id;
   els.worldTransitionKicker.textContent = "WORLD COMPLETE";
@@ -4533,35 +4790,37 @@ function showFinalWorldCompletion() {
   }, 1800);
 }
 
-function openSkillModal() {
+function openSkillModal(levelUp = true, onComplete = continueAfterVictory) {
   const skills = [
     { icon: "&#9876;", name: "Force Edge", text: "+6 strike damage", apply: () => { state.attack += 6; } },
     { icon: "&#9829;", name: "Core Armor", text: "+25 max health and defense", apply: () => { state.playerMaxHp += 25; state.playerHp = state.playerMaxHp; state.defense += 2; } },
     { icon: "&#10022;", name: "Critical Eye", text: "+12% critical chance", apply: () => { state.critChance = Math.min(.5, state.critChance + .12); } },
   ];
 
+  const choices = !levelUp && state.critChance >= .5
+    ? skills.filter((skill) => skill.name !== "Critical Eye")
+    : skills;
+  els.skillKicker.textContent = levelUp ? "LEVEL UP" : "BONUS SKILL POINT";
+  els.skillTitle.textContent = levelUp ? "Choose a skill" : "Choose your bonus upgrade";
   els.skillOptions.innerHTML = "";
-  skills.forEach((skill) => {
+  choices.forEach((skill) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "skill-option";
     button.innerHTML = `<span class="skill-icon">${skill.icon}</span><span class="skill-text"><strong>${skill.name}</strong><span>${skill.text}</span></span>`;
     button.addEventListener("click", () => {
       skill.apply();
-      state.level++;
-      state.xpNeeded = Math.round(state.xpNeeded * 1.28);
-      els.skillModal.classList.remove("open");
-      els.skillModal.setAttribute("aria-hidden", "true");
-      const nextAction = pendingVictoryAction;
-      pendingVictoryAction = "";
-      if (nextAction === "world-transition") beginWorldTransition();
-      else continueAfterVictory();
+      if (levelUp) {
+        state.level++;
+        state.xpNeeded = Math.round(state.xpNeeded * 1.28);
+      }
+      hideModal(els.skillModal);
+      onComplete();
     });
     els.skillOptions.appendChild(button);
   });
 
-  els.skillModal.classList.add("open");
-  els.skillModal.setAttribute("aria-hidden", "false");
+  showModal(els.skillModal);
 }
 
 function advanceStop() {
@@ -4763,6 +5022,7 @@ function exitFight() {
   fightInput.x = 0;
   fightInput.y = 0;
   els.player.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
+  els.playerHitbox.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
   els.enemy.classList.remove("attack", "windup", "hit", "throw-poison", "cobra-rushing", "cobra-bite");
   els.enemy.parentElement.classList.remove("cobra-lunging");
   clearAquaticEffects();
@@ -4844,7 +5104,6 @@ function restartAfterBurn() {
   state.gameOver = false;
   state.campaignWon = false;
   state.transitionActive = false;
-  pendingVictoryAction = "";
   mapPosition.x = 0;
   mapPosition.z = 1.4;
   mapFacing.x = 0;
@@ -4892,7 +5151,6 @@ function resetFight() {
   state.campaignWon = false;
   state.transitionActive = false;
   state.introActive = false;
-  pendingVictoryAction = "";
   mapPosition.x = 0;
   mapPosition.z = 1.4;
   resetBattlefield();
@@ -4918,6 +5176,8 @@ els.ability.addEventListener("click", useAbility);
 els.exitFight.addEventListener("click", exitFight);
 els.continueButton.addEventListener("click", resetFight);
 els.burnRestartButton.addEventListener("click", restartAfterBurn);
+els.treasureChests.forEach((chest) => chest.addEventListener("click", selectTreasureChest));
+els.treasureContinue.addEventListener("click", continueFromTreasureChamber);
 const characterModal = document.querySelector("#characterModal");
 const characterOptionsLand = document.querySelector("#characterOptions");
 const characterKicker = document.querySelector("#characterKicker");
@@ -5157,6 +5417,10 @@ document.querySelector("#storageRetry").addEventListener("click", () => {
       document.querySelector("#victoryCollectionButton").disabled = false;
       document.querySelector("#victoryCollectionButton").classList.toggle("affordable", hasAffordableCharacter());
     }
+  } else if (pendingTreasureChamber && !pendingTreasureChamber.saved) {
+    pendingTreasureChamber.saved = saveProfile(pendingTreasureChamber.nextProfile);
+    updateTreasureRewardDescription(pendingTreasureChamber);
+    els.treasureContinue.disabled = !pendingTreasureChamber.saved || !pendingTreasureChamber.revealComplete;
   } else if (!profile) {
     if (loadProfile()) {
       state.character = profile.selected;

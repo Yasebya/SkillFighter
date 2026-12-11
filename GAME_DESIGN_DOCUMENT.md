@@ -1,6 +1,6 @@
 # Animal Crush — Game Design Document
 
-**Version:** 5.0<br>
+**Version:** 5.2<br>
 **Status:** As-built design reference  
 **Last reviewed:** 2026-12-11
 
@@ -282,6 +282,20 @@ The full campaign awards 22,900 coins. The 28 paid heroes cost 22,900 coins, exc
 
 The **VICTORY** screen displays XP earned and total coins earned with a `+` prefix, plus the current balance, and offers **UNLOCK CHARACTER** and **CONTINUE**. On a world-final victory, it also shows the completion bonus separately and marks it as included in the coin total. The first button opens the collection and returns to the same victory screen. After continuing, the existing upgrade choice, next encounter, world transition, or campaign-completion flow follows. Each victory and its bonus are credited together once; storage failures are displayed and the reward must be saved before continuing.
 
+### Interworld Treasure Chamber
+
+After every world-final boss, including Ancient Sloth King, the player enters a themed Treasure Chamber before the next-world transition or campaign-completion screen. The chamber uses the completed world's palette and motif: infernal embers, underwater light, enchanted foliage, arctic ice, desert sandstone, or jungle vines and gold. The three closed chests look identical; their coin, skill-point, and Mystery rewards are shuffled among the chest positions for each visit:
+
+| Reward option | Reward |
+|---|---|
+| **COINS** | 150, 200, 250, 300, 350, or 400 coins by world order. |
+| **SKILL POINT** | One immediate choice from the existing upgrade list. It does not add a level or change XP. In the final chamber, it becomes a coin bonus worth twice the world's coin-cache amount. |
+| **MYSTERY** | A 50% chance of twice that world's coin-cache amount, otherwise one skill-point choice. In the final chamber, it awards two or three times the coin-cache amount. |
+
+Before selection, all three chests are closed, visually identical, and have no reward labels. The player chooses one chest; it opens first and reveals the only reward they receive. The other two chests then open automatically in sequence, revealing the rewards missed without granting them. Outcomes, including Mystery results, are fixed when the chamber opens and cannot be rerolled. Each reveal uses a reward animation and celebratory spark effects. A skill-point choice applies one of the existing run-only upgrades; Critical Eye is omitted from this bonus choice when critical chance is already capped. Coin rewards are added to the saved profile before the player may continue; a failed save keeps the selected reward pending and exposes the existing retry flow. Skill-point upgrades follow the normal run-only save boundary and are not added to the persistent profile.
+
+The 22,900-coin campaign total above excludes optional chamber rewards. Choosing the coin reward at all six completions adds 1,650 coins; choosing Mystery at all six and receiving its maximum coin result adds up to 3,700. This provides extra character-unlock flexibility while retaining the original boss rewards, completion bonuses, XP progression, and save format.
+
 ### XP and upgrades
 
 The player earns XP from combat victories. The starting level-up threshold is 100 XP and grows by a factor of 1.28, rounded to the nearest integer. When a non-final victory reaches the threshold, one threshold is subtracted and the player selects one upgrade:
@@ -298,7 +312,7 @@ After each non-final encounter, the player recovers 40% of maximum health, round
 
 ### World transition
 
-After each world-final victory, the player continues and selects any pending level-up. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom → Jungle World. Desert Kingdom's final victory unlocks the Jungle roster and transitions to Jungle World. Ancient Sloth King's victory displays **WORLD COMPLETE / JUNGLE WORLD CLEARED**, then campaign completion, without attempting to unlock another world.
+After each world-final victory, the player continues and selects any pending level-up, then chooses one chest in that world's Treasure Chamber. The chosen reward is revealed, then both unchosen chests open automatically and reveal the missed rewards before the player can continue. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom → Jungle World. Desert Kingdom's final victory unlocks the Jungle roster and transitions to Jungle World. Ancient Sloth King's victory also grants a chamber choice before **WORLD COMPLETE / JUNGLE WORLD CLEARED** and campaign completion; it does not attempt to unlock another world.
 
 The first victory also grants the one-time Clown Fish gift. After the Aqua reveal, **CHOOSE YOUR AQUA CHAMPION / Select your hero for Aqua Land** keeps movement and combat locked until an owned or affordable Aqua Champion is selected. Later transitions resume exploration without a mandatory character choice. Temporary combat effects are cleared at every transition.
 
@@ -312,7 +326,7 @@ The first victory also grants the one-time Clown Fish gift. After the Aqua revea
 
 The persistent header shows the Animal Crush branding, player name, coin balance, player level, collection access during exploration, and the **EXIT** control during combat. The world HUD shows the current world, region where applicable, boss/gate progress, movement hint, and exploration joystick.
 
-The fight HUD shows the player and hero names, enemy name, levels, health, XP, combat movement joystick, Strike, Block, and Lightning controls, cooldown, and floating combat feedback. In landscape it also shows the selected hero portrait and current world and region. Menu, naming, collection, victory, boss intros, level-up, character selection, defeat/retry, burn defeat, and campaign completion are presented as overlays or modals. Coin balance also appears in the menu, character selection, collection, victory, and world-transition screens.
+The fight HUD shows the player and hero names, enemy name, levels, health, XP, combat movement joystick, Strike, Block, and Lightning controls, cooldown, and floating combat feedback. In landscape it also shows the selected hero portrait and current world and region. Menu, naming, collection, victory, boss intros, level-up, character selection, treasure chamber, defeat/retry, burn defeat, and campaign completion are presented as overlays or modals. Coin balance also appears in the menu, character selection, collection, victory, treasure reward, and world-transition screens.
 
 ## 10. Art, rendering, and performance
 
@@ -322,7 +336,7 @@ The mobile layout supports both orientations and recommends landscape. On landsc
 
 ## 11. Save behaviour and build boundaries
 
-Player name, coins, owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
+Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
 
 Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
 
