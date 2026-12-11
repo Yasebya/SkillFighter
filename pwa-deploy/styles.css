@@ -266,10 +266,53 @@ html, body {
   --intro-copy: #c9fcff;
 }
 .boss-intro.mosasaurus-intro {
-  --intro-accent: #58aaff;
-  --intro-glow: rgba(32, 112, 255, .4);
-  --intro-panel: linear-gradient(110deg, rgba(6, 24, 58, .98), rgba(3, 7, 20, 1));
-  --intro-copy: #b6dcff;
+  --intro-accent: #8befff;
+  --intro-glow: rgba(38, 160, 255, .65);
+  --intro-panel: linear-gradient(110deg, rgba(8, 48, 77, .98), rgba(2, 9, 24, .98));
+  --intro-copy: #d3faff;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 68% 50%, rgba(19, 113, 160, .45), transparent 40%),
+    repeating-linear-gradient(105deg, transparent 0 15%, rgba(101, 218, 247, .06) 16% 17%, transparent 18% 29%),
+    linear-gradient(#020a18, #08283d 65%, #010710);
+}
+.boss-intro.mosasaurus-intro::before {
+  position: absolute;
+  inset: -20%;
+  background: repeating-radial-gradient(ellipse at 70% 50%, transparent 0 32px, rgba(101, 219, 255, .16) 34px 36px, transparent 39px 75px);
+  content: "";
+  pointer-events: none;
+}
+.boss-intro.mosasaurus-intro.visible::before { animation: mosasaurusEntranceCurrent 1.5s ease-out both; }
+.boss-intro.mosasaurus-intro > * { position: relative; }
+.boss-intro.mosasaurus-intro strong {
+  border-width: 2px;
+  color: #e6ffff;
+  text-shadow: 0 0 18px #3fc5ff, 0 3px 4px #001122;
+}
+.boss-intro.mosasaurus-intro.visible .boss-intro-art { animation: mosasaurusEntranceReveal 1.1s ease-out both; }
+@keyframes mosasaurusEntranceCurrent {
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes mosasaurusEntranceReveal {
+  from { opacity: 0; filter: brightness(.15); }
+  to { opacity: 1; filter: brightness(1); }
+}
+@media (orientation: portrait) {
+  .boss-intro.mosasaurus-intro .boss-intro-art {
+    display: grid;
+    place-items: center;
+    width: min(80vw, 280px);
+    height: min(30dvh, 200px);
+  }
+  .boss-intro.mosasaurus-intro .boss-intro-art > svg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 14px var(--intro-glow));
+  }
 }
 
 .world-transition {
@@ -497,15 +540,31 @@ html, body {
     linear-gradient(180deg, #145262 0%, #187c7b 52%, #103c4a 100%);
 }
 .arena.giant-squid-arena {
+  --boss-accent: #d291ff;
   background:
     radial-gradient(ellipse at 54% 60%, rgba(131, 53, 185, .2), transparent 48%),
     linear-gradient(180deg, #10152b 0%, #1b2141 52%, #080e20 100%);
 }
 .arena.great-white-shark-arena {
+  --boss-accent: #9ceeff;
   background:
     repeating-linear-gradient(165deg, transparent 0 34px, rgba(104, 221, 255, .06) 35px 37px, transparent 38px 70px),
     radial-gradient(ellipse at 50% 30%, rgba(73, 178, 215, .22), transparent 55%),
     linear-gradient(180deg, #143b56 0%, #0d2f49 53%, #071a2d 100%);
+}
+.arena.giant-squid-arena::before,
+.arena.great-white-shark-arena::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+}
+.arena.giant-squid-arena::before {
+  background: radial-gradient(ellipse at 75% 55%, #8d47bd55, transparent 38%), repeating-radial-gradient(ellipse at 72% 60%, transparent 0 42px, #b37be51c 44px 47px, transparent 49px 80px);
+}
+.arena.great-white-shark-arena::before {
+  background: repeating-linear-gradient(165deg, transparent 0 44px, #b9f4ff20 46px 49px, transparent 51px 90px), radial-gradient(ellipse at 65% 85%, #77d7ed44, transparent 48%);
 }
 .arena.kraken-arena {
   background:
@@ -515,15 +574,19 @@ html, body {
 }
 .arena.mosasaurus-arena {
   background:
-    radial-gradient(ellipse at 55% 78%, rgba(20, 88, 178, .36), transparent 55%),
-    radial-gradient(ellipse at 40% 22%, rgba(13, 53, 104, .3), transparent 62%),
+    radial-gradient(ellipse at 55% 78%, rgba(20, 113, 178, .36), transparent 55%),
+    repeating-linear-gradient(105deg, transparent 0 14%, rgba(95, 190, 219, .045) 15% 17%, transparent 19% 31%),
+    radial-gradient(ellipse at 40% 22%, rgba(13, 77, 114, .4), transparent 62%),
     linear-gradient(180deg, #030916 0%, #091a31 48%, #020713 100%);
 }
 .arena.mosasaurus-arena::before {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: repeating-radial-gradient(ellipse at 50% 60%, transparent 0 36px, rgba(71, 161, 236, .035) 39px 41px, transparent 44px 68px);
+  background:
+    radial-gradient(ellipse at 50% 73%, transparent 0 23%, rgba(92, 207, 240, .17) 23.3% 23.8%, transparent 24.2% 28%, rgba(92, 207, 240, .1) 28.3% 28.8%, transparent 29.2%),
+    repeating-linear-gradient(90deg, transparent 0 7%, rgba(31, 98, 122, .12) 7.5% 9%, transparent 9.5% 18%),
+    repeating-radial-gradient(ellipse at 50% 60%, transparent 0 36px, rgba(71, 161, 236, .06) 39px 41px, transparent 44px 68px);
   content: "";
   pointer-events: none;
   animation: abyssWaterDistortion 7s ease-in-out infinite alternate;
@@ -1444,9 +1507,21 @@ html, body {
 .enemy[data-boss="giant-squid"] .squid-tentacle-4 { animation-delay: -.6s; }
 .enemy[data-boss="giant-squid"] .squid-tentacle-5 { animation-delay: -1.3s; }
 .enemy[data-boss="giant-squid"] .squid-eye {
-  filter: drop-shadow(0 0 6px #d391ff);
+  filter: drop-shadow(0 0 10px #e6aaff);
   animation: abyssEyePulse 1.7s ease-in-out infinite alternate;
 }
+.enemy[data-boss="giant-squid"] .squid-ink-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: squidInkAura 3s ease-in-out infinite alternate;
+}
+.enemy[data-boss="giant-squid"].new-boss-phase-two .squid-ink-aura { animation: squidFuryAura 1.2s ease-in-out infinite alternate; }
+@keyframes squidInkAura { to { transform: scale(1.08); opacity: .32; } }
+@keyframes squidFuryAura { from { opacity: .35; } to { transform: scale(1.08); opacity: .55; } }
+.enemy[data-boss="giant-squid"].new-boss-phase-two .giant-squid-art {
+  filter: drop-shadow(0 0 20px rgba(197, 108, 255, .9)) brightness(1.2);
+}
+.enemy[data-boss="giant-squid"].new-boss-phase-two .squid-tentacle { animation-duration: 1.2s; }
 @keyframes squidTentacleIdle {
   to { transform: rotate(5deg); }
 }
@@ -1464,6 +1539,14 @@ html, body {
   transform-origin: 122px 228px;
   animation: sharkTailIdle .7s ease-in-out infinite alternate;
 }
+.enemy[data-boss="great-white-shark"] .shark-wake { animation: sharkWake 1.4s ease-in-out infinite alternate; }
+.enemy[data-boss="great-white-shark"].new-boss-phase-two .shark-wake { animation-duration: .6s; }
+@keyframes sharkWake { to { opacity: .25; transform: translateY(7px); } }
+.enemy[data-boss="great-white-shark"].new-boss-phase-two .great-white-art {
+  filter: drop-shadow(0 0 18px rgba(123, 231, 255, .8)) brightness(1.2);
+  animation-duration: 1.2s;
+}
+.enemy[data-boss="great-white-shark"].new-boss-phase-two .shark-tail { animation-duration: .35s; }
 @keyframes sharkSwim {
   50% { transform: translateY(-4px) rotate(-1deg); }
 }
@@ -1522,15 +1605,34 @@ html, body {
   animation: mosasaurusTailIdle 1.8s ease-in-out infinite alternate;
 }
 .enemy[data-boss="mosasaurus"] .mosasaurus-eyes {
-  filter: drop-shadow(0 0 7px #54dfff);
-  animation: abyssEyePulse 1.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 5px #d5ffff) drop-shadow(0 0 12px #00cfff);
+  animation: mosasaurusEyeGlow 1.2s ease-in-out infinite alternate;
+}
+.boss-intro.mosasaurus-intro .mosasaurus-eyes { filter: drop-shadow(0 0 5px #d5ffff) drop-shadow(0 0 12px #00cfff); }
+.mosasaurus-runes { opacity: .7; }
+.mosasaurus-fury-spines { opacity: 0; }
+.enemy[data-boss="mosasaurus"].mosasaurus-phase-two .mosasaurus-art {
+  filter: drop-shadow(0 0 15px rgba(90, 237, 255, .85)) drop-shadow(0 0 25px rgba(23, 112, 255, .65));
 }
 .enemy[data-boss="mosasaurus"].mosasaurus-phase-two .mosasaurus-eyes {
-  filter: drop-shadow(0 0 15px #42a8ff) brightness(1.6);
+  fill: #fff;
+  filter: drop-shadow(0 0 9px #fff) drop-shadow(0 0 20px #00eaff);
   animation-duration: .7s;
+}
+.enemy[data-boss="mosasaurus"].mosasaurus-phase-two .mosasaurus-runes {
+  opacity: 1;
+  stroke: #c9ffff;
+  filter: drop-shadow(0 0 5px #42eaff);
+}
+.enemy[data-boss="mosasaurus"].mosasaurus-phase-two .mosasaurus-fury-spines {
+  opacity: .9;
+  filter: drop-shadow(0 0 7px #36dcff);
 }
 .enemy[data-boss="mosasaurus"].mosasaurus-phase-two .mosasaurus-tail {
   animation-duration: .85s;
+}
+@keyframes mosasaurusEyeGlow {
+  to { filter: brightness(1.5) drop-shadow(0 0 9px #e2ffff) drop-shadow(0 0 18px #00d9ff); }
 }
 @keyframes mosasaurusBreathing {
   50% { transform: scaleY(1.025); }
@@ -2363,6 +2465,11 @@ html, body {
 #playerNameInput:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .secondary-button:disabled, .continue-button:disabled { opacity: .45; cursor: not-allowed; }
 .menu-card .secondary-button { margin-top: 0; }
+.reset-game-menu-button {
+  border-color: rgba(237,119,119,.42);
+  background: rgba(184,59,72,.09);
+  color: #ffc2c6;
+}
 #nameForm label { display: block; margin-bottom: 8px; color: #c5eaf2; font-size: 12px; text-align: left; }
 #playerNameInput {
   width: 100%;
@@ -2466,10 +2573,14 @@ html, body {
 .arena[data-boss="giant-seal"]::before { background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 35px, #e1fbff 37px 39px, transparent 41px 65px); }
 .arena[data-boss="snow-fox-spirit"]::before { background: radial-gradient(circle at 20% 45%, #eaffff 0 3px, transparent 4px), radial-gradient(circle at 80% 30%, #eaffff 0 4px, transparent 5px), radial-gradient(circle at 35% 25%, #eaffff 0 2px, transparent 3px); }
 .arena[data-boss="polar-bear-warlord"]::before { background: repeating-linear-gradient(90deg, #bfe7f3 0 4%, transparent 4.5% 25%); mask-image: linear-gradient(#000, transparent 75%); }
-.arena[data-boss="ice-dragon"]::before { background: repeating-linear-gradient(145deg, transparent 0 45px, #e4ffff 47px 49px, transparent 51px 90px); }
-.arena[data-boss="giant-camel"]::before { background: radial-gradient(ellipse at 10% 85%, #77a66e 0 5%, transparent 6%), radial-gradient(ellipse at 90% 85%, #77a66e 0 5%, transparent 6%); }
-.arena[data-boss="rattlesnake"]::before { background: repeating-linear-gradient(165deg, transparent 0 45px, #ffe2a0 47px 50px, transparent 52px 85px); mask-image: linear-gradient(transparent 25%, #000); }
-.arena[data-boss="sand-scorpion"]::before { background: repeating-linear-gradient(65deg, transparent 0 12%, #edb277 12.5% 13%, transparent 13.5% 25%); }
+.arena[data-boss="ice-dragon"]::before { background: repeating-linear-gradient(145deg, transparent 0 45px, #e4ffff 47px 49px, transparent 51px 90px), radial-gradient(ellipse at 70% 85%, #bffaffaa, transparent 40%); }
+.arena[data-boss="giant-camel"]::before {
+  background: repeating-linear-gradient(165deg, transparent 0 38px, #ffe4a655 40px 44px, transparent 46px 80px), radial-gradient(ellipse at 10% 85%, #77a66e 0 5%, transparent 6%), radial-gradient(ellipse at 90% 85%, #77a66e 0 5%, transparent 6%);
+  animation: desertSandDrift 7s ease-in-out infinite alternate;
+}
+@keyframes desertSandDrift { to { transform: translateX(12px); opacity: .55; } }
+.arena[data-boss="rattlesnake"]::before { background: radial-gradient(ellipse at 75% 75%, #a1cb4c77, transparent 35%), repeating-linear-gradient(165deg, transparent 0 45px, #ffe2a0 47px 50px, transparent 52px 85px); mask-image: linear-gradient(transparent 25%, #000); }
+.arena[data-boss="sand-scorpion"]::before { background: repeating-radial-gradient(ellipse at 70% 90%, transparent 0 32px, #f8c67977 34px 37px, transparent 39px 65px), repeating-linear-gradient(65deg, transparent 0 12%, #edb277 12.5% 13%, transparent 13.5% 25%); }
 .arena[data-boss="pharaoh-guardian"]::before { background: repeating-linear-gradient(90deg, #e3c184 0 5%, transparent 5.5% 25%); mask-image: linear-gradient(#000, transparent 75%); }
 .arena[data-boss="sand-wyrm"]::before { background: repeating-radial-gradient(ellipse at 65% 70%, transparent 0 32px, #ffdb87 35px 37px, transparent 40px 65px); }
 .new-campaign-arena .round-label { max-width: 62%; overflow: hidden; font-size: clamp(8px, 2.4vw, 11px); letter-spacing: 1.5px; text-overflow: ellipsis; white-space: nowrap; }
@@ -2522,6 +2633,28 @@ html, body {
 }
 @keyframes slothFuryBreathe { to { transform: translateY(-9px) scale(1.075); } }
 .enemy.new-boss-phase-two .new-boss-art { filter: drop-shadow(0 0 18px var(--boss-accent)) brightness(1.25); }
+.enemy[data-boss="ice-dragon"] .dragon-crystals,
+.enemy[data-boss="rattlesnake"] .snake-venom,
+.enemy[data-boss="sand-scorpion"] .scorpion-stinger {
+  filter: drop-shadow(0 0 6px var(--boss-accent));
+}
+.enemy[data-boss="ice-dragon"].new-boss-phase-two .dragon-crystals {
+  filter: drop-shadow(0 0 10px #e1ffff) brightness(1.5);
+}
+.dragon-fury-crystals { opacity: 0; }
+.enemy[data-boss="ice-dragon"].new-boss-phase-two .dragon-fury-crystals {
+  opacity: .9;
+  filter: drop-shadow(0 0 8px #baffff);
+}
+.enemy[data-boss="giant-camel"] .new-boss-art { animation-duration: 3.4s; }
+.enemy[data-boss="sand-scorpion"] .boss-motion { animation-duration: 1.1s; }
+.enemy[data-boss="sand-scorpion"].boss-burrowing .new-boss-art {
+  opacity: .25;
+  transform: translateY(18px);
+  animation: none;
+}
+.enemy[data-boss="rattlesnake"].boss-rattling .boss-motion { animation: bossRattle .09s linear infinite alternate; }
+@keyframes bossRattle { to { transform: rotate(12deg); } }
 @keyframes newBossBreathe { 50% { transform: translateY(-4px) scale(1.025); } }
 @keyframes newBossMotion { to { transform: rotate(6deg) translateY(-2px); } }
 
@@ -2577,6 +2710,51 @@ html, body {
 .sand-scorpion-warning::after { content: "\22D4"; }
 .pharaoh-guardian-warning::after { content: "\25C8"; }
 .sand-wyrm-warning::after { content: "\25CE"; }
+.tentacle-strike-warning { border-color: #da9cff; background: radial-gradient(circle, #c45dff66, #25163e88 65%, transparent); }
+.tentacle-strike-warning::after { content: "\223F"; color: #f0caff; }
+.feeding-frenzy-warning.lane-warning { border-color: #b6f7ff; background: repeating-linear-gradient(105deg, #5cd7ff55 0 12px, transparent 14px 36px); }
+.feeding-frenzy-warning::after { content: "\25B6  \25B6  \25B6"; color: #e2ffff; }
+.sand-spit-warning { border-style: dotted; background: radial-gradient(circle, #eac57c99, #a9643566 60%, transparent); }
+.sand-spit-warning::after { content: "\2022"; color: #fff0c0; }
+.stampede-warning.lane-warning { background: repeating-linear-gradient(90deg, #f8d68b66 0 18px, transparent 20px 42px); }
+.stampede-warning::after { content: "\279C  \279C  \279C"; }
+.rattle-warning { border-style: dashed; border-color: #fff0a0; }
+.rattle-warning::after { content: "!"; color: #fff2aa; }
+.venom-pool-strike-warning { border-style: dashed; border-color: #b6ef67; background: radial-gradient(circle, #8ecb4977, #405d2277 62%, transparent); }
+.venom-pool-strike-warning::after { content: "!"; color: #e4ffb1; }
+.burrow-strike-warning { border-style: dashed; background: repeating-radial-gradient(circle, #eaba6d66 0 5px, transparent 7px 16px); }
+.burrow-strike-warning::after { content: "\25B2"; color: #ffe2aa; }
+.stinger-barrage-warning { border-style: dashed; }
+.stinger-barrage-warning::before { transform: rotate(45deg); }
+.stinger-barrage-warning::after { content: "\25C6"; color: #fff0c6; }
+.frost-breath-warning.lane-warning { background: repeating-linear-gradient(110deg, #c5faff66 0 8px, transparent 10px 24px); }
+.frost-breath-warning::after { content: "\2744  \2744  \2744"; }
+.icefall-warning { border-style: solid; background: radial-gradient(circle, #ecffff88, #79d6ef55 58%, transparent); }
+.icefall-warning::after { content: "\25BC"; color: #edffff; }
+.frost-storm-warning { border-style: double; background: repeating-radial-gradient(circle, #caffff66 0 5px, transparent 7px 15px); }
+.frost-storm-warning::after { content: "\2746"; color: #fff; }
+.tentacle-strike-warning.impact::after,
+.sand-spit-warning.impact::after,
+.stinger-barrage-warning.impact::after,
+.icefall-warning.impact::after { animation: bossProjectileImpact .14s ease-in both; }
+@keyframes bossProjectileImpact {
+  from { opacity: .4; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.arena[data-boss="ice-dragon"]:has(.enemy.new-boss-phase-two)::before {
+  opacity: .6;
+  background: repeating-linear-gradient(130deg, transparent 0 20px, #dfffff 22px 24px, transparent 26px 48px);
+}
+.venom-pool {
+  position: absolute;
+  z-index: 4;
+  border: 2px solid #b6ef67;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b2ef6a99, #567e3188 55%, #1b381999);
+  box-shadow: 0 0 14px #9edb5c88, inset 0 0 14px #c5fa72aa;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 .monkey-king-warning { border-radius: 32% 32% 50% 50%; border-color: #f4d45d; }
 .monkey-king-warning::before { inset: 10%; border-color: #f6e8ac; transform: rotate(45deg); }
 .monkey-king-warning::after { content: "\1F34C"; color: #ffe773; }
@@ -2624,6 +2802,39 @@ html, body {
 .boss-intro.ancient-sloth-king-intro { --intro-accent: #f3d16b; --intro-glow: #f3d16b99; }
 .boss-intro.ancient-sloth-king-intro strong { border-width: 3px; font-size: clamp(26px, 6vw, 46px); }
 .boss-intro.forest-titan-intro strong, .boss-intro.ice-dragon-intro strong, .boss-intro.sand-wyrm-intro strong { border-width: 3px; font-size: clamp(28px, 7vw, 48px); }
+.boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro) {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 50%, var(--intro-glow), transparent 50%),
+    repeating-linear-gradient(135deg, transparent 0 42px, color-mix(in srgb, var(--intro-accent) 9%, transparent) 44px 46px, transparent 48px 80px),
+    #07111c;
+}
+.boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro) strong {
+  border-width: 2px;
+  text-shadow: 0 0 18px var(--intro-glow), 0 3px 4px #07111c;
+}
+.boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro).visible .boss-intro-art {
+  animation: bossPortraitReveal 1.1s ease-out both;
+}
+@keyframes bossPortraitReveal {
+  from { opacity: 0; filter: brightness(.25); }
+  to { opacity: 1; filter: brightness(1); }
+}
+@media (orientation: portrait) {
+  .boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro) .boss-intro-art {
+    display: grid;
+    place-items: center;
+    width: min(80vw, 280px);
+    height: min(30dvh, 200px);
+  }
+  .boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro) .boss-intro-art > svg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 14px var(--intro-glow));
+  }
+}
 #victoryModal[data-boss]:not([data-boss=""]) .victory-card { border-color: var(--boss-accent); box-shadow: 0 0 35px color-mix(in srgb, var(--boss-accent) 42%, transparent); }
 #victoryModal[data-boss="giant-owl"], #victoryModal[data-boss="deer-king"], #victoryModal[data-boss="alpha-wolf"], #victoryModal[data-boss="ancient-treant"], #victoryModal[data-boss="forest-titan"] { --boss-accent: #b7ed8e; }
 #victoryModal[data-boss="emperor-penguin"], #victoryModal[data-boss="giant-seal"], #victoryModal[data-boss="snow-fox-spirit"], #victoryModal[data-boss="polar-bear-warlord"], #victoryModal[data-boss="ice-dragon"] { --boss-accent: #c3f5ff; }
@@ -2690,6 +2901,12 @@ html, body {
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
 }
+.character-selection-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.character-selection-actions .secondary-button { width: auto; margin: 0; }
 .character-options {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -3319,6 +3536,7 @@ html, body {
 .player.guard .hero-body { animation: heroGuardBody .38s ease-out; }
 .player.guard .hero-arm-left { animation: heroGuardLeft .38s ease-out; }
 .player.guard .hero-arm-right { animation: heroGuardRight .38s ease-out; }
+.player.cast-lightning .hero-art--future .hero-body { animation: heroGuardBody .38s ease-out; }
 .player.cast-lightning .hero-arm-left { animation: heroChargeLeft .38s ease-out; }
 .player.cast-lightning .hero-arm-right { animation: heroChargeRight .38s ease-out; }
 .player.attack .aqua-fin-left,
@@ -3614,7 +3832,8 @@ html, body {
   }
   .menu-card .modal-kicker, .menu-card h1, .menu-card p, .menu-card .menu-balance { grid-column: 1; }
   .menu-card .continue-button { grid-column: 2; grid-row: 2; }
-  .menu-card .secondary-button { grid-column: 2; grid-row: 3 / span 2; align-self: start; }
+  .menu-card #menuCollectionButton { grid-column: 2; grid-row: 3; align-self: start; }
+  .menu-card #resetGameButton { grid-column: 2; grid-row: 4; align-self: start; }
   .character-card, .aqua-selection .character-card {
     width: min(1120px, 100%);
     padding: 0 16px 16px;
@@ -3745,7 +3964,9 @@ html, body {
   .treasure-reward.revealed { transition: none; animation: none !important; }
   .enemy.new-campaign-boss .new-boss-art,
   .new-boss-art .boss-motion,
+  .enemy[data-boss="rattlesnake"].boss-rattling .boss-motion,
   .new-attack-warning,
+  .new-attack-warning.impact::after,
   .world-transition.jungle-reveal,
   .world-transition.final-world-complete::before { animation: none !important; }
   .hero-body,
@@ -3787,13 +4008,19 @@ html, body {
   .enemy[data-boss="clown-king"] .clown-fins,
   .enemy[data-boss="giant-squid"] .squid-tentacle,
   .enemy[data-boss="giant-squid"] .squid-eye,
+  .enemy[data-boss="giant-squid"] .squid-ink-aura,
   .enemy[data-boss="great-white-shark"] .great-white-art,
   .enemy[data-boss="great-white-shark"] .shark-tail,
+  .enemy[data-boss="great-white-shark"] .shark-wake,
+  .arena[data-boss="giant-camel"]::before,
+  .boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro).visible .boss-intro-art,
   .enemy[data-boss="kraken"] .kraken-tentacle,
   .enemy[data-boss="kraken"] .kraken-eye,
   .enemy[data-boss="mosasaurus"] .mosasaurus-body,
   .enemy[data-boss="mosasaurus"] .mosasaurus-tail,
   .enemy[data-boss="mosasaurus"] .mosasaurus-eyes,
+  .boss-intro.mosasaurus-intro.visible::before,
+  .boss-intro.mosasaurus-intro.visible .boss-intro-art,
   .arena.mosasaurus-arena::before,
   .arena .aqua-bubbles span,
   .bubble-telegraph,

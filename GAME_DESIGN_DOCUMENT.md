@@ -1,6 +1,6 @@
 # Animal Crush — Game Design Document
 
-**Version:** 5.3<br>
+**Version:** 5.9<br>
 **Status:** As-built design reference  
 **Last reviewed:** 2026-12-11
 
@@ -164,7 +164,7 @@ The Jungle World collection becomes permanently purchasable after Desert Kingdom
 
 Character choice changes the hero's name and appearance. Illustrated selection cards and combat artwork use the same animal designs, while the map uses matching Canvas artwork with character-specific idle movement. Gecko is lively, Giraffe graceful, Tiger confident, Wolf alert, and Bear sturdy. Combat art breathes, blinks and moves its head, tail and ears as appropriate; Gecko tilts its head and Giraffe sways its neck. Strikes swing the arms and recoil, blocks raise a guard, and Lightning lifts both arms into a brief visual charge before the bolt. Tiger has a wide swipe, Wolf leans into attacks, and Bear has a heavy strike with a decorative ground ripple.
 
-The Aqua Champion cards feature large underwater portraits and flavour text. Clown Fish moves its fins and tail, Dolphin swims with its tail, Sea Turtle breathes and moves its flippers, Octopus moves its tentacles and eyes, and Shark Pup has a confident silhouette and moving tail. Their arena and map artwork has matching idle movement; each uses a creature-appropriate cosmetic strike. The other world heroes have illustrated SVG portraits and arena artwork, with matching map sprites and cosmetic idle animation. Lightning damage and combat timing remain immediate and unchanged. All characters share the same gameplay statistics and abilities, with no damage, health, XP or speed bonuses.
+The Aqua Champion cards feature large underwater portraits and flavour text. Clown Fish moves its fins and tail, Dolphin swims with its tail, Sea Turtle breathes and moves its flippers, Octopus moves its tentacles and eyes, and Shark Pup has a confident silhouette and moving tail. Their arena and map artwork has matching idle movement; each uses a creature-appropriate cosmetic strike. Wildwood, Arctic, Desert, and Jungle heroes each have species-specific body, head, limb, and tail silhouettes in their shared selection, arena, and map artwork: for example, Penguin has flippers and a broad body, Seal has a streamlined body, Camel has a long neck and humps, and Crocodile has a long snout and tail. These cosmetic shapes do not change collision or controls. Lightning damage and combat timing remain immediate and unchanged. All characters share the same gameplay statistics and abilities, with no damage, health, XP or speed bonuses.
 
 ## 4. Exploration and controls
 
@@ -222,8 +222,8 @@ Every boss encounter begins with a **WARNING** introduction that fades in, holds
 | Scorpion | The Desert Executioner | Standard telegraphed attacks. |
 | King Devil | Ruler of Devil's Playground · World 1 Final Boss | Standard telegraphed attacks; Devil's Playground finale. |
 | Clown King | Ruler of the Coral Realm | Bubble Burst marks several circles; bubbles detonate after a warning and remain hazardous briefly. |
-| Giant Squid | Terror of the Depths | Ink Cloud marks a target area, then darkens the arena and hits players still inside at impact. |
-| Great White Shark | Hunter of the Open Sea | Shark Charge sweeps across a marked horizontal lane. |
+| Giant Squid | Terror of the Depths | Ink Cloud marks a target area, then darkens the arena and hits players still inside at impact. Below half health, the Tentacle Strike phase alternates three marked strikes with Ink Cloud. |
+| Great White Shark | Hunter of the Open Sea | Shark Charge sweeps across a marked horizontal lane. Below half health, Feeding Frenzy alternates two separately marked, rapid charges with the original Shark Charge. |
 | Kraken | Ancient Lord of Tentacles | Tentacle Slam marks two impact circles before striking. |
 | Mosasaurus | King of the Abyss | Abyssal Charge; below half health, enters Phase II and can use a stronger Tidal Tail Sweep. |
 | Giant Owl | Watcher of the Woods | Feather Storm marks three impact areas. |
@@ -235,10 +235,10 @@ Every boss encounter begins with a **WARNING** introduction that fades in, holds
 | Giant Seal | Master of the Bay | Snow Wave marks a lane. |
 | Snow Fox Spirit | Guardian of Winter | Spirit Dash marks two areas. |
 | Polar Bear Warlord | King of the North | Glacier Smash marks an impact area. |
-| Ice Dragon | Ancient Frostlord | Frost Breath; below half health, alternates with Frozen Storm, which marks three areas. |
-| Giant Camel | Beast of the Dunes | Desert Charge marks a lane. |
-| Rattlesnake | Venom of the Sands | Poison Strike marks an impact area. |
-| Sand Scorpion | Executioner of the Desert | Tail Slam marks two areas. |
+| Ice Dragon | Ancient Frostlord | Alternates lane-marking Frost Breath with three-zone Icefall. Below half health, Frost Storm marks three areas between those attacks. |
+| Giant Camel | Beast of the Dunes | Alternates two-zone Sand Spit with a lane-marking Stampede. |
+| Rattlesnake | Venom of the Sands | Rattle Warning precedes Poison Strike or Venom Pool. The pool persists for three seconds and deals 4 HP per second inside it; only one pool remains at a time. |
+| Sand Scorpion | Executioner of the Desert | Alternates a burrowing strike with a three-zone Stinger Barrage. |
 | Pharaoh Guardian | Keeper of the Lost Empire | Curse Blast marks an impact area. |
 | Sand Wyrm | Ancient Ruler of the Dunes | Burrow Strike; below half health, alternates with the lane-marking Sandstorm Fury. |
 | Monkey King | Ruler of the Canopy | Banana Barrage marks multiple impact zones; falling bananas strike after the warning. |
@@ -251,7 +251,9 @@ Jungle boss silhouettes reinforce their roles: Monkey King wears a jungle crown 
 
 The Scientist's poison bottle deals its normal hit and leaves a positional cloud. The cloud lasts four seconds in Phase 1 or six seconds in Phase 2 and deals 5 HP per second while the player's centre is inside it.
 
-King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus is rendered as a large inline SVG with a breathing body, moving tail, and glowing eyes. Aqua bosses and later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; the final bosses of Wildwood, Arctic Realm, Desert Kingdom, and Jungle World use enlarged artwork and a Phase II alert. The Sloth King is visibly the largest Jungle boss and slow in Phase 1; below half health its Jungle Fury alert, faster animation, shorter windup, and multi-zone attacks signal the sudden escalation. Marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Existing world arenas retain their established motifs.
+King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus keeps its established size but has an armored, spined silhouette, a massive toothed jaw, glowing eye, and ancient marine runes. Its abyssal introduction and arena feature deep-water light and currents; in Phase II its runes and spines blaze and its glow intensifies. Its breathing body and moving tail remain decorative. Aqua bosses and later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; the final bosses of Wildwood, Arctic Realm, Desert Kingdom, and Jungle World use enlarged artwork and a Phase II alert. The Sloth King is visibly the largest Jungle boss and slow in Phase 1; below half health its Jungle Fury alert, faster animation, shorter windup, and multi-zone attacks signal the sudden escalation. Marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Existing world arenas retain their established motifs.
+
+Giant Squid's enlarged glowing eye, moving tentacles, and ink aura intensify in its Tentacle Strike phase. Great White Shark has scars, an aggressive brow, and a moving wake that quickens in Feeding Frenzy. Ice Dragon's broad wings and ice crystals brighten and grow during Frost Storm. Giant Camel wears ancient armor and a jeweled treasure saddle; Rattlesnake has a flared hood, venom-lit fangs, and a rattling tail; Sand Scorpion has enlarged claws, a glowing stinger, and a visible burrow. Their themed arena layers and illustrated introductions reinforce these identities in both orientations. These artwork and atmosphere effects do not change their combat geometry or timing.
 
 Critical hits trigger a light screen shake, special boss attacks a medium shake, and boss defeats a heavy shake. Damage and victory also use brief arena flashes. Effect layers are CSS/canvas based and use reduced-motion overrides.
 
@@ -321,12 +323,15 @@ The first victory also grants the one-time Clown Fish gift. After the Aqua revea
 - **Combat defeat:** **TRY AGAIN** restores player and current enemy health, clears cooldown, and retries the current encounter. Level, XP, and upgrades remain.
 - **Burn defeat:** restarts the campaign and resets progression to the beginning. Character choice remains selected.
 - **Campaign completion:** defeating Ancient Sloth King displays **Campaign complete!**, **PLAY AGAIN**, and **NEW GAME**. **PLAY AGAIN** restarts at Devil's Playground with starting run stats while retaining the current saved coins, character unlocks, selected character, and world unlocks. **NEW GAME** opens a warning and requires confirmation; confirming resets coins, owned characters (back to Gecko), selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards, then starts at Devil's Playground as Gecko. The player name is retained. Cancelling leaves the completed campaign and all saved data unchanged; if the reset cannot be saved, it stays pending for retry and does not start the new campaign.
+- **Main-menu and character-selection reset:** **RESET GAME** opens the same warning and confirmation from either screen. Confirming resets saved and in-memory progress to the default Gecko profile, preserves only the player name, and returns to the main menu. Cancelling makes no changes and returns to the screen that opened the warning. A failed save stays pending for retry and does not apply the reset.
 
 ## 9. User interface
 
+The main menu offers **NEW GAME**, **CHARACTER COLLECTION**, and **RESET GAME**. Character selection also offers **RESET GAME** beside the character choices. Reset confirmation explains which progress will be erased and that the player name is retained.
+
 The persistent header shows the Animal Crush branding, player name, coin balance, player level, collection access during exploration, and the **EXIT** control during combat. The world HUD shows the current world, region where applicable, boss/gate progress, movement hint, and exploration joystick.
 
-The fight HUD shows the player and hero names, enemy name, levels, health, XP, combat movement joystick, Strike, Block, and Lightning controls, cooldown, and floating combat feedback. In landscape it also shows the selected hero portrait and current world and region. Menu, naming, collection, victory, boss intros, level-up, character selection, treasure chamber, defeat/retry, burn defeat, and campaign completion are presented as overlays or modals. Coin balance also appears in the menu, character selection, collection, victory, treasure reward, and world-transition screens.
+The fight HUD shows the player and hero names, enemy name, levels, health, XP, combat movement joystick, Strike, Block, and Lightning controls, cooldown, and floating combat feedback. In landscape it also shows the selected hero portrait and current world and region. Menu, naming, collection, victory, boss intros, level-up, character selection, treasure chamber, reset confirmation, defeat/retry, burn defeat, and campaign completion are presented as overlays or modals. Coin balance also appears in the menu, character selection, collection, victory, treasure reward, and world-transition screens.
 
 ## 10. Art, rendering, and performance
 
@@ -336,7 +341,7 @@ The mobile layout supports both orientations and recommends landscape. On landsc
 
 ## 11. Save behaviour and build boundaries
 
-Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. A confirmed **NEW GAME** replaces this profile with the default profile while carrying forward only the player name; the reset must save successfully before a new campaign begins. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
+Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. A confirmed **NEW GAME** or **RESET GAME** replaces this profile with the default profile while carrying forward only the player name; the reset must save successfully before it is applied. These reset actions overwrite the game's profile entry and leave unrelated origin storage untouched. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
 
 Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
 

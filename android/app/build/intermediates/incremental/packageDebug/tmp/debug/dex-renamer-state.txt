@@ -1,4 +1,4 @@
-#Fri Dec 11 19:24:22 GMT 2026
+#Fri Dec 11 19:35:26 GMT 2026
 base.0=C\:\\SkillFighter\\android\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
 base.1=C\:\\SkillFighter\\android\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\10\\classes.dex
 path.0=0/classes.dex

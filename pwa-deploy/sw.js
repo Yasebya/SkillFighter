@@ -1,10 +1,10 @@
 const CACHE_PREFIX = `animal-crush:${encodeURIComponent(new URL(self.registration.scope).pathname)}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v98`;
+const CACHE_NAME = `${CACHE_PREFIX}v106`;
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=70",
-  "./app.js?v=78",
+  "./styles.css?v=78",
+  "./app.js?v=84",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

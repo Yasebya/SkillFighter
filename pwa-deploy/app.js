@@ -282,14 +282,17 @@ const newBossArtwork = {
     <path d="M74 151 L120 130 L166 151 L155 192 L120 212 L85 192Z" fill="#628b9f" stroke="#c5e8e9" stroke-width="5"/>`,
   "ice-dragon": `
     <g class="boss-motion" fill="#709fbf" stroke="#a8e8f4" stroke-width="5">
-      <path d="M91 126 Q46 45 12 55 L28 157 L71 144Z"/><path d="M149 126 Q194 45 228 55 L212 157 L169 144Z"/>
+      <path d="M94 131 Q55 53 7 39 L18 100 L11 145 L42 131 L51 166 L78 146Z"/><path d="M146 131 Q185 53 233 39 L222 100 L229 145 L198 131 L189 166 L162 146Z"/>
+      <path d="M14 48 L72 135 M226 48 L168 135 M23 102 L72 135 M217 102 L168 135" fill="none" stroke="#dcffff" stroke-width="3" opacity=".65"/>
     </g>
     <path d="M89 140 Q63 187 86 228 L154 228 Q177 187 151 140Z" fill="#5a89a9" stroke="#c5eff5" stroke-width="6"/>
     <path d="M84 79 L70 25 L105 53 L120 34 L135 53 L170 25 L156 79 L154 121 L120 147 L86 121Z" fill="#8fc2d6" stroke="#d6f8f8" stroke-width="6"/>
     <path d="M85 91 L107 99 M155 91 L133 99" stroke="#365d7e" stroke-width="8"/>
     <circle cx="102" cy="97" r="5" fill="#e3ffff"/><circle cx="138" cy="97" r="5" fill="#e3ffff"/>
     <path d="M99 117 L120 132 L141 117 L135 139 L120 146 L105 139Z" fill="#426d89"/>
-    <path d="M101 167 L120 147 L139 167 L132 211 L120 220 L108 211Z" fill="#c3f4f7"/>`,
+    <path d="M101 167 L120 147 L139 167 L132 211 L120 220 L108 211Z" fill="#c3f4f7"/>
+    <g class="dragon-crystals" fill="#c8ffff" stroke="#76ccdf" stroke-width="3"><path d="M76 151 L66 129 L84 138 L91 157Z M164 151 L174 129 L156 138 L149 157Z M105 62 L120 42 L135 62 L120 76Z"/><path d="M120 159 L112 180 L123 177 L116 207" fill="none" stroke="#fff" stroke-width="3"/></g>
+    <path class="dragon-fury-crystals" d="M84 153 L68 115 L97 144 L103 162 M156 153 L172 115 L143 144 L137 162 M106 58 L120 20 L134 58" fill="#e7ffff" stroke="#9befff" stroke-width="3"/>`,
   "giant-camel": `
     <g class="boss-motion"><path d="M172 156 Q211 159 209 110" fill="none" stroke="#966b42" stroke-width="10" stroke-linecap="round"/></g>
     <path d="M52 167 Q49 120 78 114 Q85 70 111 111 Q133 76 150 115 Q182 120 184 167 L176 224 L152 224 L145 183 L92 183 L85 224 L61 224Z" fill="#c99b65" stroke="#815c38" stroke-width="6"/>
@@ -297,22 +300,34 @@ const newBossArtwork = {
     <ellipse cx="79" cy="77" rx="31" ry="22" fill="#e9c796" stroke="#815c38" stroke-width="5"/>
     <circle cx="83" cy="54" r="5" fill="#3b3028"/><path d="M57 81 Q73 91 90 81" fill="none" stroke="#815c38" stroke-width="4"/>
     <path d="M103 135 L158 135 L165 165 L96 165Z" fill="#a44837" stroke="#edc578" stroke-width="5"/>
-    <path d="M110 145 L120 154 L130 145 L140 154 L150 145" fill="none" stroke="#f8d786" stroke-width="4"/>`,
+    <path d="M110 145 L120 154 L130 145 L140 154 L150 145" fill="none" stroke="#f8d786" stroke-width="4"/>
+    <path d="M96 124 L107 104 L150 104 L164 124 L157 145 L103 145Z" fill="#765238" stroke="#f2d18a" stroke-width="4"/>
+    <path d="M106 113 L152 113 L156 128 L102 128Z" fill="#bd873f" stroke="#f5d894" stroke-width="3"/>
+    <path d="M129 111 L129 128 M119 119 L139 119" stroke="#fff0b5" stroke-width="3"/>
+    <path d="M62 43 L75 26 L102 29 L115 46 L104 53 L92 45 L80 53Z M58 101 L77 111 L105 102 L109 120 L80 137 L61 123Z" fill="#b68b4f" stroke="#f0cc83" stroke-width="4"/>
+    <path d="M64 49 L75 44 M100 47 L110 49 M70 115 L80 122 L99 112" fill="none" stroke="#ffedb5" stroke-width="3"/>
+    <circle cx="92" cy="36" r="5" fill="#79d8d1"/><circle cx="129" cy="119" r="4" fill="#71c8ca"/>
+    <path d="M92 181 L92 211 M145 181 L145 211" stroke="#91633b" stroke-width="5"/>`,
   rattlesnake: `
     <g class="boss-motion"><path d="M162 194 Q212 177 204 117 L223 99" fill="none" stroke="#a47c42" stroke-width="16" stroke-linecap="round"/><circle cx="224" cy="95" r="13" fill="#e8c77d" stroke="#866536" stroke-width="5"/></g>
     <path d="M56 207 Q29 190 48 170 Q67 150 112 160 Q157 170 150 192 Q145 210 102 207 Q80 205 84 190 Q88 181 106 185" fill="none" stroke="#715338" stroke-width="27" stroke-linecap="round"/>
     <path d="M56 207 Q29 190 48 170 Q67 150 112 160 Q157 170 150 192 Q145 210 102 207 Q80 205 84 190 Q88 181 106 185" fill="none" stroke="#d2ae6c" stroke-width="18" stroke-linecap="round"/>
+    <path d="M78 164 Q42 139 50 91 Q52 65 80 61 L90 105 L142 105 L152 61 Q180 65 182 91 Q190 139 142 170Z" fill="#88673e" stroke="#5d422b" stroke-width="6"/>
+    <path d="M68 97 L81 109 L67 119 M164 97 L151 109 L165 119 M64 128 L81 140 M168 128 L151 140" fill="none" stroke="#e1c47e" stroke-width="5"/>
     <path d="M78 164 Q72 138 84 110 L145 110 Q158 144 142 170Z" fill="#b08b50" stroke="#715338" stroke-width="6"/>
     <path d="M68 77 Q74 45 116 45 Q158 45 164 77 L149 110 Q117 129 83 110Z" fill="#c9a567" stroke="#715338" stroke-width="6"/>
     <path d="M81 76 L104 82 M151 76 L128 82" stroke="#59472f" stroke-width="7"/>
     <circle cx="99" cy="83" r="5" fill="#e7d56f"/><circle cx="133" cy="83" r="5" fill="#e7d56f"/>
+    <path class="snake-venom" d="M92 106 L99 120 L104 109 M128 109 L133 120 L140 106" fill="#d9f6b2" stroke="#9be75e" stroke-width="2"/>
     <path d="M107 103 L116 112 L125 103 M116 112 L116 124 L108 130 M116 124 L124 130" fill="none" stroke="#ad493c" stroke-width="4"/>`,
   "sand-scorpion": `
-    <g class="boss-motion"><path d="M154 148 Q206 139 190 73 Q181 38 157 52 L165 69 Q181 64 178 83 Q179 111 150 115" fill="none" stroke="#a75e38" stroke-width="18"/><path d="M158 46 L144 32 L149 66Z" fill="#f0c275"/></g>
+    <g class="boss-motion"><path d="M154 148 Q206 139 190 73 Q181 38 157 52 L165 69 Q181 64 178 83 Q179 111 150 115" fill="none" stroke="#a75e38" stroke-width="18"/><path class="scorpion-stinger" d="M158 46 L144 25 L148 66Z" fill="#fff1a8" stroke="#ffad5c" stroke-width="3"/></g>
     <ellipse cx="120" cy="160" rx="55" ry="49" fill="#c5824b" stroke="#7b452e" stroke-width="6"/>
-    <path d="M72 143 Q38 120 34 158 L14 145 Q0 159 19 177 Q34 185 50 176 L72 181 M168 143 Q202 120 206 158 L226 145 Q240 159 221 177 Q206 185 190 176 L168 181" fill="#b86e40" stroke="#7b452e" stroke-width="7"/>
+    <path d="M72 143 Q43 119 28 140 L7 129 Q-3 153 18 164 Q-1 178 14 193 Q35 202 51 179 L72 181 M168 143 Q197 119 212 140 L233 129 Q243 153 222 164 Q241 178 226 193 Q205 202 189 179 L168 181" fill="#b86e40" stroke="#7b452e" stroke-width="7"/>
     <path d="M77 181 L49 208 M91 196 L75 225 M163 181 L191 208 M149 196 L165 225" stroke="#8b5033" stroke-width="9" stroke-linecap="round"/>
-    <path d="M83 134 Q120 114 157 134 L148 161 L92 161Z" fill="#e2a35f"/><circle cx="103" cy="140" r="5" fill="#342b25"/><circle cx="137" cy="140" r="5" fill="#342b25"/>`,
+    <path d="M83 134 Q120 114 157 134 L148 161 L92 161Z" fill="#e2a35f"/>
+    <path d="M87 169 Q120 181 153 169 M92 183 Q120 194 148 183 M94 197 Q120 207 146 197" fill="none" stroke="#f5c27b" stroke-width="3"/>
+    <path d="M89 133 L107 138 M151 133 L133 138" stroke="#6b3b2b" stroke-width="5"/><circle cx="103" cy="140" r="5" fill="#ffd46c"/><circle cx="137" cy="140" r="5" fill="#ffd46c"/>`,
   "pharaoh-guardian": `
     <g class="boss-motion" fill="#bd9148" stroke="#67462f" stroke-width="6"><path d="M70 135 L37 155 L24 212 L56 216 L80 168Z"/><path d="M170 135 L203 155 L216 212 L184 216 L160 168Z"/></g>
     <path d="M71 125 L88 111 L152 111 L169 125 L161 220 L79 220Z" fill="#d5ae66" stroke="#755536" stroke-width="6"/>
@@ -387,10 +402,23 @@ const newBossAttacks = {
   "giant-seal": { first: { name: "SNOW WAVE", shape: "lane", delay: 850, size: 76 } },
   "snow-fox-spirit": { first: { name: "SPIRIT DASH", shape: "area", count: 2, radius: 42, delay: 700 } },
   "polar-bear-warlord": { first: { name: "GLACIER SMASH", shape: "area", count: 1, radius: 65, delay: 900 } },
-  "ice-dragon": { first: { name: "FROST BREATH", shape: "lane", delay: 850, size: 90 }, second: { name: "FROZEN STORM", shape: "area", count: 3, radius: 49, delay: 760 } },
-  "giant-camel": { first: { name: "DESERT CHARGE", shape: "lane", delay: 800, size: 65 } },
-  rattlesnake: { first: { name: "POISON STRIKE", shape: "area", count: 1, radius: 55, delay: 720 } },
-  "sand-scorpion": { first: { name: "TAIL SLAM", shape: "area", count: 2, radius: 48, delay: 800 } },
+  "ice-dragon": {
+    first: { name: "FROST BREATH", effect: "frost-breath", shape: "lane", delay: 850, size: 90 },
+    alternate: { name: "ICEFALL", effect: "icefall", shape: "area", count: 3, radius: 42, delay: 850 },
+    second: { name: "FROST STORM", effect: "frost-storm", shape: "area", count: 3, radius: 49, delay: 760 },
+  },
+  "giant-camel": {
+    first: { name: "SAND SPIT", effect: "sand-spit", shape: "area", count: 2, radius: 42, delay: 800 },
+    alternate: { name: "STAMPEDE", effect: "stampede", shape: "lane", delay: 850, size: 65 },
+  },
+  rattlesnake: {
+    first: { name: "POISON STRIKE", warningName: "RATTLE WARNING", effect: "rattle", shape: "area", count: 1, radius: 55, delay: 850 },
+    alternate: { name: "VENOM POOL", warningName: "RATTLE WARNING · VENOM POOL", effect: "venom-pool-strike", shape: "area", count: 1, radius: 52, delay: 850, venomPool: true },
+  },
+  "sand-scorpion": {
+    first: { name: "BURROW", warningName: "BURROW STRIKE", effect: "burrow-strike", shape: "area", count: 1, radius: 55, delay: 900, burrow: true },
+    alternate: { name: "STINGER BARRAGE", effect: "stinger-barrage", shape: "area", count: 3, radius: 40, delay: 800 },
+  },
   "pharaoh-guardian": { first: { name: "CURSE BLAST", shape: "area", count: 1, radius: 68, delay: 900 } },
   "sand-wyrm": { first: { name: "BURROW STRIKE", shape: "area", count: 1, radius: 65, delay: 850 }, second: { name: "SANDSTORM FURY", shape: "lane", delay: 760, size: 100 } },
   "monkey-king": { first: { name: "BANANA BARRAGE", shape: "area", count: 3, radius: 40, delay: 900 } },
@@ -401,6 +429,10 @@ const newBossAttacks = {
     first: { name: "TITAN SLAM", warningName: "EARTH SHAKER", shape: "area", count: 1, radius: 78, delay: 1050 },
     second: { name: "JUNGLE FURY", shape: "area", count: 3, radius: 52, delay: 520 },
   },
+};
+const aquaPhaseAttacks = {
+  "giant-squid": { name: "TENTACLE STRIKE", effect: "tentacle-strike", shape: "area", count: 3, radius: 45, delay: 760 },
+  "great-white-shark": { name: "FEEDING FRENZY", effect: "feeding-frenzy", shape: "lane", size: 58, delay: 700 },
 };
 const newBossVictories = {
   "giant-owl": "The woods fall quiet.", "deer-king": "The grove is at peace.",
@@ -444,7 +476,7 @@ const futureHeroArt = {
   },
   deer: {
     fur: "#c89264", shade: "#805b47", light: "#f5d6af",
-    back: '<path d="M43 149 Q20 151 25 168 Q33 175 46 163" fill="#f5d6af"/>',
+    back: '<path d="M65 149 Q20 145 25 168 Q33 178 65 163Z" fill="#f5d6af"/>',
     ears: '<path d="M52 48 L45 20 M45 29 L34 20 M45 29 L55 18 M108 48 L115 20 M115 29 L126 20 M115 29 L105 18" fill="none" stroke-width="5"/><path d="M48 53 Q25 35 26 58 L47 70 M112 53 Q135 35 134 58 L113 70" fill="#c89264"/>',
     face: '<ellipse cx="80" cy="83" rx="20" ry="11" fill="#f5d6af"/><path d="M76 78 L84 78 L80 84 Z" fill="#694d42"/>',
   },
@@ -470,7 +502,7 @@ const futureHeroArt = {
     fur: "#536c7d", shade: "#304757", light: "#f4f4e9",
     back: '<path d="M42 110 Q16 114 23 155 L48 141 M118 110 Q144 114 137 155 L112 141" fill="#536c7d"/>',
     ears: "",
-    face: '<ellipse cx="80" cy="74" rx="32" ry="26" fill="#f4f4e9"/><path d="M71 80 L89 80 L80 91 Z" fill="#efa842"/>',
+    face: '<ellipse cx="80" cy="74" rx="32" ry="26" fill="#f4f4e9"/><path d="M90 77 L122 83 L91 92Z" fill="#efa842"/>',
   },
   seal: {
     fur: "#a8c9cd", shade: "#56818b", light: "#e6f4ee",
@@ -480,8 +512,8 @@ const futureHeroArt = {
   },
   "snow-fox": {
     fur: "#e5f0ec", shade: "#86a2ad", light: "#ffffff",
-    back: '<path d="M46 139 Q12 125 15 158 Q20 183 48 168 Z" fill="#e5f0ec"/><path d="M15 154 Q11 177 33 175 L38 168 Q26 169 15 154" fill="#fff" stroke="none"/>',
-    ears: '<path d="M43 59 L37 19 L65 43 M117 59 L123 19 L95 43" fill="#e5f0ec"/><path d="M44 48 L43 32 L55 42 M116 48 L117 32 L105 42" fill="#e6c6c6" stroke="none"/>',
+    back: '<path d="M50 132 Q5 96 8 145 Q7 184 54 177 L65 158Z" fill="#e5f0ec"/><path d="M9 134 Q2 172 32 177 Q17 165 17 150Z" fill="#fff" stroke="none"/>',
+    ears: '<path d="M46 59 L43 28 L66 44 M114 59 L117 28 L94 44" fill="#e5f0ec"/><path d="M48 49 L48 37 L57 44 M112 49 L112 37 L103 44" fill="#e6c6c6" stroke="none"/>',
     face: '<path d="M51 79 Q80 100 109 79 Q102 97 80 99 Q58 97 51 79" fill="#fff"/><circle cx="80" cy="82" r="4" fill="#536b75"/>',
   },
   "polar-bear": {
@@ -492,13 +524,13 @@ const futureHeroArt = {
   },
   reindeer: {
     fur: "#a97d5b", shade: "#6b4c3b", light: "#ecd2af",
-    back: '<path d="M42 148 Q21 153 28 168 L46 162" fill="#ecd2af"/>',
+    back: '<path d="M63 148 Q21 150 28 168 L63 162Z" fill="#ecd2af"/>',
     ears: '<path d="M52 49 L41 19 L29 14 M41 19 L36 6 M42 27 L27 23 M108 49 L119 19 L131 14 M119 19 L124 6 M118 27 L133 23" fill="none" stroke-width="6"/><path d="M50 54 Q26 40 29 62 L48 70 M110 54 Q134 40 131 62 L112 70" fill="#a97d5b"/>',
     face: '<ellipse cx="80" cy="83" rx="21" ry="12" fill="#ecd2af"/><ellipse cx="80" cy="80" rx="5" ry="4" fill="#624737"/>',
   },
   camel: {
     fur: "#d8aa71", shade: "#916744", light: "#f4d8a6",
-    back: '<path d="M42 122 Q42 90 60 101 Q67 83 80 102 Q96 84 106 103 Q120 98 118 126" fill="#bf8e5c"/>',
+    back: '<path d="M91 139 Q99 102 110 109 Q120 74 130 109 Q142 94 146 124 L142 158 L109 157Z" fill="#bf8e5c"/>',
     ears: '<path d="M48 53 Q31 34 31 58 L48 69 M112 53 Q129 34 129 58 L112 69" fill="#d8aa71"/>',
     face: '<ellipse cx="80" cy="84" rx="23" ry="13" fill="#f4d8a6"/><path d="M72 82 L75 82 M85 82 L88 82" fill="none" stroke-width="4"/>',
   },
@@ -510,7 +542,7 @@ const futureHeroArt = {
   },
   "fennec-fox": {
     fur: "#efd099", shade: "#ac825a", light: "#fff1d2",
-    back: '<path d="M46 140 Q11 127 14 158 Q19 184 49 168 Z" fill="#efd099"/><path d="M14 156 Q12 178 31 176 L37 168 Q24 169 14 156" fill="#fff1d2" stroke="none"/>',
+    back: '<path d="M65 140 Q11 127 14 158 Q19 184 65 168 Z" fill="#efd099"/><path d="M14 156 Q12 178 31 176 L37 168 Q24 169 14 156" fill="#fff1d2" stroke="none"/>',
     ears: '<path d="M45 61 Q20 39 25 5 Q55 12 66 44 M115 61 Q140 39 135 5 Q105 12 94 44" fill="#efd099"/><path d="M43 48 Q32 29 32 17 Q48 21 55 42 M117 48 Q128 29 128 17 Q112 21 105 42" fill="#eebdb0" stroke="none"/>',
     face: '<ellipse cx="80" cy="83" rx="20" ry="10" fill="#fff1d2"/><circle cx="80" cy="80" r="4" fill="#795641"/>',
   },
@@ -534,19 +566,19 @@ const futureHeroArt = {
   },
   parrot: {
     fur: "#28a879", shade: "#17624f", light: "#f4d45c",
-    back: '<path d="M107 122 Q145 121 131 166 L112 151 M117 131 L143 145 L119 145" fill="#ee6543"/>',
+    back: '<path d="M104 146 L142 193 L119 181 L107 202 L94 166Z" fill="#ee6543"/>',
     ears: '<path d="M57 53 Q45 15 71 33 Q81 41 80 57 M96 53 Q106 18 123 31 Q127 49 107 62" fill="#ee6543"/>',
-    face: '<ellipse cx="80" cy="81" rx="22" ry="20" fill="#e8f4d7"/><path d="M74 81 Q90 77 91 86 L82 101 L73 91Z" fill="#f3b83e"/><circle cx="70" cy="76" r="4" fill="#1e423d"/>',
+    face: '<ellipse cx="80" cy="76" rx="22" ry="19" fill="#e8f4d7"/><path d="M98 71 Q133 67 130 90 L114 106 L108 91 L97 90Z" fill="#f3b83e"/>',
   },
   crocodile: {
     fur: "#6d8d58", shade: "#3d5d42", light: "#aaba78",
-    back: '<path d="M50 132 Q17 126 21 153 L45 166 M110 132 Q143 126 139 153 L115 166" fill="#6d8d58"/>',
-    ears: '<path d="M47 56 L38 35 L58 45 M113 56 L122 35 L102 45" fill="#6d8d58"/><path d="M59 110 L69 97 L79 111 L89 97 L99 111" fill="none" stroke="#3d5d42" stroke-width="5"/>',
-    face: '<path d="M53 78 Q80 67 107 78 L101 101 Q80 113 59 101Z" fill="#aaba78"/><circle cx="68" cy="76" r="4" fill="#f5d875"/><circle cx="92" cy="76" r="4" fill="#f5d875"/>',
+    back: '<path d="M59 137 Q5 142 -30 103 Q-26 164 55 174Z" fill="#6d8d58"/><path d="M-19 118 L-12 108 L-5 125 L2 115 L9 132 L16 123 L23 139" fill="none" stroke="#3d5d42" stroke-width="4"/>',
+    ears: '<path d="M48 53 L56 42 L64 52 M96 52 L104 42 L112 53" fill="#6d8d58"/>',
+    face: '<path d="M76 78 Q101 72 120 82 L151 89 Q158 93 154 105 Q129 115 102 110 L76 106Z" fill="#aaba78"/><path d="M111 104 L116 110 L121 105 M132 104 L137 109 L142 103" fill="none" stroke="#f3edc6" stroke-width="3"/><circle cx="137" cy="93" r="3" fill="#3d5d42"/>',
   },
   panther: {
     fur: "#252c32", shade: "#11181d", light: "#73877c",
-    back: '<path d="M48 143 Q15 149 28 174 Q41 184 56 164" fill="#252c32"/>',
+    back: '<path d="M53 151 Q5 163 16 117 Q19 103 29 104" fill="none" stroke="#252c32" stroke-width="12" stroke-linecap="round"/>',
     ears: '<path d="M46 63 L39 30 L66 48 M114 63 L121 30 L94 48" fill="#252c32"/><path d="M48 51 L46 39 L57 48 M112 51 L114 39 L103 48" fill="#a7b976" stroke="none"/>',
     face: '<path d="M55 75 Q80 60 105 75 L99 98 Q80 111 61 98Z" fill="#73877c"/><ellipse cx="67" cy="77" rx="5" ry="4" fill="#dfff78"/><ellipse cx="93" cy="77" rx="5" ry="4" fill="#dfff78"/>',
   },
@@ -563,29 +595,138 @@ const treasureChestKinds = ["coins", "skill", "mystery"];
 let profile = null;
 let pendingReward = null;
 let pendingNewGameProfile = null;
+let pendingNewGameDestination = null;
 let pendingTreasureChamber = null;
 let rewardedCombatSession = -1;
 let collectionReturn = "menu";
 let selectionMode = "start";
 
+const futureHeroShapes = {
+  owl: {
+    body: "M51 102 Q80 91 109 102 Q125 132 108 176 L98 185 L96 198 L85 198 L80 187 L75 198 L64 198 L62 185 L52 176 Q35 132 51 102Z",
+    head: "M43 69 Q43 36 62 34 L80 43 L98 34 Q117 36 117 69 Q115 98 80 102 Q45 98 43 69Z",
+    detail: "M62 112 Q80 101 98 112 Q106 134 99 161 Q80 176 61 161 Q54 134 62 112Z",
+    left: "M51 110 Q18 111 15 150 L26 169 L51 151Z",
+    right: "M109 110 Q142 111 145 150 L134 169 L109 151Z",
+  },
+  deer: {
+    body: "M61 98 Q80 90 99 98 L105 144 L103 194 L94 198 L87 157 L84 195 L76 198 L72 157 L66 198 L57 195 L55 144Z",
+    head: "M53 62 Q55 37 80 38 Q105 37 107 62 L100 84 Q94 99 80 101 Q66 99 60 84Z",
+  },
+  raccoon: {
+    body: "M54 102 Q80 92 106 102 Q120 120 112 158 L105 194 L91 198 L81 177 L72 198 L57 194 L48 158 Q40 120 54 102Z",
+    head: "M43 65 Q44 38 80 38 Q116 38 117 65 Q112 95 80 102 Q48 95 43 65Z",
+    left: "M51 113 Q32 112 29 141 L33 160 L45 163 L57 140Z",
+    right: "M109 113 Q128 112 131 141 L127 160 L115 163 L103 140Z",
+  },
+  beaver: {
+    body: "M50 104 Q80 94 110 104 Q121 132 110 170 L110 191 Q107 199 92 198 L80 184 L68 198 Q53 199 50 191 L50 170 Q39 132 50 104Z",
+    head: "M43 69 Q43 40 80 39 Q117 40 117 69 Q115 98 80 103 Q45 98 43 69Z",
+    detail: "M65 119 Q80 107 95 119 Q103 138 97 164 Q80 176 63 164 Q57 138 65 119Z",
+    left: "M50 118 Q34 119 35 146 L42 157 L55 148Z",
+    right: "M110 118 Q126 119 125 146 L118 157 L105 148Z",
+  },
+  hedgehog: {
+    body: "M47 120 Q80 100 113 120 Q127 145 110 178 L103 190 L102 198 L89 198 L80 183 L71 198 L58 198 L57 190 L50 178 Q33 145 47 120Z",
+    head: "M48 68 Q48 42 80 42 Q112 42 112 68 Q111 96 80 102 Q49 96 48 68Z",
+  },
+  penguin: {
+    body: "M55 91 Q80 84 105 91 Q127 112 123 155 Q121 182 105 191 L115 198 L91 198 L80 189 L69 198 L45 198 L55 191 Q39 182 37 155 Q33 112 55 91Z",
+    head: "M50 64 Q50 36 80 36 Q110 36 110 64 Q110 95 80 101 Q50 95 50 64Z",
+    detail: "M59 106 Q80 95 101 106 Q112 128 108 158 Q105 179 80 184 Q55 179 52 158 Q48 128 59 106Z",
+  },
+  seal: {
+    body: "M57 94 Q80 100 103 94 Q111 106 120 119 Q139 129 136 157 Q134 179 110 183 L125 198 L99 193 L80 182 L61 193 L35 198 L50 183 Q26 179 24 157 Q21 129 40 119 Q49 106 57 94Z",
+    head: "M45 68 Q45 40 80 40 Q115 40 115 68 Q114 97 80 103 Q46 97 45 68Z",
+    detail: "M53 131 Q80 117 107 131 Q116 145 110 163 Q80 180 50 163 Q44 145 53 131Z",
+  },
+  "snow-fox": {
+    body: "M57 86 Q80 91 103 86 L108 119 L111 141 L109 180 L101 197 L91 197 L87 163 L80 155 L73 163 L69 197 L59 197 L51 180 L49 141 L52 119Z",
+    head: "M48 63 Q49 42 80 42 Q111 42 112 63 L104 83 L80 101 L56 83Z",
+  },
+  "polar-bear": {
+    body: "M49 103 Q80 91 111 103 Q128 121 126 161 L119 190 Q116 200 99 198 L82 180 L78 180 L61 198 Q44 200 41 190 L34 161 Q32 121 49 103Z",
+    head: "M39 68 Q39 37 80 37 Q121 37 121 68 Q119 100 80 104 Q41 100 39 68Z",
+    detail: "M59 117 Q80 104 101 117 Q111 142 102 169 Q80 180 58 169 Q49 142 59 117Z",
+    left: "M44 111 Q24 116 25 153 L32 168 L46 166 L57 135Z",
+    right: "M116 111 Q136 116 135 153 L128 168 L114 166 L103 135Z",
+  },
+  reindeer: {
+    body: "M55 100 Q80 91 105 100 Q114 121 109 151 L107 194 L97 198 L89 165 L84 196 L75 198 L70 165 L63 198 L53 194 L51 151 Q46 121 55 100Z",
+    head: "M49 65 Q50 40 80 40 Q110 40 111 65 L104 86 Q97 100 80 103 Q63 100 56 86Z",
+  },
+  camel: {
+    body: "M68 90 L92 90 L97 121 Q118 128 119 151 L116 193 L105 198 L100 163 L91 158 L89 194 L81 198 L76 164 L70 194 L61 198 L58 157 Q49 137 63 121Z",
+    head: "M50 65 Q49 39 80 39 Q111 39 110 65 L105 88 Q99 102 80 103 Q61 102 55 88Z",
+    headOffset: -14,
+  },
+  "horned-lizard": {
+    body: "M49 86 Q80 93 111 86 L111 105 L124 114 L118 125 L132 137 L121 144 L127 161 L113 164 L113 184 L99 193 L90 184 L80 194 L70 184 L61 193 L47 184 L47 164 L33 161 L39 144 L28 137 L42 125 L36 114 L49 105Z",
+    head: "M40 65 L47 48 Q80 34 113 48 L120 65 L110 87 L80 101 L50 87Z",
+  },
+  "fennec-fox": {
+    body: "M62 86 Q80 92 98 86 L100 105 Q109 121 104 148 L101 178 L96 197 L87 197 L83 161 L77 161 L73 197 L64 197 L59 178 L56 148 Q51 121 60 105Z",
+    head: "M49 64 Q50 43 80 43 Q110 43 111 64 L101 85 L80 99 L59 85Z",
+  },
+  "desert-scorpion": {
+    body: "M53 86 Q80 92 107 86 L109 110 L112 130 L129 125 L119 142 L131 148 L113 151 L124 167 L107 164 L111 180 L96 176 L91 195 L80 185 L69 195 L64 176 L49 180 L53 164 L36 167 L47 151 L29 148 L41 142 L31 125 L48 130 L51 110Z",
+    head: "M47 66 Q48 41 80 42 Q112 41 113 66 L107 86 L80 99 L53 86Z",
+    left: "M47 119 Q24 110 17 123 Q4 120 10 136 Q1 148 15 153 Q27 154 30 143 L48 145Z",
+    right: "M113 119 Q136 110 143 123 Q156 120 150 136 Q159 148 145 153 Q133 154 130 143 L112 145Z",
+  },
+  rattlesnake: {
+    body: "M64 98 Q80 91 96 98 Q110 118 105 144 Q132 154 123 177 Q114 200 77 195 Q42 202 33 183 Q24 166 48 155 Q52 141 55 125Z",
+    head: "M46 64 Q48 43 80 43 Q112 43 114 64 L106 84 Q95 97 80 100 Q65 97 54 84Z",
+  },
+  monkey: {
+    body: "M58 103 Q80 94 102 103 Q111 121 105 157 L102 190 Q99 199 88 196 L80 174 L72 196 Q61 199 58 190 L55 157 Q49 121 58 103Z",
+    head: "M48 67 Q48 41 80 41 Q112 41 112 67 Q111 97 80 102 Q49 97 48 67Z",
+    detail: "M66 116 Q80 105 94 116 Q101 136 95 156 Q80 166 65 156 Q59 136 66 116Z",
+    left: "M56 108 Q36 109 27 140 L19 177 Q19 187 31 186 L45 153 L60 137Z",
+    right: "M104 108 Q124 109 133 140 L141 177 Q141 187 129 186 L115 153 L100 137Z",
+  },
+  parrot: {
+    body: "M59 100 Q80 92 101 100 Q115 119 109 152 Q105 171 94 181 L90 196 L81 196 L79 182 L74 182 L71 196 L62 196 L64 176 Q47 157 50 133 Q50 111 59 100Z",
+    head: "M50 64 Q49 37 80 37 Q111 37 111 64 Q110 94 80 100 Q50 95 50 64Z",
+    left: "M53 107 Q26 107 25 145 Q31 165 51 168 L63 138Z",
+    right: "M107 107 Q134 107 135 145 Q129 165 109 168 L97 138Z",
+  },
+  crocodile: {
+    body: "M53 108 Q84 103 112 113 Q135 123 135 148 L144 159 L133 167 L132 185 L121 191 L113 171 L101 169 L98 190 L87 194 L80 172 L70 172 L65 194 L54 190 L50 169 L40 170 L34 188 L23 185 L25 158 Q25 127 53 108Z",
+    head: "M45 66 Q46 43 80 43 Q114 43 115 66 L108 91 Q99 104 80 106 Q61 104 52 91Z",
+    viewBox: "-35 0 195 210",
+  },
+  panther: {
+    body: "M60 104 Q80 96 100 104 Q111 123 106 151 L103 182 L98 197 L88 197 L84 163 L76 163 L72 197 L62 197 L57 182 L54 151 Q49 123 60 104Z",
+    head: "M46 64 Q48 41 80 41 Q112 41 114 64 L109 85 L80 101 L51 85Z",
+  },
+  gorilla: {
+    body: "M46 101 Q80 86 114 101 Q125 115 117 151 L110 179 L106 195 L91 198 L80 178 L69 198 L54 195 L50 179 L43 151 Q35 115 46 101Z",
+    head: "M42 67 Q42 39 80 39 Q118 39 118 67 Q117 97 80 103 Q43 97 42 67Z",
+    detail: "M54 116 Q80 104 106 116 L101 148 Q80 158 59 148Z",
+    left: "M49 103 Q21 103 15 134 L11 180 Q12 194 29 193 L39 160 L56 137Z",
+    right: "M111 103 Q139 103 145 134 L149 180 Q148 194 131 193 L121 160 L104 137Z",
+  },
+};
+
 function createFutureHeroTemplates() {
   for (const [id, art] of Object.entries(futureHeroArt)) {
+    const shape = futureHeroShapes[id];
     const template = document.createElement("template");
     template.id = `hero-${id}`;
-    template.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="hero-art hero-art--future hero-art--${id}" viewBox="0 0 160 210" aria-hidden="true">
+    template.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="hero-art hero-art--future hero-art--${id}" viewBox="${shape.viewBox || "0 0 160 210"}" aria-hidden="true">
       <g class="hero-tail" stroke="${art.shade}" stroke-width="3" stroke-linejoin="round">${art.back}</g>
       <g class="hero-body" stroke="${art.shade}" stroke-width="3" stroke-linejoin="round">
-        <path d="M55 153 L48 185 Q48 198 64 198 L77 193 L80 174 L83 193 L96 198 Q112 198 112 185 L105 153" fill="${art.fur}"/>
-        <ellipse cx="80" cy="130" rx="42" ry="47" fill="${art.fur}"/>
-        <ellipse cx="80" cy="138" rx="23" ry="28" fill="${art.light}" stroke="none"/>
-        <path class="hero-arm hero-arm-left" d="M49 110 Q31 112 28 145 L33 164 Q40 170 49 162 L59 137" fill="${art.fur}"/>
-        <path class="hero-arm hero-arm-right" d="M111 110 Q129 112 132 145 L127 164 Q120 170 111 162 L101 137" fill="${art.fur}"/>
-        <g class="hero-head">
+        <path d="${shape.body}" fill="${art.fur}"/>
+        ${shape.detail ? `<path d="${shape.detail}" fill="${art.light}" stroke="none"/>` : ""}
+        ${shape.left ? `<path class="hero-arm hero-arm-left" d="${shape.left}" fill="${art.fur}"/>` : ""}
+        ${shape.right ? `<path class="hero-arm hero-arm-right" d="${shape.right}" fill="${art.fur}"/>` : ""}
+        <g transform="translate(0 ${shape.headOffset || 0})"><g class="hero-head">
           <g class="hero-ears">${art.ears}</g>
-          <ellipse cx="80" cy="68" rx="37" ry="32" fill="${art.fur}"/>
+          <path d="${shape.head}" fill="${art.fur}"/>
           ${art.face}
           <g class="hero-eyes" fill="#263e43" stroke="none"><ellipse cx="65" cy="68" rx="4" ry="6"/><ellipse cx="95" cy="68" rx="4" ry="6"/><circle cx="66" cy="66" r="1.5" fill="#fff"/><circle cx="96" cy="66" r="1.5" fill="#fff"/></g>
-        </g>
+        </g></g>
       </g>
     </svg>`;
     document.body.append(template);
@@ -765,6 +906,7 @@ const aquaMapDecorations = aquaDecorations.map((object) => ({ ...object, type: "
 
 const els = {
   gameShell: document.querySelector(".game-shell"),
+  resetGameButton: document.querySelector("#resetGameButton"),
   mapView: document.querySelector("#mapView"),
   mapWorld: document.querySelector("#mapWorld"),
   mapCanvas: document.querySelector("#mapCanvas"),
@@ -821,6 +963,8 @@ const els = {
   continueButton: document.querySelector("#continueButton"),
   newCampaignButton: document.querySelector("#newCampaignButton"),
   newGameConfirmModal: document.querySelector("#newGameConfirmModal"),
+  newGameConfirmTitle: document.querySelector("#newGameConfirmTitle"),
+  newGameConfirmWarning: document.querySelector("#newGameConfirmWarning"),
   confirmNewGameButton: document.querySelector("#confirmNewGameButton"),
   cancelNewGameButton: document.querySelector("#cancelNewGameButton"),
   burnModal: document.querySelector("#burnModal"),
@@ -3604,10 +3748,10 @@ function showImpact(element, kind) {
 
 function clearAquaticEffects() {
   els.arena.querySelectorAll(
-    ".bubble-telegraph, .aqua-bubble-zone, .ink-patch, .shark-charge-line, .mosasaurus-charge-line, .kraken-slam-mark, .mosasaurus-sweep-mark, .new-attack-warning",
+    ".bubble-telegraph, .aqua-bubble-zone, .ink-patch, .shark-charge-line, .mosasaurus-charge-line, .kraken-slam-mark, .mosasaurus-sweep-mark, .new-attack-warning, .venom-pool",
   ).forEach((effect) => effect.remove());
   els.arena.classList.remove("ink-clouded");
-  els.enemy.classList.remove("shark-charging");
+  els.enemy.classList.remove("shark-charging", "boss-burrowing", "boss-rattling");
   els.enemy.style.left = "";
   els.enemy.style.top = "";
 }
@@ -3898,15 +4042,20 @@ function triggerMosasaurusPhaseTwo(sessionId) {
 }
 
 function triggerNewBossPhaseTwo(sessionId) {
-  const attack = newBossAttacks[currentBossStyle()];
-  if (!isActiveCombatSession(sessionId) || !attack || !attack.second || state.newBossPhaseTwo
+  const style = currentBossStyle();
+  const attack = newBossAttacks[style];
+  if (!isActiveCombatSession(sessionId) || (!(attack && attack.second) && !aquaPhaseAttacks[style]) || state.newBossPhaseTwo
       || state.enemyHp <= 0 || state.enemyHp >= state.enemyMaxHp / 2) return;
   state.newBossPhaseTwo = true;
   newBossAttackCount = 0;
   els.enemy.classList.add("new-boss-phase-two");
-  els.bossPhaseAlert.textContent = currentBossStyle() === "ancient-sloth-king"
-    ? "JUNGLE FURY"
-    : `${currentWorld().name} PHASE II`;
+  const phaseNames = {
+    "giant-squid": "TENTACLE STRIKE PHASE",
+    "great-white-shark": "FEEDING FRENZY",
+    "ice-dragon": "FROST STORM",
+    "ancient-sloth-king": "JUNGLE FURY",
+  };
+  els.bossPhaseAlert.textContent = phaseNames[style] || `${currentWorld().name} PHASE II`;
   els.bossPhaseAlert.classList.add("visible");
   els.bossPhaseAlert.setAttribute("aria-hidden", "false");
   setTimeout(() => {
@@ -4058,16 +4207,49 @@ function playerInsideAnyTarget(targets) {
   return targets.some((target) => Math.hypot(player.x - target.x, player.y - target.y) <= target.radius);
 }
 
-function performNewBossAttack(sessionId, attack) {
+function spawnVenomPool(sessionId, point, radius) {
+  els.arena.querySelectorAll(".venom-pool").forEach((pool) => pool.remove());
+  const target = { x: point.x, y: point.y };
+  const pool = addArenaMarker("venom-pool", target.x, target.y, radius * 2, radius * 2, target);
+  let ticks = 0;
+  const tick = () => {
+    if (!pool.isConnected || !isActiveCombatSession(sessionId) || state.enemyHp <= 0) {
+      pool.remove();
+      return;
+    }
+    if (playerInsideAnyTarget([{ ...target, radius }])) {
+      state.playerHp = Math.max(0, state.playerHp - 4);
+      animate(els.player, "poison-hit", 340);
+      showImpact(els.player, "poison");
+      flashArena("impact-poison");
+      showFloatingText("VENOM", "#b9f66b");
+      updateUI();
+      if (state.playerHp <= 0) {
+        endFight(false);
+        pool.remove();
+        return;
+      }
+    }
+    ticks += 1;
+    if (ticks >= 3) pool.remove();
+    else setTimeout(tick, 1000);
+  };
+  setTimeout(tick, 1000);
+}
+
+function performNewBossAttack(sessionId, attack, onComplete = null) {
   const arena = els.arena.getBoundingClientRect();
   const player = playerArenaPoint();
   const style = currentBossStyle();
   const markers = [];
   let targets = [];
   let laneY = 0;
+  const effectClass = attack.effect ? ` ${attack.effect}-warning` : "";
+  if (attack.burrow) els.enemy.classList.add("boss-burrowing");
+  if (style === "rattlesnake") els.enemy.classList.add("boss-rattling");
   if (attack.shape === "lane") {
     laneY = Math.max(attack.size / 2, Math.min(arena.height - attack.size / 2, player.y));
-    markers.push(addArenaMarker(`new-attack-warning ${style}-warning lane-warning`, arena.width / 2, laneY, arena.width, attack.size, { x: arena.width / 2, y: laneY }, true));
+    markers.push(addArenaMarker(`new-attack-warning ${style}-warning lane-warning${effectClass}`, arena.width / 2, laneY, arena.width, attack.size, { x: arena.width / 2, y: laneY }, true));
   } else {
     const radius = Math.min(attack.radius, arena.width * 0.18);
     targets = Array.from({ length: attack.count }, (_, index) => {
@@ -4079,19 +4261,21 @@ function performNewBossAttack(sessionId, attack) {
       };
     });
     targets.forEach((target) => markers.push(addArenaMarker(
-      `new-attack-warning ${style}-warning`, target.x, target.y, target.radius * 2, target.radius * 2, target,
+      `new-attack-warning ${style}-warning${effectClass}`, target.x, target.y, target.radius * 2, target.radius * 2, target,
     )));
   }
   showFloatingText(attack.warningName || attack.name, "#fff1bd");
   setTimeout(() => {
-    if (!isActiveCombatSession(sessionId)) {
+    if (!isActiveCombatSession(sessionId) || !markers[0].isConnected) {
       markers.forEach((marker) => marker.remove());
       return;
     }
+    if (attack.burrow) els.enemy.classList.remove("boss-burrowing");
+    if (style === "rattlesnake") els.enemy.classList.remove("boss-rattling");
     markers.forEach((marker) => marker.classList.add("impact"));
     animate(els.enemy, "attack", 360);
     setTimeout(() => {
-      if (!isActiveCombatSession(sessionId)) {
+      if (!isActiveCombatSession(sessionId) || !markers[0].isConnected) {
         markers.forEach((marker) => marker.remove());
         return;
       }
@@ -4099,9 +4283,16 @@ function performNewBossAttack(sessionId, attack) {
       const hit = attack.shape === "lane"
         ? Math.abs(current.y - arenaPositions.get(markers[0]).point.y) <= attack.size / 2 + els.player.offsetHeight * 0.2
         : playerInsideAnyTarget(targets);
+      if (attack.venomPool) spawnVenomPool(sessionId, targets[0], targets[0].radius);
       markers.forEach((marker) => marker.remove());
       if (hit) resolveEnemyAttack(false, false, 1, attack.name);
-      else finishEnemyResponse(sessionId, `${attack.name} DODGED`);
+      if (onComplete && isActiveCombatSession(sessionId)) {
+        state.busy = true;
+        setControlsDisabled(true);
+        onComplete();
+      } else if (!hit) {
+        finishEnemyResponse(sessionId, `${attack.name} DODGED`);
+      }
     }, 140);
   }, attack.delay);
 }
@@ -4305,14 +4496,36 @@ function enemyTurn() {
       return;
     }
     const aquaStyle = currentBossStyle();
-      if (newBossAttacks[aquaStyle]) {
-        const attack = newBossAttacks[aquaStyle];
-        const useSecond = state.newBossPhaseTwo && attack.second && newBossAttackCount % 2 === 0;
-        newBossAttackCount += 1;
-        shakeArena("medium");
-        performNewBossAttack(sessionId, useSecond ? attack.second : attack.first);
-        return;
+    if (newBossAttacks[aquaStyle]) {
+      const attack = newBossAttacks[aquaStyle];
+      const useSecond = state.newBossPhaseTwo && attack.second && newBossAttackCount % 2 === 0;
+      const useAlternate = attack.alternate && (state.newBossPhaseTwo
+        ? Math.floor(newBossAttackCount / 2) % 2 === 1
+        : newBossAttackCount % 2 === 1);
+      newBossAttackCount += 1;
+      shakeArena("medium");
+      performNewBossAttack(sessionId, useSecond ? attack.second : useAlternate ? attack.alternate : attack.first);
+      return;
+    }
+    if (state.newBossPhaseTwo && aquaPhaseAttacks[aquaStyle]) {
+      const usePhaseAttack = newBossAttackCount % 2 === 0;
+      newBossAttackCount += 1;
+      shakeArena("medium");
+      if (usePhaseAttack && aquaStyle === "great-white-shark") {
+        performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle], () => {
+          setTimeout(() => {
+            if (isActiveCombatSession(sessionId)) performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle]);
+          }, 220);
+        });
+      } else if (usePhaseAttack) {
+        performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle]);
+      } else if (aquaStyle === "giant-squid") {
+        squidInkCloud(sessionId);
+      } else {
+        sharkCharge(sessionId);
       }
+      return;
+    }
     if (aquaStyle === "clown-king" && Math.random() < 0.6) {
       shakeArena("medium");
       clownKingBubbleBurst(sessionId);
@@ -5073,40 +5286,75 @@ function endFight(won) {
   els.gameOverModal.setAttribute("aria-hidden", "false");
 }
 
-function showNewGameConfirmation() {
-  if (!state.gameOver || !state.campaignWon) return;
-  hideModal(els.gameOverModal);
+function showNewGameConfirmation(destination) {
+  if (destination === "campaign") {
+    if (!state.gameOver || !state.campaignWon) return;
+    hideModal(els.gameOverModal);
+  } else if (destination === "selection") {
+    if (!profile) return;
+    hideModal(characterModal);
+  } else {
+    if (!profile) return;
+    hideModal(mainMenu);
+  }
+  pendingNewGameDestination = destination;
+  const startingNewGame = destination === "campaign";
+  els.newGameConfirmTitle.textContent = startingNewGame ? "Begin a New Game?" : "Reset Game?";
+  els.newGameConfirmWarning.textContent = "Warning: this permanently resets your coins, character unlocks, selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards. Your selected character will reset to Gecko; your player name will be kept. This cannot be undone.";
+  els.confirmNewGameButton.textContent = startingNewGame ? "RESET AND START NEW GAME" : "RESET GAME";
+  els.gameShell.inert = true;
   showModal(els.newGameConfirmModal);
 }
 
 function cancelNewGameConfirmation() {
+  const destination = pendingNewGameDestination;
+  pendingNewGameDestination = null;
   if (pendingNewGameProfile) {
     pendingNewGameProfile = null;
     document.querySelector("#storageNotice").hidden = true;
   }
   hideModal(els.newGameConfirmModal);
-  showModal(els.gameOverModal);
+  if (destination === "menu") {
+    els.gameShell.inert = true;
+    showModal(mainMenu);
+  } else if (destination === "selection") {
+    els.gameShell.inert = true;
+    showModal(characterModal);
+  } else {
+    els.gameShell.inert = false;
+    showModal(els.gameOverModal);
+  }
 }
 
-function startNewGameAfterCompletion() {
+function completeNewGameReset() {
+  const destination = pendingNewGameDestination;
   pendingNewGameProfile = null;
+  pendingNewGameDestination = null;
   pendingReward = null;
   pendingTreasureChamber = null;
   rewardedCombatSession = -1;
   state.character = profile.selected;
   state.characterName = characterById.get(profile.selected).name;
   hideModal(els.newGameConfirmModal);
-  resetFight();
+  if (destination === "menu" || destination === "selection") {
+    hideModal(els.gameOverModal);
+    resetCampaignRun();
+    els.gameShell.inert = true;
+    showModal(mainMenu);
+  } else {
+    els.gameShell.inert = false;
+    resetFight();
+  }
 }
 
 function confirmNewGameReset() {
-  if (!profile || !state.gameOver || !state.campaignWon) return;
+  if (!profile || !pendingNewGameDestination) return;
   pendingNewGameProfile = {
     ...newProfile(),
     playerName: profile.playerName,
   };
   if (!saveProfile(pendingNewGameProfile)) return;
-  startNewGameAfterCompletion();
+  completeNewGameReset();
 }
 
 function burnCharacter() {
@@ -5121,9 +5369,13 @@ function burnCharacter() {
   els.burnModal.setAttribute("aria-hidden", "false");
 }
 
-function restartAfterBurn() {
+function resetCampaignRun() {
   combatSession += 1;
   resetScientistPhase();
+  clearAquaticEffects();
+  pendingReward = null;
+  pendingTreasureChamber = null;
+  rewardedCombatSession = -1;
   state.level = 1;
   state.xp = 0;
   state.xpNeeded = 100;
@@ -5155,6 +5407,10 @@ function restartAfterBurn() {
   els.cooldown.classList.remove("active");
   els.burnModal.classList.remove("open");
   els.burnModal.setAttribute("aria-hidden", "true");
+  els.gameOverModal.classList.remove("open");
+  els.gameOverModal.setAttribute("aria-hidden", "true");
+  els.newGameConfirmModal.classList.remove("open");
+  els.newGameConfirmModal.setAttribute("aria-hidden", "true");
   els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "final-world-complete");
   els.worldTransition.setAttribute("aria-hidden", "true");
   els.mapView.classList.remove("world-reveal");
@@ -5220,13 +5476,15 @@ els.block.addEventListener("click", block);
 els.ability.addEventListener("click", useAbility);
 els.exitFight.addEventListener("click", exitFight);
 els.continueButton.addEventListener("click", resetFight);
-els.newCampaignButton.addEventListener("click", showNewGameConfirmation);
+els.newCampaignButton.addEventListener("click", () => showNewGameConfirmation("campaign"));
 els.confirmNewGameButton.addEventListener("click", confirmNewGameReset);
 els.cancelNewGameButton.addEventListener("click", cancelNewGameConfirmation);
-els.burnRestartButton.addEventListener("click", restartAfterBurn);
+els.resetGameButton.addEventListener("click", () => showNewGameConfirmation("menu"));
+els.burnRestartButton.addEventListener("click", resetCampaignRun);
 els.treasureChests.forEach((chest) => chest.addEventListener("click", selectTreasureChest));
 els.treasureContinue.addEventListener("click", continueFromTreasureChamber);
 const characterModal = document.querySelector("#characterModal");
+const characterResetGameButton = document.querySelector("#characterResetGameButton");
 const characterOptionsLand = document.querySelector("#characterOptions");
 const characterKicker = document.querySelector("#characterKicker");
 const characterTitle = document.querySelector("#characterTitle");
@@ -5235,6 +5493,7 @@ const mainMenu = document.querySelector("#mainMenu");
 const nameModal = document.querySelector("#nameModal");
 const collectionModal = document.querySelector("#collectionModal");
 const victoryModal = document.querySelector("#victoryModal");
+characterResetGameButton.addEventListener("click", () => showNewGameConfirmation("selection"));
 createFutureHeroTemplates();
 els.gameShell.inert = true;
 
@@ -5459,7 +5718,7 @@ document.querySelector("#collectionCloseButton").addEventListener("click", close
 document.querySelector("#collectionCloseTop").addEventListener("click", closeCollection);
 document.querySelector("#storageRetry").addEventListener("click", () => {
   if (pendingNewGameProfile) {
-    if (saveProfile(pendingNewGameProfile)) startNewGameAfterCompletion();
+    if (saveProfile(pendingNewGameProfile)) completeNewGameReset();
   } else if (pendingReward && !pendingReward.saved) {
     pendingReward.saved = saveProfile(pendingReward.nextProfile);
     if (pendingReward.saved) {
@@ -5479,6 +5738,8 @@ document.querySelector("#storageRetry").addEventListener("click", () => {
       updateUI();
       document.querySelector("#newGameButton").disabled = false;
       document.querySelector("#menuCollectionButton").disabled = false;
+      els.resetGameButton.disabled = false;
+      characterResetGameButton.disabled = false;
     }
   } else {
     saveProfile(profile);
@@ -5593,6 +5854,8 @@ if (loadProfile()) {
 } else {
   document.querySelector("#newGameButton").disabled = true;
   document.querySelector("#menuCollectionButton").disabled = true;
+  els.resetGameButton.disabled = true;
+  characterResetGameButton.disabled = true;
 }
 state.enemyLevel = state.floor;
 state.enemyMaxHp = enemyHealthForCurrentStop();

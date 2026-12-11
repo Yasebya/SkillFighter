@@ -10,7 +10,7 @@
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="styles.css?v=70" />
+    <link rel="stylesheet" href="styles.css?v=78" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -131,6 +131,7 @@
                 </radialGradient>
               </defs>
               <ellipse cx="120" cy="284" rx="86" ry="8" fill="#060d1d" opacity=".6" />
+              <ellipse class="squid-ink-aura" cx="120" cy="167" rx="103" ry="112" fill="#71389b" opacity=".18" />
               <g class="squid-tentacles">
                 <path class="squid-tentacle squid-tentacle-1" d="M82 170 C47 189 33 222 48 255 C58 277 42 289 22 287" fill="none" stroke="#49265e" stroke-width="18" stroke-linecap="round" />
                 <path class="squid-tentacle squid-tentacle-2" d="M98 177 C67 206 72 236 89 260 C101 278 91 291 75 295" fill="none" stroke="#7b48a3" stroke-width="16" stroke-linecap="round" />
@@ -140,10 +141,13 @@
                 <path d="M40 242 Q53 248 61 240 M78 243 Q91 248 99 241 M118 239 Q128 245 137 238 M156 238 Q168 244 176 238 M188 221 Q199 226 206 218" fill="none" stroke="#e2b9ff" stroke-width="4" stroke-linecap="round" />
               </g>
               <path d="M63 115 C61 54 89 19 120 12 C153 20 180 56 177 116 C174 148 152 176 120 187 C88 175 66 148 63 115 Z" fill="url(#squidMantle)" stroke="#271b3d" stroke-width="6" />
+              <path d="M66 107 Q39 80 46 43 Q62 52 77 70 M174 107 Q201 80 194 43 Q178 52 163 70" fill="#39204f" stroke="#925ec0" stroke-width="4" />
+              <path d="M99 48 L120 28 L141 48 M88 64 L102 52 M152 64 L138 52" fill="none" stroke="#d7a8ef" stroke-width="4" opacity=".65" />
               <path d="M79 104 C90 85 105 75 120 73 C137 76 151 89 162 106 C151 133 138 147 120 151 C102 147 89 132 79 104 Z" fill="#241c35" stroke="#ba8ce0" stroke-width="5" />
-              <ellipse cx="120" cy="112" rx="28" ry="31" fill="#130f22" stroke="#c193ee" stroke-width="5" />
-              <ellipse class="squid-eye" cx="120" cy="112" rx="17" ry="21" fill="url(#squidEye)" />
-              <ellipse cx="124" cy="112" rx="5" ry="12" fill="#120b23" />
+              <ellipse cx="120" cy="112" rx="33" ry="35" fill="#130f22" stroke="#c193ee" stroke-width="5" />
+              <ellipse class="squid-eye" cx="120" cy="112" rx="24" ry="27" fill="url(#squidEye)" />
+              <ellipse cx="124" cy="112" rx="6" ry="17" fill="#120b23" />
+              <path d="M88 96 Q119 78 152 96" fill="none" stroke="#301b47" stroke-width="8" stroke-linecap="round" />
               <path d="M91 166 C100 185 110 194 120 199 C131 194 140 184 149 166" fill="none" stroke="#b877dd" stroke-width="9" stroke-linecap="round" />
             </svg>
             <svg class="great-white-art" viewBox="0 0 240 300" aria-hidden="true">
@@ -155,6 +159,7 @@
                 </linearGradient>
               </defs>
               <ellipse cx="120" cy="284" rx="78" ry="8" fill="#06111c" opacity=".62" />
+              <path class="shark-wake" d="M32 225 Q8 210 24 192 M207 225 Q232 207 215 190 M42 249 Q15 240 18 226 M198 249 Q225 239 222 225" fill="none" stroke="#bcefff" stroke-width="4" stroke-linecap="round" opacity=".65" />
               <g class="shark-tail">
                 <path d="M117 214 C97 238 85 259 87 283 C103 275 115 260 121 242 C129 260 143 273 158 279 C158 254 145 233 126 213 Z" fill="#58727e" stroke="#172d3a" stroke-width="6" />
               </g>
@@ -163,6 +168,9 @@
               <path d="M83 158 L94 183 L103 160 L112 188 L121 161 L132 187 L141 158 L151 178" fill="#fff" stroke="#60717a" stroke-width="2" />
               <path d="M81 93 C61 75 45 80 28 103 C49 106 64 117 75 133 Z M160 132 C179 117 195 113 213 120 C200 141 183 153 164 157 Z" fill="#526c79" stroke="#1b303c" stroke-width="5" />
               <path d="M102 91 L120 54 L137 96" fill="#667d87" stroke="#1c313d" stroke-width="5" />
+              <path d="M67 133 L83 128 M173 133 L157 128" stroke="#192e3c" stroke-width="8" stroke-linecap="round" />
+              <path d="M57 124 L70 137 L63 145 M169 100 L156 112 L164 120 M170 104 L163 108 M64 128 L70 128 M68 134 L74 134" fill="none" stroke="#d8c8bc" stroke-width="3" stroke-linecap="round" />
+              <path d="M58 148 L55 163 M64 153 L61 170 M181 148 L184 163 M175 153 L178 170" stroke="#1a3442" stroke-width="3" />
               <ellipse cx="87" cy="121" rx="7" ry="5" fill="#e7f2e9" />
               <ellipse cx="151" cy="121" rx="7" ry="5" fill="#e7f2e9" />
               <circle cx="88" cy="121" r="2.5" fill="#101b24" />
@@ -204,6 +212,11 @@
                   <stop offset="0" stop-color="#b3d7d0" />
                   <stop offset="1" stop-color="#527e8a" />
                 </linearGradient>
+                <linearGradient id="mosasaurusArmor" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#77b2b5" />
+                  <stop offset=".45" stop-color="#28596c" />
+                  <stop offset="1" stop-color="#0a263e" />
+                </linearGradient>
               </defs>
               <ellipse cx="183" cy="260" rx="152" ry="11" fill="#020916" opacity=".72" />
               <g class="mosasaurus-tail">
@@ -211,18 +224,29 @@
               </g>
               <g class="mosasaurus-body">
                 <path d="M76 101 C130 65 218 76 283 118 C292 133 285 157 268 172 C209 206 132 204 82 169 C60 153 56 121 76 101 Z" fill="url(#mosasaurusSkin)" stroke="#041729" stroke-width="9" />
+                <path d="M104 91 L119 65 L132 81 L151 53 L165 77 L184 48 L198 78 L219 59 L230 87 L246 76 L257 103 C210 86 153 82 104 101 Z" fill="url(#mosasaurusArmor)" stroke="#061a2d" stroke-width="5" stroke-linejoin="round" />
                 <path d="M115 169 C163 193 228 191 270 167 C253 209 193 226 136 208 Z" fill="url(#mosasaurusBelly)" opacity=".9" />
-                <path d="M151 99 Q167 128 147 157 M206 96 Q223 129 202 177" fill="none" stroke="#7ab5b6" stroke-width="5" opacity=".55" />
+                <path d="M139 93 Q157 91 166 100 L156 160 L136 169 Q149 135 139 93 Z M190 89 Q211 91 222 103 L212 169 L192 181 Q204 134 190 89 Z M237 104 Q255 108 270 119 L258 157 L238 168 Q249 135 237 104 Z" fill="url(#mosasaurusArmor)" stroke="#0a3044" stroke-width="4" />
+                <path d="M145 105 L155 110 L144 119 M196 104 L208 110 L197 119 M242 116 L254 122 L243 130 M143 137 L154 142 M197 140 L209 145 M241 143 L253 148" fill="none" stroke="#8ac4c3" stroke-width="3" opacity=".55" />
+                <g class="mosasaurus-runes" fill="none" stroke="#83e9f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M171 104 L181 112 L171 120 L181 128 M173 105 L173 129 M222 117 L230 124 L222 131 L230 138 M224 116 L224 140" />
+                  <path d="M164 151 L172 143 L180 151 L172 159 Z M219 151 L225 145 L231 151 L225 157 Z" />
+                </g>
                 <path d="M171 176 C164 205 144 226 119 236 C132 211 134 194 133 178 Z M225 174 C230 207 251 222 277 229 C259 205 256 189 261 166 Z" fill="#17445b" stroke="#06182a" stroke-width="6" />
+                <path class="mosasaurus-fury-spines" d="M117 84 L117 52 L137 77 L153 39 L170 73 L188 34 L202 75 L225 44 L231 84 L250 62 L257 101" fill="none" stroke="#7df4ff" stroke-width="4" stroke-linejoin="round" />
               </g>
               <g class="mosasaurus-head">
-                <path d="M41 103 C70 69 119 76 151 100 C164 110 171 129 164 146 C152 169 113 180 77 166 L39 151 C25 139 28 118 41 103 Z" fill="url(#mosasaurusSkin)" stroke="#041729" stroke-width="8" />
-                <path d="M41 148 C78 156 112 159 158 144 C151 173 117 190 76 181 L40 163 Z" fill="#d2e6d9" stroke="#06182b" stroke-width="6" />
-                <path d="M59 149 L68 169 L78 152 L89 175 L99 153 L111 174 L122 150 L135 161" fill="#f3f5e8" stroke="#718f91" stroke-width="2" />
-                <path d="M53 119 L64 132 L74 115 L84 134 L96 116 L107 134 L119 119" fill="#f3f5e8" stroke="#718f91" stroke-width="2" />
-                <ellipse class="mosasaurus-eyes" cx="89" cy="104" rx="12" ry="8" fill="#a6f6ff" />
-                <ellipse cx="92" cy="104" rx="3" ry="6" fill="#04111e" />
-                <path d="M65 94 L84 87 L103 94 M35 123 L21 117 M40 132 L23 134" fill="none" stroke="#071a2c" stroke-width="5" stroke-linecap="round" />
+                <path d="M32 130 C48 109 98 105 149 124 L161 145 C133 174 75 182 34 162 Z" fill="#061321" stroke="#020c18" stroke-width="7" />
+                <path d="M31 143 C55 155 108 163 161 141 C155 179 122 199 73 195 L27 177 Q18 165 31 143 Z" fill="url(#mosasaurusBelly)" stroke="#06182b" stroke-width="7" />
+                <path d="M35 155 L43 176 L51 159 L61 182 L70 163 L81 186 L90 165 L102 185 L111 163 L122 178 L131 158" fill="#f3f5e8" stroke="#718f91" stroke-width="2" stroke-linejoin="round" />
+                <path d="M29 112 C42 83 92 66 137 83 L159 103 Q172 117 162 140 C133 151 75 149 30 134 Q20 125 29 112 Z" fill="url(#mosasaurusSkin)" stroke="#041729" stroke-width="8" />
+                <path d="M34 132 L42 155 L51 137 L61 160 L71 140 L82 163 L92 141 L103 163 L113 141 L124 157 L133 140" fill="#f3f5e8" stroke="#718f91" stroke-width="2" stroke-linejoin="round" />
+                <path d="M52 93 L66 76 L80 83 L95 68 L110 79 L129 77 L146 95 L129 104 L106 94 L85 99 L70 93 Z" fill="url(#mosasaurusArmor)" stroke="#0a263b" stroke-width="4" />
+                <path d="M66 100 L81 94 L103 100 L93 110 L75 109 Z" fill="#061526" stroke="#102c3e" stroke-width="4" />
+                <path class="mosasaurus-eyes" d="M71 101 L81 98 L98 102 L89 108 L77 108 Z" fill="#c6ffff" />
+                <path d="M86 100 L84 108" stroke="#071729" stroke-width="3" />
+                <path d="M39 112 L52 115 M35 121 L51 123 M110 102 L119 107 L111 113 M117 121 L128 128 L118 135" fill="none" stroke="#0a283c" stroke-width="4" stroke-linecap="round" />
+                <path class="mosasaurus-runes" d="M133 108 L141 113 L133 119 L141 125 M135 107 L135 126" fill="none" stroke="#83e9f4" stroke-width="2.5" stroke-linejoin="round" />
               </g>
             </svg>
             <svg class="scorpion-art" viewBox="0 0 180 300" aria-hidden="true">
@@ -556,6 +580,7 @@
         <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
         <button class="continue-button" id="newGameButton" type="button">NEW GAME</button>
         <button class="secondary-button" id="menuCollectionButton" type="button">CHARACTER COLLECTION</button>
+        <button class="secondary-button reset-game-menu-button" id="resetGameButton" type="button">RESET GAME</button>
       </div>
     </div>
 
@@ -583,6 +608,9 @@
             <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
             <button class="secondary-button" id="characterBackButton" type="button">BACK</button>
           </div>
+        </div>
+        <div class="character-selection-actions">
+          <button class="secondary-button reset-game-menu-button" id="characterResetGameButton" type="button">RESET GAME</button>
         </div>
         <div class="character-options" id="characterOptions"></div>
       </div>
@@ -686,10 +714,10 @@
     <div class="modal" id="newGameConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="newGameConfirmTitle" aria-describedby="newGameConfirmWarning">
       <div class="modal-card compact">
         <span class="modal-kicker">START OVER</span>
-        <h1 id="newGameConfirmTitle">Begin a New Game?</h1>
-        <p id="newGameConfirmWarning">Warning: this permanently resets your coins, character unlocks, world unlocks, XP, level, skills, world progress, and Treasure Chamber coin rewards. You will begin again as Gecko. Your player name will be kept. This cannot be undone.</p>
+        <h1 id="newGameConfirmTitle">Reset Game?</h1>
+        <p id="newGameConfirmWarning">Warning: this permanently resets your coins, character unlocks, selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards. Your selected character will reset to Gecko; your player name will be kept. This cannot be undone.</p>
         <button class="secondary-button" id="cancelNewGameButton" type="button">KEEP MY PROGRESS</button>
-        <button class="continue-button danger-button" id="confirmNewGameButton" type="button">RESET AND START NEW GAME</button>
+        <button class="continue-button danger-button" id="confirmNewGameButton" type="button">RESET GAME</button>
       </div>
     </div>
 
@@ -937,6 +965,6 @@
       </svg>
     </template>
 
-    <script src="app.js?v=78"></script>
+    <script src="app.js?v=84"></script>
   </body>
 </html>
