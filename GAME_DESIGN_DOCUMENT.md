@@ -38,7 +38,7 @@ The worlds use the same path scale and forward movement bounds. Their gates are 
 
 ### Mosswood
 
-Mosswood is a burning forest trail. Its Canvas scene retains the burnt forest silhouettes, horizon fire glow, existing objective beacons, and four themed gates. Small visual-only remains and props (including a burnt cart, robot scraps, a broken cage, toxic barrels, a fallen banner, a snake statue, bones, and scorpion spikes) tell the story along the route.
+Mosswood is a burning forest trail. Its Canvas scene retains the burnt forest silhouettes, horizon fire glow, existing objective beacons, and four themed gates. Subtle regional palette shifts and airborne embers distinguish the route without changing the burning-forest setting. Visual-only remains tell each boss's story: robot scraps and a signal post, a broken cage and experiment equipment, a fallen banner and snake shrine, scorpion spikes and bones, and rune stones near the rift. The four gates use larger mechanical, laboratory, cobra-hood and scorpion-claw details.
 
 The final King Devil rift is larger than a regular gate, glows with hellfire, and gains ancient rune details. A warning appears as the player approaches the active final rift.
 
@@ -66,7 +66,7 @@ At the start of a page session, the player chooses one of:
 - Wolf
 - Bear
 
-Character choice changes the hero's name and appearance. All characters share the same gameplay statistics and abilities. The choice remains selected through a restart or replay but is not saved across a page reload.
+Character choice changes the hero's name and appearance. Illustrated selection cards and combat artwork use the same animal designs, while the map uses matching Canvas artwork with character-specific idle movement. Gecko is lively, Giraffe graceful, Tiger confident, Wolf alert, and Bear sturdy. Combat art breathes, blinks and moves its head, tail and ears as appropriate; Gecko tilts its head and Giraffe sways its neck. Strikes swing the arms and recoil, blocks raise a guard, and Lightning lifts both arms into a brief visual charge before the bolt. Tiger has a wide swipe, Wolf leans into attacks, and Bear has a heavy strike with a decorative ground ripple. Lightning damage and combat timing remain immediate and unchanged. All characters share the same gameplay statistics and abilities. The choice remains selected through a restart or replay but is not saved across a page reload.
 
 ## 4. Exploration and controls
 
@@ -122,7 +122,7 @@ Every boss encounter begins with a centered **WARNING** introduction that fades 
 | Mad Scientist | Master of Toxic Experiments | Throws poison bottles; enters Phase 2 below half health and increases bottle frequency. |
 | Deadly Cobra | Guardian of Mosswood | Rushes toward the player and bites before returning to its starting position. |
 | Scorpion | The Desert Executioner | Standard telegraphed attacks. |
-| King Devil | Lord Beyond the Rift | Standard telegraphed attacks; Mosswood finale. |
+| King Devil | Ruler of Mosswood · World 1 Final Boss | Standard telegraphed attacks; Mosswood finale. |
 | Clown King | Ruler of the Coral Realm | Bubble Burst marks several circles; bubbles detonate after a warning and remain hazardous briefly. |
 | Giant Squid | Terror of the Depths | Ink Cloud marks a target area, then darkens the arena and hits players still inside at impact. |
 | Great White Shark | Hunter of the Open Sea | Shark Charge sweeps across a marked horizontal lane. |
@@ -131,7 +131,7 @@ Every boss encounter begins with a centered **WARNING** introduction that fades 
 
 The Scientist's poison bottle deals its normal hit and leaves a positional cloud. The cloud lasts four seconds in Phase 1 or six seconds in Phase 2 and deals 5 HP per second while the player's centre is inside it.
 
-Mosasaurus is rendered as a large inline SVG boss with a breathing body, moving tail, and glowing eyes. Its presentation is at least 40% larger than King Devil's. Other Aqua bosses have distinct inline SVG artwork and lightweight idle animations. Aqua arenas each have a separate colour treatment; the Mosasaurus arena adds abyss lighting and a subtle water-distortion effect.
+King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Mosswood finale. These effects do not change his combat hitbox. Mosasaurus remains the overall campaign's final boss, rendered as a large inline SVG with a breathing body, moving tail, and glowing eyes. Other Aqua bosses have distinct inline SVG artwork and lightweight idle animations. Both worlds' arenas have boss-specific colour treatments. Mosswood arenas add noninteractive mechanical, laboratory, shrine, scorched-stone and rift motifs; the Mosasaurus arena adds abyss lighting and a subtle water-distortion effect.
 
 Critical hits trigger a light screen shake, special boss attacks a medium shake, and boss defeats a heavy shake. Damage and victory also use brief arena flashes. Effect layers are CSS/canvas based and use reduced-motion overrides.
 
@@ -167,7 +167,7 @@ The fight HUD shows the player and enemy names, levels, health, XP, combat movem
 
 ## 10. Art, rendering, and performance
 
-Mosswood and Aqua Land use the existing Canvas map renderer. Aqua boss art is inline SVG, with CSS for arena themes, idle animation, attack markers, flashes, and transitions. Decorations never participate in movement or collision. The game caps Canvas pixel ratio at 2 and limits atmospheric effects to lightweight gradients, silhouettes, and a small set of CSS elements.
+Mosswood and Aqua Land use the existing Canvas map renderer. Player selection and combat use reusable inline SVG artwork; map characters use Canvas artwork. Aqua boss art is inline SVG, with CSS for arena themes, idle animation, attack markers, flashes, and transitions. Decorative animation respects reduced-motion preferences and does not change player collision geometry. Decorations never participate in movement or collision. The game caps Canvas pixel ratio at 2 and limits atmospheric effects to lightweight gradients, silhouettes, and a small set of CSS elements.
 
 The mobile layout uses touch-safe controls, safe-area spacing, a portrait-first game shell, and responsive sizing. Reduced-motion preferences shorten or stop nonessential animation.
 
@@ -180,6 +180,6 @@ There is no audio/music system, score or leaderboard, currency, inventory, equip
 ## 12. Source references
 
 - [app.js](./app.js) — game state, combat, movement, rendering, XP, upgrades, and encounter flow.
-- [index.html](./index.html) — interface structure and inline boss illustrations.
+- [index.html](./index.html) — interface structure and inline player and boss illustrations.
 - [styles.css](./styles.css) — layout, boss art, world/arena themes, and effects.
 - [sw.js](./sw.js) — cached web assets and service-worker lifecycle.

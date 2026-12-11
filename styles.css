@@ -186,10 +186,31 @@ html, body {
   --intro-copy: #ffd1a8;
 }
 .boss-intro.king-devil-intro {
-  --intro-accent: #ff684d;
-  --intro-glow: rgba(244, 45, 50, .32);
-  --intro-panel: linear-gradient(110deg, rgba(82, 12, 31, .96), rgba(17, 8, 19, .99));
-  --intro-copy: #ffc0a8;
+  --intro-accent: #ffb34e;
+  --intro-glow: rgba(255, 66, 27, .65);
+  --intro-panel: linear-gradient(110deg, rgba(90, 12, 20, .98), rgba(24, 5, 15, .99), rgba(90, 12, 20, .98));
+  --intro-copy: #ffe1aa;
+  background: radial-gradient(ellipse at center, #54131b, #16070e 58%, #050308);
+}
+.boss-intro.king-devil-intro::before {
+  position: absolute;
+  inset: 12% 8%;
+  border: 2px solid rgba(255, 115, 49, .35);
+  border-radius: 50%;
+  box-shadow: 0 0 60px rgba(220, 37, 19, .35), inset 0 0 60px rgba(220, 37, 19, .3);
+  content: "";
+  pointer-events: none;
+}
+.boss-intro.king-devil-intro > * { position: relative; }
+.boss-intro.king-devil-intro span {
+  color: #ffbd62;
+  text-shadow: 0 0 14px #f43b1b;
+}
+.boss-intro.king-devil-intro strong {
+  border-width: 2px;
+  color: #fff1c8;
+  font-size: clamp(29px, 7vw, 52px);
+  text-shadow: 0 0 16px #fa4a21, 0 2px 3px #4a1010;
 }
 .boss-intro.clown-king-intro {
   --intro-accent: #ffb353;
@@ -344,9 +365,52 @@ html, body {
 }
 .arena.king-devil-arena {
   background:
-    radial-gradient(ellipse at 50% 67%, rgba(239, 40, 42, .24), transparent 45%),
-    radial-gradient(ellipse at 50% 17%, rgba(117, 22, 52, .26), transparent 58%),
-    linear-gradient(180deg, #1d101c 0%, #351321 52%, #100b14 100%);
+    radial-gradient(ellipse at 50% 67%, rgba(202, 32, 30, .2), transparent 45%),
+    radial-gradient(ellipse at 50% 17%, rgba(100, 14, 33, .24), transparent 58%),
+    linear-gradient(180deg, #100810 0%, #210b14 52%, #08070d 100%);
+}
+.arena.robot-arena::before,
+.arena.mad-scientist-arena::before,
+.arena.deadly-cobra-arena::before,
+.arena.scorpion-arena::before,
+.arena.king-devil-arena::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+}
+.arena.robot-arena::before {
+  background:
+    radial-gradient(circle at 12% 35%, rgba(83, 231, 238, .6) 0 3px, transparent 4px),
+    radial-gradient(circle at 88% 35%, rgba(83, 231, 238, .6) 0 3px, transparent 4px),
+    repeating-linear-gradient(90deg, transparent 0 8%, rgba(132, 168, 168, .12) 8% 10%, transparent 10% 18%);
+  mask-image: linear-gradient(to bottom, #000, transparent 75%);
+}
+.arena.mad-scientist-arena::before {
+  background:
+    radial-gradient(ellipse at 10% 67%, rgba(163, 227, 77, .23), transparent 18%),
+    radial-gradient(ellipse at 90% 58%, rgba(163, 227, 77, .2), transparent 18%),
+    repeating-linear-gradient(0deg, transparent 0 15%, rgba(173, 202, 132, .09) 15% 16%, transparent 16% 28%);
+  mask-image: linear-gradient(to right, #000, transparent 30% 70%, #000);
+}
+.arena.deadly-cobra-arena::before {
+  background:
+    radial-gradient(ellipse at 50% 20%, transparent 0 22%, rgba(162, 181, 104, .16) 22.5% 24%, transparent 24.5%),
+    repeating-linear-gradient(90deg, transparent 0 10%, rgba(148, 174, 90, .12) 10% 12%, transparent 12% 22%);
+  mask-image: linear-gradient(to bottom, #000, transparent 80%);
+}
+.arena.scorpion-arena::before {
+  background:
+    repeating-linear-gradient(118deg, transparent 0 13%, rgba(183, 103, 65, .15) 13.5% 15%, transparent 15.5% 26%),
+    radial-gradient(ellipse at 50% 90%, rgba(255, 145, 66, .16), transparent 55%);
+  mask-image: linear-gradient(to right, #000, transparent 35% 65%, #000);
+}
+.arena.king-devil-arena::before {
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 0 22%, rgba(255, 93, 52, .26) 22.5% 23.5%, transparent 24%),
+    repeating-linear-gradient(75deg, transparent 0 13%, rgba(238, 76, 48, .1) 13.5% 14%, transparent 14.5% 25%);
+  mask-image: linear-gradient(to bottom, #000, transparent 80%);
 }
 .arena.clown-king-arena {
   background:
@@ -1096,22 +1160,37 @@ html, body {
 .enemy[data-boss="scorpion"] .enemy-body { display: none; }
 .enemy-wrap.scorpion-boss { z-index: 6; }
 .king-devil-art { display: none; }
+.enemy[data-boss="king-devil"]::before {
+  position: absolute;
+  top: -50%;
+  left: -100%;
+  width: 280%;
+  height: 190%;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 68%, rgba(255, 183, 62, .7), rgba(255, 66, 18, .38) 30%, rgba(168, 13, 16, .15) 52%, transparent 72%);
+  clip-path: polygon(50% 0, 57% 21%, 69% 8%, 68% 32%, 84% 21%, 79% 45%, 96% 39%, 87% 61%, 100% 73%, 86% 89%, 68% 100%, 32% 100%, 14% 89%, 0 73%, 13% 61%, 4% 39%, 21% 45%, 16% 21%, 32% 32%, 31% 8%, 43% 21%);
+  content: "";
+  pointer-events: none;
+  animation: devilAuraPulse 3.2s ease-in-out infinite alternate;
+}
 .enemy[data-boss="king-devil"] .king-devil-art {
   position: absolute;
-  top: -7%;
-  left: -20%;
+  top: -46.2%;
+  left: -60%;
   display: block;
-  width: 140%;
-  height: 112%;
+  width: 189%;
+  height: 151.2%;
   overflow: visible;
   pointer-events: none;
   z-index: 4;
-  filter: drop-shadow(0 0 13px rgba(235, 78, 56, .42));
+  filter: drop-shadow(0 0 13px rgba(235, 78, 56, .55));
+  animation: devilFloat 3.2s ease-in-out infinite;
 }
 .enemy[data-boss="king-devil"] .enemy-aura,
 .enemy[data-boss="king-devil"] .enemy-horns,
 .enemy[data-boss="king-devil"] .enemy-body { display: none; }
-.enemy-wrap.king-devil-boss { z-index: 8; }
+.enemy-wrap.king-devil-boss { z-index: 2; }
 .enemy[data-boss="deadly-cobra"] .cobra-hood {
   transform-box: view-box;
   transform-origin: 80px 122px;
@@ -1178,8 +1257,16 @@ html, body {
   animation: devilTailIdle 2.7s ease-in-out infinite;
 }
 .enemy[data-boss="king-devil"] .devil-eyes {
-  filter: drop-shadow(0 0 5px #fff078);
+  filter: drop-shadow(0 0 6px #fff078) drop-shadow(0 0 10px #ff4d1f) brightness(1.3);
   animation: devilEyeGlow 1.5s ease-in-out infinite alternate;
+}
+@keyframes devilFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes devilAuraPulse {
+  from { opacity: .7; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1.04); }
 }
 @keyframes devilWingLeft {
   0%, 100% { transform: rotate(0); }
@@ -1194,7 +1281,7 @@ html, body {
   50% { transform: rotate(3deg); }
 }
 @keyframes devilEyeGlow {
-  to { filter: drop-shadow(0 0 11px #fff078) brightness(1.3); }
+  to { filter: drop-shadow(0 0 10px #fff7ad) drop-shadow(0 0 18px #ff4d1f) brightness(1.65); }
 }
 .clown-king-art,
 .giant-squid-art,
@@ -1834,7 +1921,7 @@ html, body {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: lightningFlash .38s linear forwards;
+  animation: lightningFlash .31s linear .07s both;
 }
 .lightning-glow {
   stroke: #28aaff;
@@ -1998,40 +2085,62 @@ html, body {
   letter-spacing: 1px;
 }
 
-.character-card { max-width: 520px; }
+.character-card {
+  width: min(700px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
 .character-options {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 .character-option {
+  --hero-accent: #8fe896;
   min-width: 0;
-  height: 112px;
+  min-height: 160px;
+  padding: 8px 4px 12px;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 8px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 9px;
-  background: rgba(255,255,255,.045);
+  align-content: end;
+  gap: 4px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-color: color-mix(in srgb, var(--hero-accent) 38%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #253345, #101722);
+  background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--hero-accent) 22%, transparent), transparent 68%), linear-gradient(160deg, #253345, #101722);
+  box-shadow: inset 0 1px rgba(255,255,255,.1), 0 5px 15px rgba(0,0,0,.2);
   color: #fff;
   font-family: inherit;
   cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
+.character-option[data-character="giraffe"] { --hero-accent: #f5ca75; }
+.character-option[data-character="tiger"] { --hero-accent: #ff9a4c; }
+.character-option[data-character="wolf"] { --hero-accent: #bad8e3; }
+.character-option[data-character="bear"] { --hero-accent: #d7a47a; }
 .character-option:hover,
-.character-option:active {
-  border-color: var(--cyan);
-  background: rgba(86,225,255,.12);
-  transform: translateY(-2px);
+.character-option:focus-visible {
+  border-color: var(--hero-accent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--hero-accent) 36%, transparent), inset 0 0 18px color-mix(in srgb, var(--hero-accent) 15%, transparent);
+  transform: translateY(-4px);
 }
+.character-option:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.character-option:active { transform: translateY(0) scale(.97); }
 .character-icon {
-  height: 54px;
+  width: 100%;
+  height: 120px;
   display: grid;
   place-items: center;
-  font-size: 42px;
   filter: drop-shadow(0 8px 6px rgba(0,0,0,.35));
 }
-.character-option strong { font-size: 9px; letter-spacing: 1px; }
+.character-icon .hero-art { width: auto; height: 100%; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; }
+.character-option strong { font-size: 10px; letter-spacing: 1px; }
+@media (max-width: 560px) {
+  .character-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .character-option { min-height: 135px; }
+  .character-icon { height: 94px; }
+}
 
 .player[data-character="giraffe"] .head {
   left: 28px;
@@ -2153,6 +2262,8 @@ html, body {
   .game-shell { grid-template-rows: 52px minmax(220px, 1fr) 38px 100px; min-height: 450px; }
   .fighter.enemy { transform: scale(.84); transform-origin: top left; }
   .fighter.player { transform: scale(.72); transform-origin: top left; }
+  .enemy[data-boss="king-devil"] .king-devil-art { top: -12%; }
+  .enemy[data-boss="king-devil"]::before { top: -16%; }
   .controls { padding-top: 6px; padding-bottom: 6px; }
   .button-icon { height: 38px; line-height: 38px; }
   .status-card { top: 45px; }
@@ -2460,6 +2571,176 @@ html, body {
 }
 .player .fighter-glow { background: #75ee82; }
 
+.hero-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.player-art {
+  position: absolute;
+  top: -9%;
+  left: -18%;
+  width: 136%;
+  height: 118%;
+  z-index: 4;
+  pointer-events: none;
+}
+.player[data-character] .fighter-body { display: none; }
+.hero-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hero-art--gecko { --hero-breath: 2.4s; --hero-tail: 2.3s; }
+.hero-art--giraffe { --hero-breath: 3.8s; --hero-tail: 4s; }
+.hero-art--tiger { --hero-breath: 3s; --hero-tail: 3.2s; }
+.hero-art--wolf { --hero-breath: 2.8s; --hero-tail: 2.7s; }
+.hero-art--bear { --hero-breath: 4s; --hero-tail: 4.5s; }
+.hero-body, .hero-tail, .hero-ears, .hero-eyes, .hero-head, .hero-neck { transform-box: fill-box; }
+.hero-body {
+  transform-origin: center bottom;
+  animation: heroBreathe var(--hero-breath) ease-in-out infinite;
+}
+.hero-tail {
+  transform-origin: right center;
+  animation: heroTail var(--hero-tail) ease-in-out infinite;
+}
+.hero-ears {
+  transform-origin: center bottom;
+  animation: heroEars 4.4s ease-in-out infinite;
+}
+.hero-eyes {
+  transform-origin: center;
+  animation: heroBlink 5.2s ease-in-out infinite;
+}
+.hero-head {
+  transform-origin: center bottom;
+  animation: heroHead 4.2s ease-in-out infinite;
+}
+.hero-art--gecko .hero-head { animation: geckoHead 2.8s ease-in-out infinite; }
+.hero-neck {
+  transform-origin: center bottom;
+  animation: giraffeNeck 4.6s ease-in-out infinite;
+}
+.hero-arm { transform-box: view-box; }
+.hero-arm-left { transform-origin: 53px 111px; }
+.hero-arm-right { transform-origin: 107px 111px; }
+
+.player.attack .hero-body { animation: heroStrikeBody .3s ease-out; }
+.player.attack .hero-arm-left { animation: heroStrikeLeft .3s ease-out; }
+.player.attack .hero-arm-right { animation: heroStrikeRight .3s ease-out; }
+.player.attack[data-character="tiger"] .hero-arm-right { animation: tigerSwipe .3s ease-out; }
+.player.attack[data-character="wolf"] .hero-body { animation: wolfStrike .3s ease-out; }
+.player.attack[data-character="bear"] .hero-body { animation: bearStrike .3s ease-out; }
+.player.guard .hero-body { animation: heroGuardBody .38s ease-out; }
+.player.guard .hero-arm-left { animation: heroGuardLeft .38s ease-out; }
+.player.guard .hero-arm-right { animation: heroGuardRight .38s ease-out; }
+.player.cast-lightning .hero-arm-left { animation: heroChargeLeft .38s ease-out; }
+.player.cast-lightning .hero-arm-right { animation: heroChargeRight .38s ease-out; }
+
+.player.cast-lightning .player-art::after {
+  position: absolute;
+  inset: 3% 12% 35%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(174, 250, 255, .6), rgba(54, 177, 255, .18) 48%, transparent 72%);
+  content: "";
+  pointer-events: none;
+  animation: heroChargeGlow .38s ease-out both;
+}
+.player.attack[data-character="bear"] .player-art::before {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 4%;
+  height: 12%;
+  border: 3px solid rgba(255, 218, 163, .8);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: bearImpact .3s ease-out both;
+}
+@keyframes heroBreathe {
+  50% { transform: translateY(-2px) scaleY(1.025); }
+}
+@keyframes heroTail {
+  50% { transform: rotate(7deg); }
+}
+@keyframes heroEars {
+  8%, 12% { transform: rotate(3deg); }
+}
+@keyframes heroBlink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  45%, 47% { transform: scaleY(.1); }
+}
+@keyframes heroHead {
+  50% { transform: rotate(2deg) translateY(-1px); }
+}
+@keyframes geckoHead {
+  35% { transform: rotate(-6deg); }
+  70% { transform: rotate(3deg); }
+}
+@keyframes giraffeNeck {
+  50% { transform: rotate(3deg); }
+}
+@keyframes heroStrikeBody {
+  30% { transform: translate(-3px, 2px) rotate(-5deg); }
+  50% { transform: translate(7px, -2px) rotate(8deg); }
+  75% { transform: translate(-3px, 1px) rotate(-3deg); }
+}
+@keyframes heroStrikeLeft {
+  30% { transform: rotate(35deg); }
+  52% { transform: rotate(-42deg); }
+  75% { transform: rotate(18deg); }
+}
+@keyframes heroStrikeRight {
+  25% { transform: rotate(-90deg); }
+  52% { transform: rotate(52deg); }
+  78% { transform: rotate(-18deg); }
+}
+@keyframes tigerSwipe {
+  25% { transform: rotate(-125deg); }
+  55% { transform: rotate(70deg); }
+  80% { transform: rotate(-20deg); }
+}
+@keyframes wolfStrike {
+  25% { transform: translate(-4px, 3px) rotate(-5deg); }
+  50% { transform: translate(10px, 2px) rotate(13deg); }
+  78% { transform: translate(-3px, 2px) rotate(-3deg); }
+}
+@keyframes bearStrike {
+  25% { transform: translateY(-5px) rotate(-6deg); }
+  50% { transform: translate(5px, 5px) rotate(9deg) scaleY(.95); }
+  65% { transform: translate(-3px, 1px); }
+  78% { transform: translate(2px, 2px); }
+}
+@keyframes heroGuardBody {
+  25%, 65% { transform: translate(-5px, 3px) rotate(-5deg); }
+}
+@keyframes heroGuardLeft {
+  25%, 65% { transform: rotate(-68deg); }
+}
+@keyframes heroGuardRight {
+  25%, 65% { transform: rotate(68deg); }
+}
+@keyframes heroChargeLeft {
+  18%, 70% { transform: rotate(125deg); }
+}
+@keyframes heroChargeRight {
+  18%, 70% { transform: rotate(-125deg); }
+}
+@keyframes heroChargeGlow {
+  0%, 100% { opacity: 0; transform: scale(.65); }
+  20%, 55% { opacity: 1; transform: scale(1); }
+}
+@keyframes bearImpact {
+  0%, 35% { opacity: 0; transform: scale(.45); }
+  50% { opacity: .9; transform: scale(.7); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
 @media (max-width: 420px) {
   .map-title { left: 18px; font-size: 11px; }
   .map-hint { left: 18px; }
@@ -2474,6 +2755,19 @@ html, body {
   .game-shell.exploring { grid-template-rows: 54px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-body,
+  .hero-tail,
+  .hero-ears,
+  .hero-eyes,
+  .hero-head,
+  .hero-neck,
+  .hero-arm,
+  .player.cast-lightning .player-art::after,
+  .player.attack[data-character="bear"] .player-art::before {
+    animation: none !important;
+  }
+  .lightning-glow, .lightning-bolt { animation-delay: 0s; }
+  .character-option { transition: none; }
   .boss-intro,
   .boss-intro.visible strong,
   .arena.arena-shake-light,
@@ -2488,6 +2782,8 @@ html, body {
   .enemy[data-boss="scorpion"] .scorpion-tail,
   .enemy[data-boss="scorpion"] .scorpion-claw-left,
   .enemy[data-boss="scorpion"] .scorpion-claw-right,
+  .enemy[data-boss="king-devil"]::before,
+  .enemy[data-boss="king-devil"] .king-devil-art,
   .enemy[data-boss="king-devil"] .devil-wing-left,
   .enemy[data-boss="king-devil"] .devil-wing-right,
   .enemy[data-boss="king-devil"] .devil-tail,

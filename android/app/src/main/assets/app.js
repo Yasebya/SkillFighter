@@ -42,7 +42,7 @@ const bossIntroCopy = [
   { title: "MAD SCIENTIST", subtitle: "Master of Toxic Experiments" },
   { title: "DEADLY COBRA", subtitle: "Guardian of Mosswood" },
   { title: "SCORPION", subtitle: "The Desert Executioner" },
-  { title: "KING DEVIL", subtitle: "Lord Beyond the Rift" },
+  { title: "KING DEVIL", subtitle: "Ruler of Mosswood · World 1 Final Boss" },
   { title: "CLOWN KING", subtitle: "Ruler of the Coral Realm" },
   { title: "GIANT SQUID", subtitle: "Terror of the Depths" },
   { title: "GREAT WHITE SHARK", subtitle: "Hunter of the Open Sea" },
@@ -57,6 +57,13 @@ const mapTheme = {
   hill: "#572720",
   accent: "#ff8243",
 };
+const mosswoodRegionThemes = [
+  { ...mapTheme, sky: "#70403a", path: "#b69a62", hill: "#572720" },
+  { ...mapTheme, sky: "#5c4635", path: "#a99b62", hill: "#454029" },
+  { ...mapTheme, sky: "#5b4938", path: "#a89661", hill: "#44372a" },
+  { ...mapTheme, sky: "#754136", path: "#b38b5d", hill: "#613025" },
+  { ...mapTheme, sky: "#4b282c", path: "#98704f", hill: "#421b20" },
+];
 const aquaRegionThemes = [
   { ground: "#174f56", path: "#56b9a2", sky: "#6bd4d2", hill: "#32827e", accent: "#72ffe0" },
   { ground: "#0d3447", path: "#28627b", sky: "#28647a", hill: "#16475d", accent: "#b97dff" },
@@ -144,12 +151,18 @@ const bossGatePalettes = [
 const mosswoodDecorations = [
   { type: "decoration", kind: "burnt-cart", x: -2.55, z: 2.8 },
   { type: "decoration", kind: "robot-scraps", x: 2.55, z: 4.2 },
+  { type: "decoration", kind: "signal-post", x: -3.1, z: 4.7 },
   { type: "decoration", kind: "broken-cage", x: -2.55, z: 7.8 },
   { type: "decoration", kind: "toxic-barrels", x: 2.55, z: 8.9 },
+  { type: "decoration", kind: "experiment-rack", x: -3.1, z: 9.1 },
   { type: "decoration", kind: "fallen-banner", x: 2.55, z: 11.1 },
   { type: "decoration", kind: "snake-statue", x: -2.55, z: 12.8 },
+  { type: "decoration", kind: "shrine-stone", x: 3.05, z: 13.2 },
   { type: "decoration", kind: "bones", x: -2.55, z: 15.2 },
   { type: "decoration", kind: "scorpion-spikes", x: -2.55, z: 17.3 },
+  { type: "decoration", kind: "bones", x: 3, z: 16.8 },
+  { type: "decoration", kind: "rift-stone", x: -2.85, z: 19.8 },
+  { type: "decoration", kind: "rift-stone", x: 2.85, z: 20.4 },
 ];
 const aquaDecorations = [
   { kind: "coral", x: -2.55, z: 2.8, region: 0 },
@@ -186,6 +199,7 @@ const els = {
   fightJoystickThumb: document.querySelector("#fightJoystickThumb"),
   arena: document.querySelector("#arena"),
   player: document.querySelector("#player"),
+  playerArt: document.querySelector(".player-art"),
   enemy: document.querySelector("#enemy"),
   playerHealth: document.querySelector("#playerHealth"),
   enemyHealth: document.querySelector("#enemyHealth"),
@@ -226,6 +240,9 @@ const els = {
 
 const mapInput = { x: 0, y: 0 };
 const fightInput = { x: 0, y: 0 };
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const characterIdleSpeeds = { gecko: 2.8, giraffe: 1.15, tiger: 1.6, wolf: 2, bear: 0.9 };
+const characterIdleSway = { giraffe: 0.025, tiger: 0.008, wolf: 0.014, bear: 0.005 };
 const pressedKeys = new Set();
 const mapPosition = { x: 0, z: 1.4 };
 const mapFacing = { x: 0, z: -1 };
@@ -261,6 +278,10 @@ function updateUI() {
   els.enemy.setAttribute("aria-label", enemyNames[currentBossIndex()]);
   els.playerLevel.textContent = `LV.${state.level}`;
   els.playerName.textContent = state.characterName;
+  if (els.player.dataset.character !== state.character || !els.playerArt.firstElementChild) {
+    const template = document.getElementById(`hero-${state.character}`);
+    els.playerArt.replaceChildren(template.content.cloneNode(true));
+  }
   els.player.dataset.character = state.character;
   els.levelValue.textContent = state.level;
   els.roundLabel.textContent = isGateEncounter()
@@ -917,6 +938,12 @@ function drawMosswoodDecoration(object) {
       ], "#394b50", "#263638");
       dot(p.x, p.y - s * 0.27, s * 0.07, "#53e7ee");
       break;
+    case "signal-post":
+      line([[p.x, p.y], [p.x, p.y - s * 0.78]], "#454d49", s * 0.1);
+      line([[p.x - s * 0.28, p.y - s * 0.65], [p.x + s * 0.28, p.y - s * 0.65]], "#69736c", s * 0.09);
+      dot(p.x, p.y - s * 0.71, s * 0.09, "#53e7ee");
+      line([[p.x + s * 0.1, p.y - s * 0.55], [p.x + s * 0.34, p.y - s * 0.38]], "#251d1a");
+      break;
     case "broken-cage":
       line([[p.x - s * 0.4, p.y - s * 0.08], [p.x - s * 0.4, p.y - s * 0.65], [p.x + s * 0.4, p.y - s * 0.65]], "#686256");
       line([[p.x + s * 0.4, p.y - s * 0.65], [p.x + s * 0.4, p.y - s * 0.08]], "#686256");
@@ -935,6 +962,14 @@ function drawMosswoodDecoration(object) {
         line([[p.x + s * (offset - 0.11), p.y - s * 0.3], [p.x + s * (offset + 0.11), p.y - s * 0.3]], "#a3e34d");
       }
       break;
+    case "experiment-rack":
+      line([[p.x - s * 0.38, p.y], [p.x - s * 0.38, p.y - s * 0.65], [p.x + s * 0.38, p.y - s * 0.65], [p.x + s * 0.38, p.y]], "#514b3d", s * 0.07);
+      line([[p.x - s * 0.38, p.y - s * 0.3], [p.x + s * 0.38, p.y - s * 0.3]], "#81745e");
+      for (const offset of [-0.2, 0, 0.2]) {
+        dot(p.x + s * offset, p.y - s * 0.4, s * 0.07, "#a3e34d");
+        line([[p.x + s * offset, p.y - s * 0.4], [p.x + s * offset, p.y - s * 0.54]], "#a3e34d");
+      }
+      break;
     case "fallen-banner":
       line([[p.x - s * 0.32, p.y - s * 0.08], [p.x + s * 0.34, p.y - s * 0.52]], "#47332a", s * 0.07);
       polygon([
@@ -951,6 +986,17 @@ function drawMosswoodDecoration(object) {
       mapContext.stroke();
       dot(p.x + s * 0.17, p.y - s * 0.49, s * 0.12, "#716047");
       dot(p.x + s * 0.21, p.y - s * 0.51, s * 0.025, "#91ed65");
+      break;
+    case "shrine-stone":
+    case "rift-stone":
+      polygon([
+        { x: p.x - s * 0.3, y: p.y },
+        { x: p.x - s * 0.24, y: p.y - s * 0.64 },
+        { x: p.x + s * 0.05, y: p.y - s * 0.82 },
+        { x: p.x + s * 0.28, y: p.y - s * 0.56 },
+        { x: p.x + s * 0.3, y: p.y },
+      ], "#4c3931", "#271d1b");
+      line([[p.x - s * 0.12, p.y - s * 0.36], [p.x, p.y - s * 0.56], [p.x + s * 0.12, p.y - s * 0.36], [p.x, p.y - s * 0.22], [p.x - s * 0.12, p.y - s * 0.36]], object.kind === "shrine-stone" ? "#91ed65" : "#ff7042", s * 0.035);
       break;
     case "bones":
       for (const direction of [-1, 1]) {
@@ -978,6 +1024,7 @@ function drawBossGateDetails(object, spread, postHeight, palette) {
   const { x, z, number } = object;
   const center = projectWorld(x, postHeight - 0.12, z);
   const scale = center.scale;
+  const point = (offset, height) => projectWorld(x + offset, height, z);
   mapContext.save();
   mapContext.strokeStyle = palette.accent;
   mapContext.fillStyle = palette.accent;
@@ -1033,6 +1080,54 @@ function drawBossGateDetails(object, spread, postHeight, palette) {
         projectWorld(x + offset, postHeight + height, z),
         projectWorld(x + offset + 0.13, postHeight - 0.03, z),
       ], palette.accent, "#39251f");
+    }
+  }
+  mapContext.lineCap = "round";
+  if (number === 1) {
+    for (const side of [-1, 1]) {
+      polygon([point(side * 0.75, 0.35), point(side * 0.88, 0.5), point(side * 0.88, 1.05), point(side * 0.75, 0.95)], "#536366", "#253235");
+      const light = point(side * 0.81, 0.76);
+      mapContext.beginPath();
+      mapContext.arc(light.x, light.y, Math.max(2, scale * 0.055), 0, Math.PI * 2);
+      mapContext.fillStyle = palette.accent;
+      mapContext.fill();
+    }
+    polygon([point(-0.2, postHeight + 0.04), point(-0.12, postHeight + 0.28), point(0.12, postHeight + 0.28), point(0.2, postHeight + 0.04)], "#536366", palette.accent);
+  } else if (number === 2) {
+    for (const side of [-1, 1]) {
+      polygon([point(side * 0.8, 0.38), point(side * 0.62, 0.38), point(side * 0.66, 0.72), point(side * 0.76, 0.72)], "#344229", palette.accent);
+      const liquid = point(side * 0.71, 0.49);
+      mapContext.beginPath();
+      mapContext.arc(liquid.x, liquid.y, Math.max(2, scale * 0.055), 0, Math.PI * 2);
+      mapContext.fillStyle = palette.accent;
+      mapContext.fill();
+    }
+    polygon([point(-0.17, postHeight + 0.04), point(-0.09, postHeight + 0.3), point(0.09, postHeight + 0.3), point(0.17, postHeight + 0.04)], "#354329", palette.accent);
+  } else if (number === 3) {
+    for (const side of [-1, 1]) {
+      const outer = point(side * 0.8, 0.4);
+      const crest = point(side * 0.72, postHeight + 0.4);
+      const inner = point(side * 0.12, postHeight + 0.2);
+      mapContext.beginPath();
+      mapContext.moveTo(outer.x, outer.y);
+      mapContext.quadraticCurveTo(crest.x, crest.y, inner.x, inner.y);
+      mapContext.strokeStyle = "#89754b";
+      mapContext.lineWidth = Math.max(3, scale * 0.09);
+      mapContext.stroke();
+      polygon([point(side * 0.36, postHeight), point(side * 0.23, postHeight), point(side * 0.3, postHeight - 0.22)], "#e2d5a5");
+    }
+  } else if (number === 4) {
+    for (const side of [-1, 1]) {
+      const base = point(side * 0.62, 0.55);
+      const tip = point(side * 0.96, 1.05);
+      const claw = point(side * 0.63, 1.28);
+      mapContext.beginPath();
+      mapContext.moveTo(base.x, base.y);
+      mapContext.quadraticCurveTo(tip.x, tip.y, claw.x, claw.y);
+      mapContext.strokeStyle = "#9c5637";
+      mapContext.lineWidth = Math.max(4, scale * 0.12);
+      mapContext.stroke();
+      polygon([point(side * 0.63, 1.28), point(side * 0.48, 1.4), point(side * 0.55, 1.12)], palette.accent);
     }
   }
   mapContext.restore();
@@ -1529,9 +1624,11 @@ function drawCreature() {
   const ground = projectWorld(mapPosition.x, 0, mapPosition.z);
   const size = ground.scale * 0.85;
   const bob = walkTime ? Math.sin(walkTime * 12) * size * 0.035 : 0;
+  const idleTime = !walkTime && !reducedMotion.matches ? performance.now() / 1000 : 0;
+  const idleBob = idleTime ? Math.sin(idleTime * characterIdleSpeeds[state.character]) * size * 0.012 : 0;
   const width = size * 0.72;
   const cx = ground.x;
-  const footY = ground.y - bob;
+  const footY = ground.y - bob + idleBob;
 
   mapContext.beginPath();
   mapContext.ellipse(cx, ground.y + size * 0.03, width * 0.75, size * 0.12, 0, 0, Math.PI * 2);
@@ -1539,7 +1636,7 @@ function drawCreature() {
   mapContext.fill();
 
   if (state.character !== "gecko") {
-    drawSelectedCreature(cx, footY, size);
+    drawSelectedCreature(cx, footY, size, idleTime);
     return;
   }
 
@@ -1551,10 +1648,11 @@ function drawCreature() {
 
   mapContext.strokeStyle = "#287b45";
   mapContext.lineWidth = 0.2;
+  const tailSway = idleTime ? Math.sin(idleTime * 2.8) * 0.1 : 0;
   mapContext.beginPath();
   mapContext.moveTo(-0.24, -0.43);
-  mapContext.bezierCurveTo(-0.72, -0.38, -1.02, -0.19, -0.88, 0.02);
-  mapContext.bezierCurveTo(-0.8, 0.19, -0.58, 0.12, -0.65, -0.01);
+  mapContext.bezierCurveTo(-0.72, -0.38, -1.02, -0.19 + tailSway, -0.88, 0.02 + tailSway);
+  mapContext.bezierCurveTo(-0.8, 0.19 + tailSway, -0.58, 0.12 + tailSway, -0.65, -0.01 + tailSway);
   mapContext.stroke();
 
   mapContext.strokeStyle = "#348e4b";
@@ -1574,6 +1672,9 @@ function drawCreature() {
   mapContext.beginPath();
   mapContext.ellipse(0, -0.67, 0.4, 0.58, 0, 0, Math.PI * 2);
   mapContext.fill();
+  mapContext.strokeStyle = "#216b42";
+  mapContext.lineWidth = 0.035;
+  mapContext.stroke();
   mapContext.fillStyle = "#a9df7e";
   mapContext.beginPath();
   mapContext.ellipse(0.02, -0.62, 0.24, 0.43, 0, 0, Math.PI * 2);
@@ -1591,6 +1692,7 @@ function drawCreature() {
   mapContext.beginPath();
   mapContext.ellipse(0, -1.35, 0.49, 0.34, 0, 0, Math.PI * 2);
   mapContext.fill();
+  mapContext.stroke();
   mapContext.fillStyle = "#74ca67";
   mapContext.beginPath();
   mapContext.ellipse(0, -1.19, 0.34, 0.17, 0, 0, Math.PI * 2);
@@ -1613,6 +1715,14 @@ function drawCreature() {
     mapContext.beginPath();
     mapContext.ellipse(facingSide ? 0.29 : -0.29, -1.54, 0.045, 0.11, 0, 0, Math.PI * 2);
     if (!facingSide) mapContext.ellipse(0.29, -1.54, 0.045, 0.11, 0, 0, Math.PI * 2);
+    mapContext.fill();
+    mapContext.fillStyle = "#fffbe1";
+    mapContext.beginPath();
+    mapContext.arc(facingSide ? 0.26 : -0.32, -1.59, 0.035, 0, Math.PI * 2);
+    if (!facingSide) {
+      mapContext.moveTo(0.295, -1.59);
+      mapContext.arc(0.26, -1.59, 0.035, 0, Math.PI * 2);
+    }
     mapContext.fill();
 
     mapContext.strokeStyle = "#287b45";
@@ -1643,7 +1753,7 @@ function drawCreature() {
   mapContext.restore();
 }
 
-function drawSelectedCreature(x, footY, size) {
+function drawSelectedCreature(x, footY, size, idleTime) {
   const palettes = {
     giraffe: { fur: "#eab84d", shade: "#a96d2b", light: "#ffe59a", detail: "#8e5627" },
     tiger: { fur: "#ed8127", shade: "#a9401e", light: "#fff0d0", detail: "#39251e" },
@@ -1656,33 +1766,54 @@ function drawSelectedCreature(x, footY, size) {
   mapContext.save();
   mapContext.translate(x, footY);
   mapContext.scale(mapFacing.x < 0 ? -size : size, size);
+  if (idleTime) {
+    mapContext.rotate(Math.sin(idleTime * 1.5) * characterIdleSway[state.character]);
+  }
   mapContext.lineJoin = "round";
   mapContext.lineCap = "round";
 
-  const ellipse = (cx, cy, rx, ry, color) => {
+  const ellipse = (cx, cy, rx, ry, color, outline = false) => {
     mapContext.beginPath();
     mapContext.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
     mapContext.fillStyle = color;
     mapContext.fill();
+    if (outline) {
+      mapContext.strokeStyle = colors.shade;
+      mapContext.lineWidth = 0.035;
+      mapContext.stroke();
+    }
   };
 
   mapContext.strokeStyle = colors.shade;
-  mapContext.lineWidth = 0.14;
-  mapContext.beginPath();
-  mapContext.moveTo(-0.2, -0.55);
-  mapContext.quadraticCurveTo(-0.73, -0.72, -0.66, -0.25);
-  mapContext.stroke();
+  if (state.character === "bear") {
+    ellipse(-0.39, -0.58, 0.13, 0.13, colors.shade);
+  } else {
+    const tailSway = idleTime ? Math.sin(idleTime * (state.character === "wolf" ? 1.8 : 2.4)) * 0.1 : 0;
+    mapContext.lineWidth = state.character === "wolf" ? 0.22 : 0.14;
+    mapContext.beginPath();
+    mapContext.moveTo(-0.2, -0.55);
+    mapContext.quadraticCurveTo(-0.73, -0.72 + tailSway, -0.66, -0.25 + tailSway);
+    mapContext.stroke();
+    if (state.character === "wolf") ellipse(-0.66, -0.25 + tailSway, 0.1, 0.13, colors.light);
+    if (state.character === "giraffe") ellipse(-0.66, -0.25 + tailSway, 0.07, 0.1, colors.detail);
+  }
 
   ellipse(-0.22, -0.24, 0.16, 0.3, colors.shade);
   ellipse(0.22, -0.24, 0.16, 0.3, colors.shade);
   ellipse(-0.22, -0.25, 0.1, 0.25, colors.fur);
   ellipse(0.22, -0.25, 0.1, 0.25, colors.fur);
+  ellipse(-0.23, -0.04, state.character === "bear" ? 0.2 : 0.15, 0.09, colors.shade);
+  ellipse(0.23, -0.04, state.character === "bear" ? 0.2 : 0.15, 0.09, colors.shade);
+  ellipse(-0.23, -0.06, 0.1, 0.04, colors.light);
+  ellipse(0.23, -0.06, 0.1, 0.04, colors.light);
   ellipse(-0.3, -0.62, 0.17, 0.33, colors.shade);
   ellipse(0.3, -0.62, 0.17, 0.33, colors.shade);
   ellipse(-0.3, -0.64, 0.11, 0.28, colors.fur);
   ellipse(0.3, -0.64, 0.11, 0.28, colors.fur);
-  ellipse(0, -0.76, 0.39, 0.56, colors.fur);
+  const bodyWidth = state.character === "bear" ? 0.46 : state.character === "giraffe" ? 0.34 : 0.39;
+  ellipse(0, -0.76, bodyWidth, 0.56, colors.fur, true);
   ellipse(0.02, -0.68, 0.2, 0.34, colors.light);
+  ellipse(-bodyWidth * 0.55, -0.96, 0.055, 0.13, colors.light);
 
   if (state.character === "giraffe") {
     mapContext.fillStyle = colors.fur;
@@ -1690,9 +1821,11 @@ function drawSelectedCreature(x, footY, size) {
     ellipse(-0.13, -1.48, 0.075, 0.09, colors.detail);
     ellipse(0.12, -1.29, 0.065, 0.08, colors.detail);
     ellipse(-0.12, -0.92, 0.07, 0.09, colors.detail);
-    ellipse(-0.24, -1.56, 0.045, 0.12, colors.detail);
-    ellipse(0.24, -1.56, 0.045, 0.12, colors.detail);
-    ellipse(0, -1.55, 0.34, 0.32, colors.fur);
+    ellipse(-0.31, -1.68, 0.13, 0.08, colors.shade);
+    ellipse(0.31, -1.68, 0.13, 0.08, colors.shade);
+    ellipse(-0.31, -1.68, 0.075, 0.04, colors.light);
+    ellipse(0.31, -1.68, 0.075, 0.04, colors.light);
+    ellipse(0, -1.55, 0.34, 0.32, colors.fur, true);
     mapContext.strokeStyle = colors.detail;
     mapContext.lineWidth = 0.07;
     for (const hornX of [-0.16, 0.16]) {
@@ -1707,36 +1840,36 @@ function drawSelectedCreature(x, footY, size) {
       mapContext.fillStyle = colors.shade;
       mapContext.beginPath();
       mapContext.moveTo(-0.34, -1.38);
-      mapContext.lineTo(-0.28, -1.9);
+      mapContext.lineTo(-0.28, -2.12);
       mapContext.lineTo(-0.04, -1.5);
       mapContext.closePath();
       mapContext.fill();
       mapContext.beginPath();
       mapContext.moveTo(0.34, -1.38);
-      mapContext.lineTo(0.28, -1.9);
+      mapContext.lineTo(0.28, -2.12);
       mapContext.lineTo(0.04, -1.5);
       mapContext.closePath();
       mapContext.fill();
       mapContext.fillStyle = colors.light;
       mapContext.beginPath();
       mapContext.moveTo(-0.27, -1.5);
-      mapContext.lineTo(-0.25, -1.76);
+      mapContext.lineTo(-0.25, -1.98);
       mapContext.lineTo(-0.12, -1.53);
       mapContext.closePath();
       mapContext.fill();
       mapContext.beginPath();
       mapContext.moveTo(0.27, -1.5);
-      mapContext.lineTo(0.25, -1.76);
+      mapContext.lineTo(0.25, -1.98);
       mapContext.lineTo(0.12, -1.53);
       mapContext.closePath();
       mapContext.fill();
     } else {
-      ellipse(-0.31, -1.47, 0.16, 0.18, colors.shade);
-      ellipse(0.31, -1.47, 0.16, 0.18, colors.shade);
-      ellipse(-0.31, -1.47, 0.09, 0.11, colors.fur);
-      ellipse(0.31, -1.47, 0.09, 0.11, colors.fur);
+      ellipse(-0.31, -1.76, 0.16, 0.18, colors.shade);
+      ellipse(0.31, -1.76, 0.16, 0.18, colors.shade);
+      ellipse(-0.31, -1.76, 0.09, 0.11, colors.light);
+      ellipse(0.31, -1.76, 0.09, 0.11, colors.light);
     }
-    ellipse(0, -1.48, 0.43, 0.35, colors.fur);
+    ellipse(0, -1.48, state.character === "bear" ? 0.46 : 0.43, 0.35, colors.fur, true);
   }
 
   if (state.character === "tiger") {
@@ -1754,10 +1887,41 @@ function drawSelectedCreature(x, footY, size) {
     mapContext.moveTo(0.33, -1.68);
     mapContext.lineTo(0.2, -1.56);
     mapContext.stroke();
+    for (const side of [-1, 1]) {
+      mapContext.beginPath();
+      mapContext.moveTo(side * 0.35, -0.95);
+      mapContext.lineTo(side * 0.2, -0.88);
+      mapContext.lineTo(side * 0.34, -0.82);
+      mapContext.moveTo(side * 0.35, -0.65);
+      mapContext.lineTo(side * 0.22, -0.58);
+      mapContext.stroke();
+    }
   } else if (state.character === "giraffe") {
     ellipse(-0.24, -0.75, 0.07, 0.1, colors.detail);
     ellipse(0.25, -0.91, 0.07, 0.1, colors.detail);
     ellipse(0.24, -0.57, 0.06, 0.08, colors.detail);
+  } else if (state.character === "wolf") {
+    mapContext.fillStyle = colors.light;
+    mapContext.beginPath();
+    mapContext.moveTo(-0.24, -0.99);
+    mapContext.lineTo(0, -0.81);
+    mapContext.lineTo(0.24, -0.99);
+    mapContext.lineTo(0.17, -0.7);
+    mapContext.lineTo(0, -0.55);
+    mapContext.lineTo(-0.17, -0.7);
+    mapContext.closePath();
+    mapContext.fill();
+    for (const side of [-1, 1]) {
+      mapContext.beginPath();
+      mapContext.moveTo(side * 0.32, -1.52);
+      mapContext.lineTo(side * 0.52, -1.44);
+      mapContext.lineTo(side * 0.32, -1.29);
+      mapContext.closePath();
+      mapContext.fill();
+    }
+  } else if (state.character === "bear") {
+    ellipse(-0.31, -0.58, 0.08, 0.09, colors.light);
+    ellipse(0.31, -0.58, 0.08, 0.09, colors.light);
   }
 
   const facingSide = Math.abs(mapFacing.x) > Math.abs(mapFacing.z);
@@ -1767,8 +1931,26 @@ function drawSelectedCreature(x, footY, size) {
   } else {
     ellipse(facingSide ? 0.17 : -0.17, -1.53, 0.045, 0.06, "#17231e");
     if (!facingSide) ellipse(0.17, -1.53, 0.045, 0.06, "#17231e");
-    ellipse(facingSide ? 0.16 : 0, -1.39, 0.13, 0.1, colors.light);
+    ellipse(facingSide ? 0.15 : -0.19, -1.55, 0.016, 0.02, "#fffbea");
+    if (!facingSide) ellipse(0.15, -1.55, 0.016, 0.02, "#fffbea");
+    ellipse(facingSide ? 0.16 : 0, -1.39, state.character === "wolf" ? 0.2 : 0.13, 0.1, colors.light);
     ellipse(facingSide ? 0.19 : 0, -1.43, 0.045, 0.035, colors.detail);
+    if (state.character === "giraffe") {
+      ellipse(facingSide ? 0.13 : -0.07, -1.38, 0.018, 0.02, colors.detail);
+      if (!facingSide) ellipse(0.07, -1.38, 0.018, 0.02, colors.detail);
+    }
+    if (state.character === "wolf" || state.character === "tiger") {
+      mapContext.strokeStyle = colors.detail;
+      mapContext.lineWidth = 0.035;
+      mapContext.beginPath();
+      mapContext.moveTo(facingSide ? 0.11 : -0.25, -1.64);
+      mapContext.lineTo(facingSide ? 0.23 : -0.1, -1.61);
+      if (!facingSide) {
+        mapContext.moveTo(0.25, -1.64);
+        mapContext.lineTo(0.1, -1.61);
+      }
+      mapContext.stroke();
+    }
     mapContext.strokeStyle = colors.shade;
     mapContext.lineWidth = 0.025;
     mapContext.beginPath();
@@ -1919,10 +2101,10 @@ function drawAquaMap() {
 }
 
 function drawMosswoodMap() {
-  const theme = mapTheme;
+  const theme = mosswoodRegionThemes[state.worldEncounter];
   const sky = mapContext.createLinearGradient(0, 0, 0, mapHeight);
   sky.addColorStop(0, theme.sky);
-  sky.addColorStop(0.45, "#d4e4c4");
+  sky.addColorStop(0.45, "#c2a58b");
   sky.addColorStop(1, theme.ground);
   mapContext.fillStyle = sky;
   mapContext.fillRect(0, 0, mapWidth, mapHeight);
@@ -1940,6 +2122,14 @@ function drawMosswoodMap() {
   drawGround(theme);
   drawDistantFireGlow();
   drawBurntForestSilhouettes();
+  mapContext.save();
+  mapContext.fillStyle = "rgba(255, 164, 83, .4)";
+  for (let ember = 0; ember < 18; ember += 1) {
+    const x = mapWidth * ((ember * 0.379) % 1);
+    const y = mapHeight * (0.12 + ((ember * 0.217) % 0.31));
+    mapContext.fillRect(x, y, Math.max(1, mapWidth * 0.0015), Math.max(1, mapWidth * 0.0015));
+  }
+  mapContext.restore();
   const objects = [...floorObjects(), ...mosswoodDecorations.map((object) => ({ ...object, type: "decoration" }))]
     .filter((object) => object.z >= mapPosition.z - 7)
     .sort((a, b) => b.z - a.z);
@@ -3215,11 +3405,12 @@ els.burnRestartButton.addEventListener("click", restartAfterBurn);
 const characterModal = document.querySelector("#characterModal");
 const characterOptions = document.querySelectorAll(".character-option");
 characterOptions.forEach((option) => {
+  const template = document.getElementById(`hero-${option.dataset.character}`);
+  option.querySelector(".character-icon").append(template.content.cloneNode(true));
   option.addEventListener("click", () => {
     const character = option.dataset.character;
     state.character = character;
     state.characterName = character.toUpperCase();
-    els.player.dataset.character = character;
     updateUI();
     characterModal.classList.remove("open");
     characterModal.setAttribute("aria-hidden", "true");
