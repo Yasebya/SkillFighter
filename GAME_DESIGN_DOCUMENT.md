@@ -1,6 +1,6 @@
 # Animal Crush — Game Design Document
 
-**Version:** 4.0<br>
+**Version:** 5.0<br>
 **Status:** As-built design reference  
 **Last reviewed:** 2026-12-11
 
@@ -8,17 +8,18 @@ This document describes the implemented game in this workspace. It is the source
 
 ## 1. High concept
 
-**Animal Crush** is a landscape-first mobile action game with portrait support. Enter a player name, choose an animal hero, travel through five worlds, and defeat 25 bosses. Combat combines direct attacks, blocking, Lightning, and movement. XP earned from victories unlocks one of three upgrades at a time; coins unlock cosmetic heroes.
+**Animal Crush** is a landscape-first mobile action game with portrait support. Enter a player name, choose an animal hero, travel through six worlds, and defeat 30 bosses. Combat combines direct attacks, blocking, Lightning, and movement. XP earned from victories unlocks one of three upgrades at a time; coins unlock cosmetic heroes.
 
-The campaign is a single continuous run with five sequential worlds:
+The campaign is a single continuous run with six sequential worlds:
 
 1. **Devil's Playground:** Robot, Mad Scientist, Deadly Cobra, Scorpion, and King Devil.
 2. **Aqua Land:** Clown King, Giant Squid, Great White Shark, Kraken, and Mosasaurus.
 3. **Wildwood:** Giant Owl, Deer King, Alpha Wolf, Ancient Treant, and Forest Titan.
 4. **Arctic Realm:** Emperor Penguin, Giant Seal, Snow Fox Spirit, Polar Bear Warlord, and Ice Dragon.
 5. **Desert Kingdom:** Giant Camel, Rattlesnake, Sand Scorpion, Pharaoh Guardian, and Sand Wyrm.
+6. **Jungle World:** Monkey King, Ancient Crocodile, Shadow Panther, Gorilla Titan, and Ancient Sloth King.
 
-Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champion before exploring. The following world unlocks on each subsequent world-final victory. Defeating Sand Wyrm completes the campaign.
+Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champion before exploring. Each subsequent world unlocks on its predecessor's final-boss victory. Defeating Ancient Sloth King completes the campaign.
 
 ## 2. World progression and game flow
 
@@ -49,6 +50,11 @@ Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champio
 | Desert Kingdom | Sand Scorpion | Scorpion Pit |
 | Desert Kingdom | Pharaoh Guardian | Pharaoh Temple |
 | Desert Kingdom | Sand Wyrm | Great Desert finale |
+| Jungle World | Monkey King | Monkey Canopy |
+| Jungle World | Ancient Crocodile | Crocodile River |
+| Jungle World | Shadow Panther | Shadow Jungle |
+| Jungle World | Gorilla Titan | Gorilla Valley |
+| Jungle World | Ancient Sloth King | Lost Temple finale |
 
 Each world has four gates followed by a final portal. Reaching the active objective near the centre of the trail automatically begins its fight; there is no interaction button. After a non-final victory, the player returns to the trail near the cleared gate and continues forward. The active gate remains clear, the next gate can be seen farther away, and later objectives fade with distance. Each world's final portal becomes prominent when it is active.
 
@@ -85,6 +91,14 @@ Arctic Realm uses icy terrain, frozen water, glaciers, statues, ruins, drifting 
 ### Desert Kingdom
 
 Desert Kingdom uses sunlit dunes, palms, pyramids, ruins, statues, and drifting sand. Its gates use oasis details, snake forms, scorpion claws, and a golden temple arch. The Sand Wyrm rift is a large swirling desert portal.
+
+### Jungle World
+
+Jungle World is an ancient, overgrown civilization rendered with layered canopy silhouettes, enormous trees, hanging vines and fruit, waterfalls, dense foliage, mossy ruins, stone guardians, golden relics, and warm shafts of mysterious light. Its five regional palettes move from a bright green canopy through a river, a shadowed jungle, and ruined valleys into the gold-lit Lost Temple. Decorative scenery is visual-only and does not change movement or collision.
+
+The four gates have distinct motifs: a vine-wrapped Monkey King arch with fruit and lanterns; Crocodile River's stone jaws and waterline; Shadow Jungle's cat statues and glowing eyes; and Gorilla Valley's stone fists and carved runes. The Ancient Sloth King rift is the largest world structure: a giant ruined temple with monumental columns, golden energy, and ancient markings.
+
+Arena themes are distinct for each fight: the Monkey King faces the player among canopy bridges and tropical light; the Ancient Crocodile fights beside a wet, mossy river; the Shadow Panther hunts in near-darkness with glowing eyes in the foliage; the Gorilla Titan stands among massive stone ruins; and the Ancient Sloth King guards a dramatic lost temple framed by giant statues and golden energy.
 
 ## 3. Player characters
 
@@ -135,6 +149,18 @@ Each roster becomes permanently purchasable after the previous world's final bos
 | Desert Kingdom / Ancient Desert Empire | Fennec Fox | 1150 | A bright-eyed listener of the sands. |
 | Desert Kingdom / Ancient Desert Empire | Desert Scorpion | 1200 | A brave sentinel of ancient ruins. |
 | Desert Kingdom / Ancient Desert Empire | Rattlesnake | 1250 | A spirited guardian of desert trails. |
+
+### Jungle World roster
+
+The Jungle World collection becomes permanently purchasable after Desert Kingdom's final boss unlocks the world.
+
+| Character | Cost | Description |
+|---|---:|---|
+| Monkey | 1300 | A nimble explorer of the high canopy. |
+| Parrot | 1350 | A bright-feathered friend of the ruins. |
+| Crocodile | 1400 | A patient guardian of ancient waters. |
+| Panther | 1450 | A quiet traveler of the shadow jungle. |
+| Gorilla | 1500 | A mighty protector of the valley. |
 
 Character choice changes the hero's name and appearance. Illustrated selection cards and combat artwork use the same animal designs, while the map uses matching Canvas artwork with character-specific idle movement. Gecko is lively, Giraffe graceful, Tiger confident, Wolf alert, and Bear sturdy. Combat art breathes, blinks and moves its head, tail and ears as appropriate; Gecko tilts its head and Giraffe sways its neck. Strikes swing the arms and recoil, blocks raise a guard, and Lightning lifts both arms into a brief visual charge before the bolt. Tiger has a wide swipe, Wolf leans into attacks, and Bear has a heavy strike with a decorative ground ripple.
 
@@ -215,10 +241,17 @@ Every boss encounter begins with a **WARNING** introduction that fades in, holds
 | Sand Scorpion | Executioner of the Desert | Tail Slam marks two areas. |
 | Pharaoh Guardian | Keeper of the Lost Empire | Curse Blast marks an impact area. |
 | Sand Wyrm | Ancient Ruler of the Dunes | Burrow Strike; below half health, alternates with the lane-marking Sandstorm Fury. |
+| Monkey King | Ruler of the Canopy | Banana Barrage marks multiple impact zones; falling bananas strike after the warning. |
+| Ancient Crocodile | Terror of the River | River Charge rapidly sweeps a marked lane. |
+| Shadow Panther | Hunter of the Darkness | Shadow Dash is a fast, teleport-like strike across a marked lane. |
+| Gorilla Titan | King of the Valley | Ground Smash creates multiple marked shockwave zones. |
+| Ancient Sloth King | The Sleeping Guardian | Earth Shaker/Titan Slam is a massive delayed impact. Below half health, Jungle Fury begins: the guardian accelerates and attacks more aggressively with faster windups and repeated multi-zone strikes. |
+
+Jungle boss silhouettes reinforce their roles: Monkey King wears a jungle crown and tribal decorations and has a large tail; Ancient Crocodile has huge jaws, ancient scales, and river moss; Shadow Panther is dark and stealthy with glowing eyes; Gorilla Titan is a huge muscular figure in stone armor; Ancient Sloth King is an enormous vine-covered sloth in mossy rune armor with glowing eyes.
 
 The Scientist's poison bottle deals its normal hit and leaves a positional cloud. The cloud lasts four seconds in Phase 1 or six seconds in Phase 2 and deals 5 HP per second while the player's centre is inside it.
 
-King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus is rendered as a large inline SVG with a breathing body, moving tail, and glowing eyes. Aqua bosses and the 15 later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; their three final bosses use enlarged artwork and a Phase II alert. The new marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Devil's Playground arenas retain their original motifs; the Mosasaurus arena retains abyss lighting and water distortion.
+King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus is rendered as a large inline SVG with a breathing body, moving tail, and glowing eyes. Aqua bosses and later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; the final bosses of Wildwood, Arctic Realm, Desert Kingdom, and Jungle World use enlarged artwork and a Phase II alert. The Sloth King is visibly the largest Jungle boss and slow in Phase 1; below half health its Jungle Fury alert, faster animation, shorter windup, and multi-zone attacks signal the sudden escalation. Marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Existing world arenas retain their established motifs.
 
 Critical hits trigger a light screen shake, special boss attacks a medium shake, and boss defeats a heavy shake. Damage and victory also use brief arena flashes. Effect layers are CSS/canvas based and use reduced-motion overrides.
 
@@ -236,15 +269,16 @@ Each boss victory awards coins in addition to the existing XP. Rewards are per v
 | Scorpion | 125 | Kraken | 200 |
 | King Devil | 150 | Mosasaurus | 250 |
 
-Defeating King Devil also awards a 100-coin Devil's Playground completion bonus; defeating Mosasaurus awards a 300-coin Aqua Land completion bonus. Each bonus is awarded once with its final boss victory, including on replay. A full run therefore earns 600 coins in Devil's Playground and 1,200 in Aqua Land, or 1,800 total, including both bonuses.
+World completion bonuses are included in each final-boss victory reward, including on replay. Existing world rewards and bonuses remain unchanged.
 
 | World | Boss rewards in encounter order | Completion bonus | World total |
 |---|---|---:|---:|
 | Wildwood | 350, 400, 450, 500, 600 | 600 | 2,900 |
 | Arctic Realm | 550, 600, 650, 700, 750 | 800 | 4,050 |
 | Desert Kingdom | 750, 850, 950, 1,050, 1,150 | 1,000 | 5,750 |
+| Jungle World | 1,000, 1,100, 1,200, 1,300, 1,600 | 2,200 | 8,400 |
 
-The full campaign awards 14,500 coins. The 23 paid heroes cost 15,900 coins excluding the gifted Clown Fish; a player starting at zero can buy the 21 cheapest paid heroes and own 23 of 25 heroes with 1,050 coins left. Replay can fund remaining purchases.
+The full campaign awards 22,900 coins. The 28 paid heroes cost 22,900 coins, excluding Gecko and the one-time Clown Fish gift. This keeps the complete roster earnable over one full campaign; replayed encounters continue to fund additional or earlier purchases.
 
 The **VICTORY** screen displays XP earned and total coins earned with a `+` prefix, plus the current balance, and offers **UNLOCK CHARACTER** and **CONTINUE**. On a world-final victory, it also shows the completion bonus separately and marks it as included in the coin total. The first button opens the collection and returns to the same victory screen. After continuing, the existing upgrade choice, next encounter, world transition, or campaign-completion flow follows. Each victory and its bonus are credited together once; storage failures are displayed and the reward must be saved before continuing.
 
@@ -264,7 +298,7 @@ After each non-final encounter, the player recovers 40% of maximum health, round
 
 ### World transition
 
-After each world-final victory, the player continues and selects any pending level-up. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom.
+After each world-final victory, the player continues and selects any pending level-up. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom → Jungle World. Desert Kingdom's final victory unlocks the Jungle roster and transitions to Jungle World. Ancient Sloth King's victory displays **WORLD COMPLETE / JUNGLE WORLD CLEARED**, then campaign completion, without attempting to unlock another world.
 
 The first victory also grants the one-time Clown Fish gift. After the Aqua reveal, **CHOOSE YOUR AQUA CHAMPION / Select your hero for Aqua Land** keeps movement and combat locked until an owned or affordable Aqua Champion is selected. Later transitions resume exploration without a mandatory character choice. Temporary combat effects are cleared at every transition.
 
@@ -272,7 +306,7 @@ The first victory also grants the one-time Clown Fish gift. After the Aqua revea
 
 - **Combat defeat:** **TRY AGAIN** restores player and current enemy health, clears cooldown, and retries the current encounter. Level, XP, and upgrades remain.
 - **Burn defeat:** restarts the campaign and resets progression to the beginning. Character choice remains selected.
-- **Campaign completion:** defeating Sand Wyrm displays **Campaign complete!** and **PLAY AGAIN**. Replay resets to Devil's Playground and restores starting progression values; the selected character remains selected.
+- **Campaign completion:** defeating Ancient Sloth King displays **Campaign complete!** and **PLAY AGAIN**. Replay resets to Devil's Playground and restores starting progression values; the selected character remains selected.
 
 ## 9. User interface
 
@@ -288,11 +322,11 @@ The mobile layout supports both orientations and recommends landscape. On landsc
 
 ## 11. Save behaviour and build boundaries
 
-Player name, coins, owned characters, selected character, the Aqua, Wildwood, Arctic, and Desert milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without the two newer milestones load with those milestones locked, preserving all other data. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
+Player name, coins, owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
 
 Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
 
-The web game is a standalone-capable PWA. The repository's Pages workflow publishes the root game assets under the project path when GitHub Pages is enabled; the separate `pwa-deploy` package mirrors those assets. A scoped service-worker cache stores the application shell and icons for offline reopening after a successful online installation. Cache cleanup is restricted to this game's deployment scope; browser storage eviction may still remove offline files and profiles. The manifest supplies standard and padded maskable icons, and the page supplies an Apple touch icon for iPhone and iPad home screens. HTTPS is required for installation and service-worker support outside localhost. Home-screen and browser installations can have separate storage.
+The web game is a standalone-capable PWA. The repository's Pages workflow publishes the root game assets under the project path when GitHub Pages is enabled; the separate `pwa-deploy` package mirrors those assets. The Android WebView asset bundle also mirrors the runtime files. Keep both deployment copies synchronized with the root app, styles, HTML, and service worker, and bump the service-worker cache version when releasing changed assets. A scoped service-worker cache stores the application shell and icons for offline reopening after a successful online installation. Cache cleanup is restricted to this game's deployment scope; browser storage eviction may still remove offline files and profiles. The manifest supplies standard and padded maskable icons, and the page supplies an Apple touch icon for iPhone and iPad home screens. HTTPS is required for installation and service-worker support outside localhost. Home-screen and browser installations can have separate storage.
 
 There is no audio/music system, score or leaderboard, equipment screen, stage select, branching campaign, or character-specific gameplay bonus.
 
