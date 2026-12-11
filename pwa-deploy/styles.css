@@ -1921,7 +1921,7 @@ html, body {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: lightningFlash .38s linear forwards;
+  animation: lightningFlash .31s linear .07s both;
 }
 .lightning-glow {
   stroke: #28aaff;
@@ -2599,7 +2599,7 @@ html, body {
 .hero-art--tiger { --hero-breath: 3s; --hero-tail: 3.2s; }
 .hero-art--wolf { --hero-breath: 2.8s; --hero-tail: 2.7s; }
 .hero-art--bear { --hero-breath: 4s; --hero-tail: 4.5s; }
-.hero-body, .hero-tail, .hero-ears, .hero-eyes { transform-box: fill-box; }
+.hero-body, .hero-tail, .hero-ears, .hero-eyes, .hero-head, .hero-neck { transform-box: fill-box; }
 .hero-body {
   transform-origin: center bottom;
   animation: heroBreathe var(--hero-breath) ease-in-out infinite;
@@ -2616,6 +2616,52 @@ html, body {
   transform-origin: center;
   animation: heroBlink 5.2s ease-in-out infinite;
 }
+.hero-head {
+  transform-origin: center bottom;
+  animation: heroHead 4.2s ease-in-out infinite;
+}
+.hero-art--gecko .hero-head { animation: geckoHead 2.8s ease-in-out infinite; }
+.hero-neck {
+  transform-origin: center bottom;
+  animation: giraffeNeck 4.6s ease-in-out infinite;
+}
+.hero-arm { transform-box: view-box; }
+.hero-arm-left { transform-origin: 53px 111px; }
+.hero-arm-right { transform-origin: 107px 111px; }
+
+.player.attack .hero-body { animation: heroStrikeBody .3s ease-out; }
+.player.attack .hero-arm-left { animation: heroStrikeLeft .3s ease-out; }
+.player.attack .hero-arm-right { animation: heroStrikeRight .3s ease-out; }
+.player.attack[data-character="tiger"] .hero-arm-right { animation: tigerSwipe .3s ease-out; }
+.player.attack[data-character="wolf"] .hero-body { animation: wolfStrike .3s ease-out; }
+.player.attack[data-character="bear"] .hero-body { animation: bearStrike .3s ease-out; }
+.player.guard .hero-body { animation: heroGuardBody .38s ease-out; }
+.player.guard .hero-arm-left { animation: heroGuardLeft .38s ease-out; }
+.player.guard .hero-arm-right { animation: heroGuardRight .38s ease-out; }
+.player.cast-lightning .hero-arm-left { animation: heroChargeLeft .38s ease-out; }
+.player.cast-lightning .hero-arm-right { animation: heroChargeRight .38s ease-out; }
+
+.player.cast-lightning .player-art::after {
+  position: absolute;
+  inset: 3% 12% 35%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(174, 250, 255, .6), rgba(54, 177, 255, .18) 48%, transparent 72%);
+  content: "";
+  pointer-events: none;
+  animation: heroChargeGlow .38s ease-out both;
+}
+.player.attack[data-character="bear"] .player-art::before {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 4%;
+  height: 12%;
+  border: 3px solid rgba(255, 218, 163, .8);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: bearImpact .3s ease-out both;
+}
 @keyframes heroBreathe {
   50% { transform: translateY(-2px) scaleY(1.025); }
 }
@@ -2628,6 +2674,71 @@ html, body {
 @keyframes heroBlink {
   0%, 44%, 48%, 100% { transform: scaleY(1); }
   45%, 47% { transform: scaleY(.1); }
+}
+@keyframes heroHead {
+  50% { transform: rotate(2deg) translateY(-1px); }
+}
+@keyframes geckoHead {
+  35% { transform: rotate(-6deg); }
+  70% { transform: rotate(3deg); }
+}
+@keyframes giraffeNeck {
+  50% { transform: rotate(3deg); }
+}
+@keyframes heroStrikeBody {
+  30% { transform: translate(-3px, 2px) rotate(-5deg); }
+  50% { transform: translate(7px, -2px) rotate(8deg); }
+  75% { transform: translate(-3px, 1px) rotate(-3deg); }
+}
+@keyframes heroStrikeLeft {
+  30% { transform: rotate(35deg); }
+  52% { transform: rotate(-42deg); }
+  75% { transform: rotate(18deg); }
+}
+@keyframes heroStrikeRight {
+  25% { transform: rotate(-90deg); }
+  52% { transform: rotate(52deg); }
+  78% { transform: rotate(-18deg); }
+}
+@keyframes tigerSwipe {
+  25% { transform: rotate(-125deg); }
+  55% { transform: rotate(70deg); }
+  80% { transform: rotate(-20deg); }
+}
+@keyframes wolfStrike {
+  25% { transform: translate(-4px, 3px) rotate(-5deg); }
+  50% { transform: translate(10px, 2px) rotate(13deg); }
+  78% { transform: translate(-3px, 2px) rotate(-3deg); }
+}
+@keyframes bearStrike {
+  25% { transform: translateY(-5px) rotate(-6deg); }
+  50% { transform: translate(5px, 5px) rotate(9deg) scaleY(.95); }
+  65% { transform: translate(-3px, 1px); }
+  78% { transform: translate(2px, 2px); }
+}
+@keyframes heroGuardBody {
+  25%, 65% { transform: translate(-5px, 3px) rotate(-5deg); }
+}
+@keyframes heroGuardLeft {
+  25%, 65% { transform: rotate(-100deg); }
+}
+@keyframes heroGuardRight {
+  25%, 65% { transform: rotate(100deg); }
+}
+@keyframes heroChargeLeft {
+  18%, 70% { transform: rotate(125deg); }
+}
+@keyframes heroChargeRight {
+  18%, 70% { transform: rotate(-125deg); }
+}
+@keyframes heroChargeGlow {
+  0%, 100% { opacity: 0; transform: scale(.65); }
+  20%, 55% { opacity: 1; transform: scale(1); }
+}
+@keyframes bearImpact {
+  0%, 35% { opacity: 0; transform: scale(.45); }
+  50% { opacity: .9; transform: scale(.7); }
+  100% { opacity: 0; transform: scale(1.3); }
 }
 
 @media (max-width: 420px) {
@@ -2647,9 +2758,15 @@ html, body {
   .hero-body,
   .hero-tail,
   .hero-ears,
-  .hero-eyes {
-    animation: none;
+  .hero-eyes,
+  .hero-head,
+  .hero-neck,
+  .hero-arm,
+  .player.cast-lightning .player-art::after,
+  .player.attack[data-character="bear"] .player-art::before {
+    animation: none !important;
   }
+  .lightning-glow, .lightning-bolt { animation-delay: 0s; }
   .character-option { transition: none; }
   .boss-intro,
   .boss-intro.visible strong,

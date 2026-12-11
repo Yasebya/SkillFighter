@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=57" />
+    <link rel="stylesheet" href="styles.css?v=58" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -600,23 +600,31 @@
           <path d="M25 158 L30 166 M21 170 L27 177" stroke="#a9ee84" stroke-width="3" />
         </g>
         <g class="hero-body" stroke="#205f40" stroke-width="3" stroke-linejoin="round">
-          <path d="M54 111 Q38 112 31 145 L24 158 Q23 167 33 168 L43 163 L57 140 M106 111 Q122 112 129 145 L136 158 Q137 167 127 168 L117 163 L103 140" fill="url(#hero-gecko-fur)" />
           <path d="M56 154 L47 183 Q45 195 57 198 L73 196 L78 173 M104 154 L113 183 Q115 195 103 198 L87 196 L82 173" fill="url(#hero-gecko-fur)" />
           <ellipse cx="80" cy="127" rx="38" ry="48" fill="url(#hero-gecko-fur)" />
           <ellipse cx="80" cy="133" rx="22" ry="35" fill="#c6ef98" stroke="#82cb74" stroke-width="2" />
           <path d="M57 99 L62 106 M100 99 L95 106 M51 132 L56 137 M109 132 L104 137" stroke="#d4f5a1" stroke-width="4" />
-          <ellipse cx="80" cy="67" rx="43" ry="33" fill="url(#hero-gecko-fur)" />
-          <ellipse cx="80" cy="76" rx="28" ry="16" fill="#a2e47e" stroke="none" />
-          <path d="M67 80 Q80 91 93 80" fill="none" stroke="#286747" stroke-width="2.5" />
-          <g class="hero-eyes">
-            <ellipse cx="56" cy="49" rx="15" ry="17" fill="#72d579" />
-            <ellipse cx="104" cy="49" rx="15" ry="17" fill="#72d579" />
-            <ellipse cx="56" cy="49" rx="9" ry="11" fill="#fff3ba" stroke="none" />
-            <ellipse cx="104" cy="49" rx="9" ry="11" fill="#fff3ba" stroke="none" />
-            <ellipse cx="57" cy="50" rx="4" ry="7" fill="#18372b" stroke="none" />
-            <ellipse cx="105" cy="50" rx="4" ry="7" fill="#18372b" stroke="none" />
+          <g class="hero-arm hero-arm-left">
+            <path d="M54 111 Q38 112 31 145 L24 158 Q23 167 33 168 L43 163 L57 140" fill="url(#hero-gecko-fur)" />
+            <path d="M25 163 L20 168 M31 165 L29 172" fill="none" stroke="#baf190" stroke-width="4" />
           </g>
-          <path d="M25 163 L20 168 M31 165 L29 172 M135 163 L140 168 M129 165 L131 172" fill="none" stroke="#baf190" stroke-width="4" />
+          <g class="hero-arm hero-arm-right">
+            <path d="M106 111 Q122 112 129 145 L136 158 Q137 167 127 168 L117 163 L103 140" fill="url(#hero-gecko-fur)" />
+            <path d="M135 163 L140 168 M129 165 L131 172" fill="none" stroke="#baf190" stroke-width="4" />
+          </g>
+          <g class="hero-head">
+            <ellipse cx="80" cy="67" rx="43" ry="33" fill="url(#hero-gecko-fur)" />
+            <ellipse cx="80" cy="76" rx="28" ry="16" fill="#a2e47e" stroke="none" />
+            <path d="M67 80 Q80 91 93 80" fill="none" stroke="#286747" stroke-width="2.5" />
+            <g class="hero-eyes">
+              <ellipse cx="56" cy="49" rx="15" ry="17" fill="#72d579" />
+              <ellipse cx="104" cy="49" rx="15" ry="17" fill="#72d579" />
+              <ellipse cx="56" cy="49" rx="9" ry="11" fill="#fff3ba" stroke="none" />
+              <ellipse cx="104" cy="49" rx="9" ry="11" fill="#fff3ba" stroke="none" />
+              <ellipse cx="57" cy="50" rx="4" ry="7" fill="#18372b" stroke="none" />
+              <ellipse cx="105" cy="50" rx="4" ry="7" fill="#18372b" stroke="none" />
+            </g>
+          </g>
         </g>
       </svg>
     </template>
@@ -627,22 +635,28 @@
           <path d="M27 169 L24 181" stroke="#754629" stroke-width="9" />
         </g>
         <g class="hero-body" stroke="#87512c" stroke-width="3" stroke-linejoin="round">
-          <path d="M52 113 Q37 117 36 151 L41 165 L52 163 L61 137 M108 113 Q123 117 124 151 L119 165 L108 163 L99 137" fill="url(#hero-giraffe-fur)" />
           <path d="M57 155 L52 188 Q52 198 65 198 L75 195 L78 171 M103 155 L108 188 Q108 198 95 198 L85 195 L82 171" fill="url(#hero-giraffe-fur)" />
           <ellipse cx="80" cy="132" rx="36" ry="44" fill="url(#hero-giraffe-fur)" />
           <ellipse cx="80" cy="141" rx="20" ry="29" fill="#ffe5ab" stroke="none" />
-          <path d="M68 105 L65 48 Q65 36 80 36 Q95 36 95 48 L92 105 Z" fill="url(#hero-giraffe-fur)" />
-          <path d="M70 57 L77 60 L75 67 L68 65 Z M83 72 L91 69 L92 77 L85 80 Z M69 87 L76 84 L78 91 L71 95 Z M54 126 L61 122 L64 130 L57 134 Z M100 119 L107 122 L104 130 L97 128 Z" fill="#a8642f" stroke="none" />
-          <g class="hero-ears">
-            <path d="M57 39 Q39 29 38 43 Q44 53 60 51 M103 39 Q121 29 122 43 Q116 53 100 51" fill="#efc775" />
-            <path d="M67 31 L64 16 M93 31 L96 16" fill="none" stroke-width="5" />
-            <circle cx="64" cy="14" r="5" fill="#87512c" stroke="none" />
-            <circle cx="96" cy="14" r="5" fill="#87512c" stroke="none" />
+          <path d="M54 126 L61 122 L64 130 L57 134 Z M100 119 L107 122 L104 130 L97 128 Z" fill="#a8642f" stroke="none" />
+          <path class="hero-arm hero-arm-left" d="M52 113 Q37 117 36 151 L41 165 L52 163 L61 137" fill="url(#hero-giraffe-fur)" />
+          <path class="hero-arm hero-arm-right" d="M108 113 Q123 117 124 151 L119 165 L108 163 L99 137" fill="url(#hero-giraffe-fur)" />
+          <g class="hero-neck">
+            <path d="M68 105 L65 48 Q65 36 80 36 Q95 36 95 48 L92 105 Z" fill="url(#hero-giraffe-fur)" />
+            <path d="M70 57 L77 60 L75 67 L68 65 Z M83 72 L91 69 L92 77 L85 80 Z M69 87 L76 84 L78 91 L71 95 Z" fill="#a8642f" stroke="none" />
+            <g class="hero-head">
+              <g class="hero-ears">
+                <path d="M57 39 Q39 29 38 43 Q44 53 60 51 M103 39 Q121 29 122 43 Q116 53 100 51" fill="#efc775" />
+                <path d="M67 31 L64 16 M93 31 L96 16" fill="none" stroke-width="5" />
+                <circle cx="64" cy="14" r="5" fill="#87512c" stroke="none" />
+                <circle cx="96" cy="14" r="5" fill="#87512c" stroke="none" />
+              </g>
+              <ellipse cx="80" cy="45" rx="25" ry="25" fill="url(#hero-giraffe-fur)" />
+              <ellipse cx="80" cy="56" rx="19" ry="12" fill="#ffe0a2" stroke="#bd894c" stroke-width="2" />
+              <g class="hero-eyes" fill="#302a25" stroke="none"><ellipse cx="70" cy="42" rx="3" ry="5" /><ellipse cx="90" cy="42" rx="3" ry="5" /></g>
+              <path d="M73 56 L74 57 M86 56 L87 57" fill="none" stroke="#87512c" stroke-width="3" />
+            </g>
           </g>
-          <ellipse cx="80" cy="45" rx="25" ry="25" fill="url(#hero-giraffe-fur)" />
-          <ellipse cx="80" cy="56" rx="19" ry="12" fill="#ffe0a2" stroke="#bd894c" stroke-width="2" />
-          <g class="hero-eyes" fill="#302a25" stroke="none"><ellipse cx="70" cy="42" rx="3" ry="5" /><ellipse cx="90" cy="42" rx="3" ry="5" /></g>
-          <path d="M73 56 L74 57 M86 56 L87 57" fill="none" stroke="#87512c" stroke-width="3" />
           <path d="M53 190 L74 190 M86 190 L107 190" fill="none" stroke="#87512c" stroke-width="6" />
         </g>
       </svg>
@@ -655,17 +669,20 @@
           <path d="M32 143 L35 151 M21 155 L29 158 M24 170 L32 168" stroke="#4a2d25" stroke-width="4" />
         </g>
         <g class="hero-body" stroke="#71351f" stroke-width="3" stroke-linejoin="round">
-          <path d="M53 109 Q33 113 31 145 L34 163 Q38 171 48 165 L60 138 M107 109 Q127 113 129 145 L126 163 Q122 171 112 165 L100 138" fill="url(#hero-tiger-fur)" />
           <path d="M54 155 L47 184 Q46 197 61 199 L75 195 L78 174 M106 155 L113 184 Q114 197 99 199 L85 195 L82 174" fill="url(#hero-tiger-fur)" />
           <ellipse cx="80" cy="128" rx="38" ry="47" fill="url(#hero-tiger-fur)" />
           <ellipse cx="80" cy="138" rx="21" ry="30" fill="#fff0d3" stroke="none" />
           <path d="M50 112 L66 120 L54 123 M110 112 L94 120 L106 123 M46 133 L61 139 L48 142 M114 133 L99 139 L112 142" fill="#573023" stroke="none" />
-          <g class="hero-ears"><circle cx="51" cy="45" r="15" fill="#9e4b25" /><circle cx="109" cy="45" r="15" fill="#9e4b25" /><circle cx="51" cy="45" r="7" fill="#f3bd82" stroke="none" /><circle cx="109" cy="45" r="7" fill="#f3bd82" stroke="none" /></g>
-          <path d="M41 59 Q42 29 80 28 Q118 29 119 59 L113 78 Q101 91 80 91 Q59 91 47 78 Z" fill="url(#hero-tiger-fur)" />
-          <path d="M48 53 L66 60 L49 62 M112 53 L94 60 L111 62 M70 30 L75 46 L80 35 L85 46 L90 30" fill="#4a2922" stroke="none" />
-          <path d="M53 72 Q62 64 80 73 Q98 64 107 72 Q102 87 80 88 Q58 87 53 72 Z" fill="#fff0d3" stroke="none" />
-          <g class="hero-eyes" fill="#213027" stroke="none"><path d="M57 62 Q64 57 70 62 L68 66 L59 66 Z" /><path d="M103 62 Q96 57 90 62 L92 66 L101 66 Z" /></g>
-          <path d="M75 74 L85 74 L80 79 Z" fill="#6c3a31" stroke="none" /><path d="M80 79 Q76 84 72 81 M80 79 Q84 84 88 81" fill="none" stroke-width="2" />
+          <path class="hero-arm hero-arm-left" d="M53 109 Q33 113 31 145 L34 163 Q38 171 48 165 L60 138" fill="url(#hero-tiger-fur)" />
+          <path class="hero-arm hero-arm-right" d="M107 109 Q127 113 129 145 L126 163 Q122 171 112 165 L100 138" fill="url(#hero-tiger-fur)" />
+          <g class="hero-head">
+            <g class="hero-ears"><circle cx="51" cy="45" r="15" fill="#9e4b25" /><circle cx="109" cy="45" r="15" fill="#9e4b25" /><circle cx="51" cy="45" r="7" fill="#f3bd82" stroke="none" /><circle cx="109" cy="45" r="7" fill="#f3bd82" stroke="none" /></g>
+            <path d="M41 59 Q42 29 80 28 Q118 29 119 59 L113 78 Q101 91 80 91 Q59 91 47 78 Z" fill="url(#hero-tiger-fur)" />
+            <path d="M48 53 L66 60 L49 62 M112 53 L94 60 L111 62 M70 30 L75 46 L80 35 L85 46 L90 30" fill="#4a2922" stroke="none" />
+            <path d="M53 72 Q62 64 80 73 Q98 64 107 72 Q102 87 80 88 Q58 87 53 72 Z" fill="#fff0d3" stroke="none" />
+            <g class="hero-eyes" fill="#213027" stroke="none"><path d="M57 62 Q64 57 70 62 L68 66 L59 66 Z" /><path d="M103 62 Q96 57 90 62 L92 66 L101 66 Z" /></g>
+            <path d="M75 74 L85 74 L80 79 Z" fill="#6c3a31" stroke="none" /><path d="M80 79 Q76 84 72 81 M80 79 Q84 84 88 81" fill="none" stroke-width="2" />
+          </g>
           <path d="M49 190 L70 190 M90 190 L111 190" fill="none" stroke="#fff0d3" stroke-width="5" />
         </g>
       </svg>
@@ -677,16 +694,19 @@
           <path d="M20 153 Q15 173 34 180 L44 171 Q29 172 20 153 Z" fill="#d9e3dc" />
         </g>
         <g class="hero-body" stroke="#405966" stroke-width="3" stroke-linejoin="round">
-          <path d="M52 111 Q34 112 31 146 L35 165 L48 166 L59 138 M108 111 Q126 112 129 146 L125 165 L112 166 L101 138" fill="url(#hero-wolf-fur)" />
           <path d="M55 155 L48 185 Q48 198 62 199 L75 195 L78 174 M105 155 L112 185 Q112 198 98 199 L85 195 L82 174" fill="url(#hero-wolf-fur)" />
           <path d="M48 104 Q80 88 112 104 L118 140 Q111 173 80 176 Q49 173 42 140 Z" fill="url(#hero-wolf-fur)" />
           <path d="M62 112 L80 125 L98 112 L96 149 L80 163 L64 149 Z" fill="#e1e9df" stroke="none" />
-          <g class="hero-ears"><path d="M43 58 L39 19 L65 39 M117 58 L121 19 L95 39" fill="#829aa3" /><path d="M46 47 L45 31 L57 41 M114 47 L115 31 L103 41" fill="#e3c1b6" stroke="none" /></g>
-          <path d="M43 57 Q48 33 80 33 Q112 33 117 57 L110 79 Q99 94 80 94 Q61 94 50 79 Z" fill="url(#hero-wolf-fur)" />
-          <path d="M45 67 L60 72 L55 80 L68 76 L80 88 L92 76 L105 80 L100 72 L115 67 Q107 92 80 97 Q53 92 45 67 Z" fill="#e1e9df" stroke="none" />
-          <path d="M63 72 Q80 65 97 72 L93 82 Q80 91 67 82 Z" fill="#f1f0df" stroke="#a4b4ae" stroke-width="2" />
-          <g class="hero-eyes" fill="#263e49" stroke="none"><path d="M54 60 L70 63 L67 67 L57 66 Z" /><path d="M106 60 L90 63 L93 67 L103 66 Z" /></g>
-          <path d="M75 73 Q80 70 85 73 L82 78 L78 78 Z" fill="#344653" stroke="none" />
+          <path class="hero-arm hero-arm-left" d="M52 111 Q34 112 31 146 L35 165 L48 166 L59 138" fill="url(#hero-wolf-fur)" />
+          <path class="hero-arm hero-arm-right" d="M108 111 Q126 112 129 146 L125 165 L112 166 L101 138" fill="url(#hero-wolf-fur)" />
+          <g class="hero-head">
+            <g class="hero-ears"><path d="M43 58 L39 19 L65 39 M117 58 L121 19 L95 39" fill="#829aa3" /><path d="M46 47 L45 31 L57 41 M114 47 L115 31 L103 41" fill="#e3c1b6" stroke="none" /></g>
+            <path d="M43 57 Q48 33 80 33 Q112 33 117 57 L110 79 Q99 94 80 94 Q61 94 50 79 Z" fill="url(#hero-wolf-fur)" />
+            <path d="M45 67 L60 72 L55 80 L68 76 L80 88 L92 76 L105 80 L100 72 L115 67 Q107 92 80 97 Q53 92 45 67 Z" fill="#e1e9df" stroke="none" />
+            <path d="M63 72 Q80 65 97 72 L93 82 Q80 91 67 82 Z" fill="#f1f0df" stroke="#a4b4ae" stroke-width="2" />
+            <g class="hero-eyes" fill="#263e49" stroke="none"><path d="M54 60 L70 63 L67 67 L57 66 Z" /><path d="M106 60 L90 63 L93 67 L103 66 Z" /></g>
+            <path d="M75 73 Q80 70 85 73 L82 78 L78 78 Z" fill="#344653" stroke="none" />
+          </g>
           <path d="M52 191 L71 191 M89 191 L108 191" fill="none" stroke="#dfe8de" stroke-width="5" />
         </g>
       </svg>
@@ -695,16 +715,25 @@
       <svg class="hero-art hero-art--bear" viewBox="0 0 160 210" aria-hidden="true">
         <g class="hero-tail"><circle cx="43" cy="145" r="10" fill="#8b5a3d" stroke="#553928" stroke-width="3" /></g>
         <g class="hero-body" stroke="#5d3c2b" stroke-width="3" stroke-linejoin="round">
-          <path d="M48 108 Q29 110 25 144 L28 165 Q32 174 46 168 L60 139 M112 108 Q131 110 135 144 L132 165 Q128 174 114 168 L100 139" fill="url(#hero-bear-fur)" />
           <path d="M51 155 L45 183 Q43 198 61 199 L75 195 L78 173 M109 155 L115 183 Q117 198 99 199 L85 195 L82 173" fill="url(#hero-bear-fur)" />
           <ellipse cx="80" cy="130" rx="43" ry="48" fill="url(#hero-bear-fur)" />
           <ellipse cx="80" cy="139" rx="25" ry="30" fill="#dfb78a" stroke="none" />
-          <g class="hero-ears"><circle cx="49" cy="43" r="15" fill="#8e6043" /><circle cx="111" cy="43" r="15" fill="#8e6043" /><circle cx="49" cy="43" r="7" fill="#d5aa80" stroke="none" /><circle cx="111" cy="43" r="7" fill="#d5aa80" stroke="none" /></g>
-          <ellipse cx="80" cy="64" rx="41" ry="33" fill="url(#hero-bear-fur)" />
-          <ellipse cx="80" cy="77" rx="23" ry="15" fill="#e5c199" stroke="#ac805d" stroke-width="2" />
-          <g class="hero-eyes" fill="#352c26" stroke="none"><ellipse cx="64" cy="61" rx="4" ry="5" /><ellipse cx="96" cy="61" rx="4" ry="5" /></g>
-          <path d="M73 73 Q80 69 87 73 L84 79 L76 79 Z" fill="#45312b" stroke="none" /><path d="M80 79 L80 83 M80 83 Q76 87 72 84 M80 83 Q84 87 88 84" fill="none" stroke-width="2" />
-          <path d="M29 161 Q38 155 47 162 M113 162 Q122 155 131 161 M48 190 L70 190 M90 190 L112 190" fill="none" stroke="#e5c199" stroke-width="5" />
+          <g class="hero-arm hero-arm-left">
+            <path d="M48 108 Q29 110 25 144 L28 165 Q32 174 46 168 L60 139" fill="url(#hero-bear-fur)" />
+            <path d="M29 161 Q38 155 47 162" fill="none" stroke="#e5c199" stroke-width="5" />
+          </g>
+          <g class="hero-arm hero-arm-right">
+            <path d="M112 108 Q131 110 135 144 L132 165 Q128 174 114 168 L100 139" fill="url(#hero-bear-fur)" />
+            <path d="M113 162 Q122 155 131 161" fill="none" stroke="#e5c199" stroke-width="5" />
+          </g>
+          <g class="hero-head">
+            <g class="hero-ears"><circle cx="49" cy="43" r="15" fill="#8e6043" /><circle cx="111" cy="43" r="15" fill="#8e6043" /><circle cx="49" cy="43" r="7" fill="#d5aa80" stroke="none" /><circle cx="111" cy="43" r="7" fill="#d5aa80" stroke="none" /></g>
+            <ellipse cx="80" cy="64" rx="41" ry="33" fill="url(#hero-bear-fur)" />
+            <ellipse cx="80" cy="77" rx="23" ry="15" fill="#e5c199" stroke="#ac805d" stroke-width="2" />
+            <g class="hero-eyes" fill="#352c26" stroke="none"><ellipse cx="64" cy="61" rx="4" ry="5" /><ellipse cx="96" cy="61" rx="4" ry="5" /></g>
+            <path d="M73 73 Q80 69 87 73 L84 79 L76 79 Z" fill="#45312b" stroke="none" /><path d="M80 79 L80 83 M80 83 Q76 87 72 84 M80 83 Q84 87 88 84" fill="none" stroke-width="2" />
+          </g>
+          <path d="M48 190 L70 190 M90 190 L112 190" fill="none" stroke="#e5c199" stroke-width="5" />
         </g>
       </svg>
     </template>

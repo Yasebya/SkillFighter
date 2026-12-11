@@ -2720,10 +2720,10 @@ html, body {
   25%, 65% { transform: translate(-5px, 3px) rotate(-5deg); }
 }
 @keyframes heroGuardLeft {
-  25%, 65% { transform: rotate(-68deg); }
+  25%, 65% { transform: rotate(-100deg); }
 }
 @keyframes heroGuardRight {
-  25%, 65% { transform: rotate(68deg); }
+  25%, 65% { transform: rotate(100deg); }
 }
 @keyframes heroChargeLeft {
   18%, 70% { transform: rotate(125deg); }
