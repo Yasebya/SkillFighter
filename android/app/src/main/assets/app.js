@@ -4942,5 +4942,9 @@ setControlsDisabled(true);
 requestAnimationFrame(updateMapMovement);
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Could not register the offline service worker.", error);
+    });
+  });
 }

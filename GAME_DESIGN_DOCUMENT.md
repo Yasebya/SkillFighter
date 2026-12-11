@@ -292,6 +292,8 @@ Player name, coins, owned characters, selected character, the Aqua, Wildwood, Ar
 
 Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
 
+The web game is a standalone-capable PWA. The repository's Pages workflow publishes the root game assets under the project path when GitHub Pages is enabled; the separate `pwa-deploy` package mirrors those assets. A scoped service-worker cache stores the application shell and icons for offline reopening after a successful online installation. Cache cleanup is restricted to this game's deployment scope; browser storage eviction may still remove offline files and profiles. The manifest supplies standard and padded maskable icons, and the page supplies an Apple touch icon for iPhone and iPad home screens. HTTPS is required for installation and service-worker support outside localhost. Home-screen and browser installations can have separate storage.
+
 There is no audio/music system, score or leaderboard, equipment screen, stage select, branching campaign, or character-specific gameplay bonus.
 
 ## 12. Source references
@@ -300,3 +302,4 @@ There is no audio/music system, score or leaderboard, equipment screen, stage se
 - [index.html](./index.html) — interface structure and inline player and boss illustrations.
 - [styles.css](./styles.css) — layout, boss art, world/arena themes, and effects.
 - [sw.js](./sw.js) — cached web assets and service-worker lifecycle.
+- [pwa-deploy/README.txt](./pwa-deploy/README.txt) — Pages deployment and mobile installation instructions.
