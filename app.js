@@ -562,6 +562,7 @@ const treasureCoinRewards = [150, 200, 250, 300, 350, 400];
 const treasureChestKinds = ["coins", "skill", "mystery"];
 let profile = null;
 let pendingReward = null;
+let pendingNewGameProfile = null;
 let pendingTreasureChamber = null;
 let rewardedCombatSession = -1;
 let collectionReturn = "menu";
@@ -818,6 +819,10 @@ const els = {
   gameOverTitle: document.querySelector("#gameOverTitle"),
   gameOverText: document.querySelector("#gameOverText"),
   continueButton: document.querySelector("#continueButton"),
+  newCampaignButton: document.querySelector("#newCampaignButton"),
+  newGameConfirmModal: document.querySelector("#newGameConfirmModal"),
+  confirmNewGameButton: document.querySelector("#confirmNewGameButton"),
+  cancelNewGameButton: document.querySelector("#cancelNewGameButton"),
   burnModal: document.querySelector("#burnModal"),
   burnRestartButton: document.querySelector("#burnRestartButton"),
   treasureModal: document.querySelector("#treasureModal"),
@@ -5063,8 +5068,45 @@ function endFight(won) {
     ? "You defeated the guardians of all six worlds."
     : `${enemyNames[currentBossIndex()]} is still standing. Rest up and try again.`;
   els.continueButton.textContent = won ? "PLAY AGAIN" : "TRY AGAIN";
+  els.newCampaignButton.hidden = !won;
   els.gameOverModal.classList.add("open");
   els.gameOverModal.setAttribute("aria-hidden", "false");
+}
+
+function showNewGameConfirmation() {
+  if (!state.gameOver || !state.campaignWon) return;
+  hideModal(els.gameOverModal);
+  showModal(els.newGameConfirmModal);
+}
+
+function cancelNewGameConfirmation() {
+  if (pendingNewGameProfile) {
+    pendingNewGameProfile = null;
+    document.querySelector("#storageNotice").hidden = true;
+  }
+  hideModal(els.newGameConfirmModal);
+  showModal(els.gameOverModal);
+}
+
+function startNewGameAfterCompletion() {
+  pendingNewGameProfile = null;
+  pendingReward = null;
+  pendingTreasureChamber = null;
+  rewardedCombatSession = -1;
+  state.character = profile.selected;
+  state.characterName = characterById.get(profile.selected).name;
+  hideModal(els.newGameConfirmModal);
+  resetFight();
+}
+
+function confirmNewGameReset() {
+  if (!profile || !state.gameOver || !state.campaignWon) return;
+  pendingNewGameProfile = {
+    ...newProfile(),
+    playerName: profile.playerName,
+  };
+  if (!saveProfile(pendingNewGameProfile)) return;
+  startNewGameAfterCompletion();
 }
 
 function burnCharacter() {
@@ -5139,6 +5181,9 @@ function resetFight() {
     state.healBonus = 0;
     state.playerMaxHp = 100;
     state.enemyLevel = 1;
+    mapFacing.x = 0;
+    mapFacing.z = -1;
+    walkTime = 0;
   }
   state.playerHp = state.playerMaxHp;
   state.enemyLevel = state.floor + state.level - 1;
@@ -5175,6 +5220,9 @@ els.block.addEventListener("click", block);
 els.ability.addEventListener("click", useAbility);
 els.exitFight.addEventListener("click", exitFight);
 els.continueButton.addEventListener("click", resetFight);
+els.newCampaignButton.addEventListener("click", showNewGameConfirmation);
+els.confirmNewGameButton.addEventListener("click", confirmNewGameReset);
+els.cancelNewGameButton.addEventListener("click", cancelNewGameConfirmation);
 els.burnRestartButton.addEventListener("click", restartAfterBurn);
 els.treasureChests.forEach((chest) => chest.addEventListener("click", selectTreasureChest));
 els.treasureContinue.addEventListener("click", continueFromTreasureChamber);
@@ -5410,7 +5458,9 @@ document.querySelector("#victoryContinueButton").addEventListener("click", conti
 document.querySelector("#collectionCloseButton").addEventListener("click", closeCollection);
 document.querySelector("#collectionCloseTop").addEventListener("click", closeCollection);
 document.querySelector("#storageRetry").addEventListener("click", () => {
-  if (pendingReward && !pendingReward.saved) {
+  if (pendingNewGameProfile) {
+    if (saveProfile(pendingNewGameProfile)) startNewGameAfterCompletion();
+  } else if (pendingReward && !pendingReward.saved) {
     pendingReward.saved = saveProfile(pendingReward.nextProfile);
     if (pendingReward.saved) {
       document.querySelector("#victoryContinueButton").disabled = false;

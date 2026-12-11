@@ -10,7 +10,7 @@
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="styles.css?v=68" />
+    <link rel="stylesheet" href="styles.css?v=70" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -673,12 +673,23 @@
       </div>
     </div>
 
-    <div class="modal" id="gameOverModal" aria-hidden="true">
+    <div class="modal" id="gameOverModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle" aria-describedby="gameOverText">
       <div class="modal-card compact">
         <span class="modal-kicker">SYSTEM NOTICE</span>
         <h1 id="gameOverTitle">Defeat</h1>
         <p id="gameOverText">You need to strengthen your skills.</p>
         <button class="continue-button" id="continueButton" type="button">TRY AGAIN</button>
+        <button class="secondary-button" id="newCampaignButton" type="button" hidden>NEW GAME</button>
+      </div>
+    </div>
+
+    <div class="modal" id="newGameConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="newGameConfirmTitle" aria-describedby="newGameConfirmWarning">
+      <div class="modal-card compact">
+        <span class="modal-kicker">START OVER</span>
+        <h1 id="newGameConfirmTitle">Begin a New Game?</h1>
+        <p id="newGameConfirmWarning">Warning: this permanently resets your coins, character unlocks, world unlocks, XP, level, skills, world progress, and Treasure Chamber coin rewards. You will begin again as Gecko. Your player name will be kept. This cannot be undone.</p>
+        <button class="secondary-button" id="cancelNewGameButton" type="button">KEEP MY PROGRESS</button>
+        <button class="continue-button danger-button" id="confirmNewGameButton" type="button">RESET AND START NEW GAME</button>
       </div>
     </div>
 
@@ -926,6 +937,6 @@
       </svg>
     </template>
 
-    <script src="app.js?v=76"></script>
+    <script src="app.js?v=78"></script>
   </body>
 </html>

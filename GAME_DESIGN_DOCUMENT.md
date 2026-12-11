@@ -1,6 +1,6 @@
 # Animal Crush — Game Design Document
 
-**Version:** 5.2<br>
+**Version:** 5.3<br>
 **Status:** As-built design reference  
 **Last reviewed:** 2026-12-11
 
@@ -320,7 +320,7 @@ The first victory also grants the one-time Clown Fish gift. After the Aqua revea
 
 - **Combat defeat:** **TRY AGAIN** restores player and current enemy health, clears cooldown, and retries the current encounter. Level, XP, and upgrades remain.
 - **Burn defeat:** restarts the campaign and resets progression to the beginning. Character choice remains selected.
-- **Campaign completion:** defeating Ancient Sloth King displays **Campaign complete!** and **PLAY AGAIN**. Replay resets to Devil's Playground and restores starting progression values; the selected character remains selected.
+- **Campaign completion:** defeating Ancient Sloth King displays **Campaign complete!**, **PLAY AGAIN**, and **NEW GAME**. **PLAY AGAIN** restarts at Devil's Playground with starting run stats while retaining the current saved coins, character unlocks, selected character, and world unlocks. **NEW GAME** opens a warning and requires confirmation; confirming resets coins, owned characters (back to Gecko), selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards, then starts at Devil's Playground as Gecko. The player name is retained. Cancelling leaves the completed campaign and all saved data unchanged; if the reset cannot be saved, it stays pending for retry and does not start the new campaign.
 
 ## 9. User interface
 
@@ -336,7 +336,7 @@ The mobile layout supports both orientations and recommends landscape. On landsc
 
 ## 11. Save behaviour and build boundaries
 
-Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
+Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. A confirmed **NEW GAME** replaces this profile with the default profile while carrying forward only the player name; the reset must save successfully before a new campaign begins. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
 
 Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
 

@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#111827" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Animal Crush" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=64" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css?v=68" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -72,6 +74,7 @@
             <div class="leg leg-right"></div>
           </div>
         </div>
+        <div class="fighter player player-hitbox" id="playerHitbox" aria-hidden="true"></div>
 
         <div class="enemy-wrap">
           <div class="fighter enemy" id="enemy">
@@ -624,10 +627,48 @@
       </div>
     </div>
 
-    <div class="modal" id="skillModal" aria-hidden="true">
+    <div class="modal treasure-modal" id="treasureModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="treasureTitle" aria-describedby="treasurePrompt">
+      <div class="modal-card treasure-card">
+        <span class="modal-kicker" id="treasureWorld">WORLD TREASURE</span>
+        <h1 id="treasureTitle">INTERWORLD TREASURE CHAMBER</h1>
+        <p id="treasurePrompt" aria-live="polite">Pick a chest. Your reward appears first; the others reveal what you missed.</p>
+        <div class="treasure-chests" id="treasureChests">
+          <button class="treasure-chest" type="button" data-chest-number="1" aria-label="Closed treasure chest 1">
+            <span class="treasure-chest-art" aria-hidden="true">
+              <span class="treasure-chest-lid"></span>
+              <span class="treasure-chest-body"></span>
+            </span>
+            <span class="treasure-chest-result" aria-hidden="true" hidden></span>
+          </button>
+          <button class="treasure-chest" type="button" data-chest-number="2" aria-label="Closed treasure chest 2">
+            <span class="treasure-chest-art" aria-hidden="true">
+              <span class="treasure-chest-lid"></span>
+              <span class="treasure-chest-body"></span>
+            </span>
+            <span class="treasure-chest-result" aria-hidden="true" hidden></span>
+          </button>
+          <button class="treasure-chest" type="button" data-chest-number="3" aria-label="Closed treasure chest 3">
+            <span class="treasure-chest-art" aria-hidden="true">
+              <span class="treasure-chest-lid"></span>
+              <span class="treasure-chest-body"></span>
+            </span>
+            <span class="treasure-chest-result" aria-hidden="true" hidden></span>
+          </button>
+        </div>
+        <div class="treasure-reward" id="treasureReward" aria-live="polite" hidden>
+          <span class="modal-kicker" id="treasureRewardKicker"></span>
+          <strong id="treasureRewardTitle"></strong>
+          <p id="treasureRewardDescription"></p>
+          <strong class="coin-balance" data-coin-balance>0 COINS</strong>
+        </div>
+        <button class="continue-button" id="treasureContinueButton" type="button" disabled>CLAIM REWARD</button>
+      </div>
+    </div>
+
+    <div class="modal" id="skillModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="skillTitle">
       <div class="modal-card">
-        <span class="modal-kicker">LEVEL UP</span>
-        <h1>Choose a skill</h1>
+        <span class="modal-kicker" id="skillKicker">LEVEL UP</span>
+        <h1 id="skillTitle">Choose a skill</h1>
         <div class="skill-options" id="skillOptions"></div>
       </div>
     </div>
@@ -885,6 +926,6 @@
       </svg>
     </template>
 
-    <script src="app.js?v=70"></script>
+    <script src="app.js?v=76"></script>
   </body>
 </html>

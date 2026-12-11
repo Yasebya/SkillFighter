@@ -2679,6 +2679,11 @@ html, body {
   font-weight: 1000;
   letter-spacing: 1px;
 }
+.continue-button.danger-button {
+  background: linear-gradient(180deg, #ed7777, #b83b48);
+  color: #fff;
+  box-shadow: 0 5px 18px rgba(184,59,72,.25);
+}
 
 .character-card {
   width: min(700px, 100%);
