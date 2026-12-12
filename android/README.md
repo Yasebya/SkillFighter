@@ -11,3 +11,10 @@ This Android Studio project wraps the game as an offline WebView app. The game f
 5. Copy that APK to your Android phone, open it, and approve installing apps from that source if Android asks.
 
 The project source is provided here; an APK has not been built in this environment because Android SDK and Gradle are unavailable.
+
+The first-launch intro starts visually on its own. If automatic sound is
+restricted, tap TAP FOR SOUND; TAP TO SKIP is always available. WATCH INTRO
+replays it from Settings. Use SETTINGS to mute audio or adjust
+music and effects separately. Gameplay pauses while Settings is open. Audio
+preferences are stored on the device. The soundtrack and effects are
+synthesized offline, without downloads.

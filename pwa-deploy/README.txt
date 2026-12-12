@@ -19,6 +19,16 @@ files can be reopened offline. Browsers may evict site data. Saved profiles
 are local to each browser or app installation; localhost and the Pages site
 do not share progress. Campaign progress is not saved across reloads.
 
+The first-launch intro starts visually on its own; if automatic audio is
+blocked, use TAP FOR SOUND. TAP TO SKIP is always available, and WATCH INTRO
+replays the sequence from Settings. Tap or press a key to start other audio
+when the browser requires a user gesture.
+SETTINGS provides mute and separate Music and Sound Effects sliders, and
+pauses gameplay while open. Settings are saved locally for each installation. Music
+and effects are synthesized locally, with no audio downloads or network use.
+Audio pauses while the app is in the background. On iPad, check the device's
+silent mode and volume if sound cannot be heard.
+
 Root files are the deployment source of truth. Keep this package's copies of
 the game files and icons synchronized when changing them. For each release,
 update the service-worker cache version and any changed versioned asset URLs.

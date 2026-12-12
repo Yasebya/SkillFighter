@@ -2221,6 +2221,121 @@ html, body {
   transition: 180ms ease;
 }
 .modal.open { opacity: 1; visibility: visible; }
+.cinematic {
+  --cinematic-accent: #ffd271;
+  --cinematic-sky: #502b37;
+  --cinematic-ground: #161321;
+  z-index: 45;
+  overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 68% 42%, var(--cinematic-sky), var(--cinematic-ground) 72%);
+  transition: none;
+}
+.cinematic[data-world="aqua-land"] { --cinematic-accent: #8ef5ff; --cinematic-sky: #176484; --cinematic-ground: #071629; }
+.cinematic[data-world="wildwood"] { --cinematic-accent: #d3ff9e; --cinematic-sky: #386e47; --cinematic-ground: #0c211d; }
+.cinematic[data-world="arctic-realm"] { --cinematic-accent: #d9fbff; --cinematic-sky: #5b92b2; --cinematic-ground: #13253f; }
+.cinematic[data-world="desert-kingdom"] { --cinematic-accent: #ffe4a0; --cinematic-sky: #b2783f; --cinematic-ground: #3a211d; }
+.cinematic[data-world="jungle-world"] { --cinematic-accent: #ffe580; --cinematic-sky: #3b764b; --cinematic-ground: #10251d; }
+.cinematic-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cinematic-atmosphere::before, .cinematic-atmosphere::after {
+  position: absolute;
+  inset: -35%;
+  content: "";
+  background: repeating-conic-gradient(from 25deg at 65% 50%, transparent 0deg 17deg, rgba(255,255,255,.035) 18deg 24deg, transparent 25deg 42deg);
+  animation: cinematicRays 12s linear infinite;
+}
+.cinematic-atmosphere::after { opacity: .5; animation-direction: reverse; animation-duration: 17s; }
+.cinematic-atmosphere span {
+  position: absolute;
+  bottom: -5%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cinematic-accent);
+  box-shadow: 0 0 14px var(--cinematic-accent);
+  opacity: .65;
+  animation: cinematicMote 4s ease-in infinite;
+}
+.cinematic-atmosphere span:nth-child(1) { left: 18%; }
+.cinematic-atmosphere span:nth-child(2) { left: 48%; animation-delay: -1.5s; }
+.cinematic-atmosphere span:nth-child(3) { left: 80%; animation-delay: -3s; }
+.cinematic[data-world="aqua-land"] .cinematic-atmosphere span { width: 15px; height: 15px; border: 2px solid var(--cinematic-accent); background: transparent; box-shadow: none; }
+.cinematic:is([data-world="wildwood"], [data-world="jungle-world"]) .cinematic-atmosphere span { width: 13px; height: 7px; border-radius: 100% 0; }
+.cinematic[data-world="arctic-realm"] .cinematic-atmosphere span { width: 12px; height: 12px; border-radius: 0; clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 35%); }
+.cinematic[data-world="desert-kingdom"] .cinematic-atmosphere span { width: 4px; height: 4px; box-shadow: 12px 4px var(--cinematic-accent), -9px 13px var(--cinematic-accent); }
+.cinematic-stage { position: relative; width: min(950px, 100%); text-align: center; }
+.cinematic-stage.scene-enter { animation: cinematicReveal 1.1s ease-in-out both; }
+.cinematic-stage.scene-enter.final-scene { animation-duration: 2s; }
+.cinematic-stage.scene-enter.closing-scene { animation-duration: 1.4s; }
+.cinematic.is-paused .cinematic-stage, .cinematic.is-paused .cinematic-atmosphere::before,
+.cinematic.is-paused .cinematic-atmosphere::after, .cinematic.is-paused .cinematic-atmosphere span { animation-play-state: paused; }
+.cinematic-logo span, .cinematic-copy > span {
+  color: var(--cinematic-accent);
+  font-size: clamp(10px, 2vw, 15px);
+  font-weight: 900;
+  letter-spacing: .3em;
+}
+.cinematic-logo h1, .cinematic-closing-title {
+  margin: 12px 0;
+  color: #fff;
+  font-size: clamp(36px, 9vw, 92px);
+  font-weight: 1000;
+  letter-spacing: .08em;
+  text-shadow: 0 4px 0 #773c2a, 0 0 35px var(--cinematic-accent);
+}
+.cinematic-world { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; }
+.cinematic-world[hidden], .cinematic-final[hidden], .cinematic-logo[hidden] { display: none; }
+.cinematic-copy strong {
+  display: block;
+  margin: 10px 0;
+  color: #fff;
+  font-size: clamp(24px, 5vw, 52px);
+  font-weight: 1000;
+  line-height: 1.05;
+  text-shadow: 0 2px 18px var(--cinematic-accent);
+}
+.cinematic-copy p { margin: 0; color: var(--cinematic-accent); font-size: clamp(15px, 2.8vw, 27px); font-weight: 900; }
+.cinematic-boss-art { height: min(42vh, 300px); display: grid; place-items: center; filter: drop-shadow(0 0 20px var(--cinematic-accent)); }
+.cinematic-boss-art > svg { display: block; width: 100%; height: 100%; max-width: 360px; overflow: visible; }
+.cinematic-boss-art > .king-devil-art, .cinematic-boss-art > .mosasaurus-art { position: static; display: block; }
+.cinematic-final { color: #fff; font-size: clamp(18px, 3.5vw, 36px); font-weight: 900; line-height: 1.15; text-shadow: 0 2px 16px var(--cinematic-accent); }
+.cinematic-final p { margin: .25em 0; }
+.cinematic-credit {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 48px);
+  left: max(12px, env(safe-area-inset-left));
+  margin: 0;
+  color: #f0e9dd;
+  font-size: clamp(10px, 1.8vw, 13px);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-align: center;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+.cinematic-skip, .cinematic-sound {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 6px;
+  background: rgba(5, 15, 25, .85);
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.cinematic-skip { right: max(12px, env(safe-area-inset-right)); }
+.cinematic-sound { left: max(12px, env(safe-area-inset-left)); }
+.cinematic-sound[hidden] { display: none; }
+.cinematic-skip:focus-visible, .cinematic-sound:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes cinematicReveal { 0% { opacity: 0; transform: translateY(12px) scale(.96); } 25%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.02); } }
+@keyframes cinematicRays { to { transform: rotate(360deg); } }
+@keyframes cinematicMote { from { transform: translateY(0); opacity: 0; } 20% { opacity: .65; } to { transform: translateY(-100vh); opacity: 0; } }
 .modal-card {
   width: min(390px, 100%);
   padding: 24px;
@@ -2465,7 +2580,7 @@ html, body {
 #playerNameInput:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .secondary-button:disabled, .continue-button:disabled { opacity: .45; cursor: not-allowed; }
 .menu-card .secondary-button { margin-top: 0; }
-.reset-game-menu-button {
+.reset-game-button {
   border-color: rgba(237,119,119,.42);
   background: rgba(184,59,72,.09);
   color: #ffc2c6;
@@ -2508,6 +2623,73 @@ html, body {
   background: #ffe0aa;
   color: #29151a;
   font-weight: 900;
+}
+.audio-controls {
+  position: fixed;
+  z-index: 110;
+  top: max(2px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 190px;
+  color: #e7faff;
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-align: right;
+  pointer-events: none;
+}
+.audio-controls > button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #70c4d6;
+  border-radius: 6px;
+  background: #102333;
+  color: #e7faff;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.audio-controls > button:focus-visible, .settings-card input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.audio-notice {
+  margin: 5px 0 0;
+  padding: 10px;
+  border: 1px solid #70c4d6;
+  border-radius: 6px;
+  background: #102333;
+}
+.audio-controls > button[hidden], .audio-notice[hidden] { display: none; }
+.audio-notice { color: #ffd9a1; line-height: 1.4; pointer-events: auto; }
+.game-shell .topbar { padding-right: calc(max(8px, env(safe-area-inset-right)) + 88px); }
+.modal:not(.cinematic):not(.settings-modal) {
+  --dialog-top: calc(max(2px, env(safe-area-inset-top)) + 52px);
+  --dialog-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-top: var(--dialog-top);
+  padding-bottom: var(--dialog-bottom);
+}
+.modal:not(.cinematic):not(.settings-modal) > .modal-card {
+  max-height: calc(100dvh - var(--dialog-top) - var(--dialog-bottom));
+  overflow-y: auto;
+}
+.settings-modal { z-index: 120; transition: none; }
+#newGameConfirmModal { z-index: 125; transition: none; }
+.settings-card { width: min(440px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; }
+.settings-card h1 { margin: 0 0 12px; }
+.settings-sliders label { display: flex; justify-content: space-between; gap: 12px; text-align: left; font-size: 12px; font-weight: 800; }
+.settings-sliders input { width: 100%; min-height: 32px; margin: 0 0 8px; accent-color: #56e1ff; touch-action: auto; }
+.settings-actions { display: grid; gap: 7px; }
+.settings-actions button { min-height: 44px; margin: 0; }
+.settings-actions button[hidden] { display: none; }
+body.gameplay-paused .game-shell *, body.gameplay-paused .game-shell *::before,
+body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(.cinematic):not(.settings-modal) * {
+  animation-play-state: paused !important;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .settings-card { width: min(680px, 100%); padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  .settings-card h1 { grid-column: 1 / -1; margin: 0; }
+  .settings-actions { align-content: start; }
+  #newGameConfirmModal .modal-card.compact { width: min(600px, 100%); max-width: none; padding: 14px; }
 }
 .victory-card { max-height: calc(100dvh - 40px); overflow-y: auto; }
 .victory-card p { display: flex; justify-content: space-between; gap: 12px; text-align: left; }
@@ -2901,12 +3083,6 @@ html, body {
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
 }
-.character-selection-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10px;
-}
-.character-selection-actions .secondary-button { width: auto; margin: 0; }
 .character-options {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -3266,6 +3442,24 @@ html, body {
   pointer-events: none;
 }
 .map-hint span { color: #98f2ff; }
+.map-hazard-hint {
+  position: absolute;
+  z-index: 9;
+  top: 82px;
+  left: 24px;
+  max-width: calc(100% - 48px);
+  padding: 5px 7px;
+  border-left: 3px solid #ffc36b;
+  border-radius: 4px;
+  background: rgba(49, 22, 15, .86);
+  color: #fff0cf;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+.map-hazard-hint span { color: #ffc36b; }
+.map-hazard-hint[hidden] { display: none; }
 .joystick {
   position: absolute;
   z-index: 10;
@@ -3315,6 +3509,10 @@ html, body {
   background: linear-gradient(145deg, rgba(215,255,255,.85), rgba(71,190,204,.7));
   box-shadow: 0 3px 8px rgba(0,0,0,.28);
   pointer-events: none;
+}
+.map-view .joystick { width: 120px; height: 120px; }
+@media (max-height: 650px) {
+  .map-view .joystick { width: 108px; height: 108px; }
 }
 #mapCanvas {
   position: absolute;
@@ -3817,6 +4015,10 @@ html, body {
     top: 46px;
     left: max(14px, env(safe-area-inset-left));
   }
+  .map-hazard-hint {
+    top: 72px;
+    left: max(14px, env(safe-area-inset-left));
+  }
   .modal {
     padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
@@ -3833,7 +4035,6 @@ html, body {
   .menu-card .modal-kicker, .menu-card h1, .menu-card p, .menu-card .menu-balance { grid-column: 1; }
   .menu-card .continue-button { grid-column: 2; grid-row: 2; }
   .menu-card #menuCollectionButton { grid-column: 2; grid-row: 3; align-self: start; }
-  .menu-card #resetGameButton { grid-column: 2; grid-row: 4; align-self: start; }
   .character-card, .aqua-selection .character-card {
     width: min(1120px, 100%);
     padding: 0 16px 16px;
@@ -3956,6 +4157,8 @@ html, body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cinematic-stage.scene-enter, .cinematic-atmosphere::before, .cinematic-atmosphere::after,
+  .cinematic-atmosphere span { animation: none; }
   .treasure-chest,
   .treasure-chest-lid,
   .treasure-chest-art::after,

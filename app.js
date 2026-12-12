@@ -1,3 +1,78 @@
+let gameplayPaused = false;
+const gameTimers = new Set();
+let pausedAnimations = [];
+
+function scheduleGameTimer(timer) {
+  if (gameplayPaused) return;
+  timer.started = performance.now();
+  timer.nativeId = window.setTimeout(() => {
+    timer.nativeId = undefined;
+    if (!timer.interval) gameTimers.delete(timer);
+    timer.callback();
+    if (timer.interval && gameTimers.has(timer)) {
+      timer.remaining = timer.interval;
+      scheduleGameTimer(timer);
+    }
+  }, timer.remaining);
+}
+
+function gameSetTimeout(callback, delay) {
+  const timer = { callback, remaining: delay, interval: 0, nativeId: undefined, started: 0 };
+  gameTimers.add(timer);
+  scheduleGameTimer(timer);
+  return timer;
+}
+
+function gameSetInterval(callback, delay) {
+  const timer = { callback, remaining: delay, interval: delay, nativeId: undefined, started: 0 };
+  gameTimers.add(timer);
+  scheduleGameTimer(timer);
+  return timer;
+}
+
+function gameClearTimer(timer) {
+  if (!timer || !gameTimers.delete(timer)) return;
+  window.clearTimeout(timer.nativeId);
+}
+
+function gameRequestAnimationFrame(callback) {
+  requestAnimationFrame((time) => {
+    if (gameplayPaused) gameSetTimeout(() => gameRequestAnimationFrame(callback), 0);
+    else callback(time);
+  });
+}
+
+function pauseGameplay() {
+  if (gameplayPaused) return;
+  gameplayPaused = true;
+  const now = performance.now();
+  for (const timer of gameTimers) {
+    if (timer.nativeId === undefined) continue;
+    window.clearTimeout(timer.nativeId);
+    timer.nativeId = undefined;
+    timer.remaining = Math.max(0, timer.remaining - (now - timer.started));
+  }
+  const roots = [els.gameShell, ...document.querySelectorAll(".modal.open:not(.cinematic):not(.settings-modal)")];
+  pausedAnimations = roots.flatMap((root) => typeof root.getAnimations === "function" ? root.getAnimations({ subtree: true }) : [])
+    .filter((animation) => animation.playState === "running");
+  pausedAnimations.forEach((animation) => animation.pause());
+  document.body.classList.add("gameplay-paused");
+  pressedKeys.clear();
+  resetMapJoystick();
+  resetFightJoystick();
+}
+
+function resumeGameplay() {
+  if (!gameplayPaused) return;
+  document.body.classList.remove("gameplay-paused");
+  pausedAnimations.forEach((animation) => {
+    if (animation.playState === "paused") animation.play();
+  });
+  pausedAnimations = [];
+  gameplayPaused = false;
+  for (const timer of gameTimers) scheduleGameTimer(timer);
+}
+
 const state = {
   character: "gecko",
   characterName: "GECKO",
@@ -108,15 +183,16 @@ const aquaGatePalettes = [
 ];
 const mapZoom = 2.3;
 const mapCameraHeight = 4;
-const stopPositions = [5.5, 9.5, 13.5, 17.5];
-const aquaStopPositions = [5.5, 9.5, 13.5, 17.5];
+const expandTrailZ = (z) => 1.4 + (z - 1.4) * 2.25;
+const stopPositions = [5.5, 9.5, 13.5, 17.5].map(expandTrailZ);
+const portalZ = expandTrailZ(21.5);
 const worldConfigs = [
   {
     id: "mosswood",
     name: "DEVIL'S PLAYGROUND",
     regions: ["DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND"],
     stopPositions,
-    portalZ: 21.5,
+    portalZ,
     gateCount: 4,
     completionCoinBonus: 100,
   },
@@ -124,30 +200,30 @@ const worldConfigs = [
     id: "aqua-land",
     name: "AQUA LAND",
     regions: ["CORAL KINGDOM", "INK DEPTHS", "SHARK WATERS", "KRAKEN TEMPLE", "ABYSS TRENCH"],
-    stopPositions: aquaStopPositions,
-    portalZ: 21.5,
+    stopPositions,
+    portalZ,
     gateCount: 4,
     completionCoinBonus: 300,
   },
   {
     id: "wildwood", name: "WILDWOOD",
     regions: ["OWL WOODS", "DEER GROVE", "WOLF TERRITORY", "ANCIENT THICKET", "TITAN GLADE"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 600,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 600,
   },
   {
     id: "arctic-realm", name: "ARCTIC REALM",
     regions: ["PENGUIN COAST", "SEAL BAY", "FOX PASS", "FROZEN STRONGHOLD", "GLACIER PEAK"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 800,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 800,
   },
   {
     id: "desert-kingdom", name: "DESERT KINGDOM",
     regions: ["CAMEL CROSSING", "SERPENT DUNES", "SCORPION PIT", "PHARAOH TEMPLE", "GREAT DESERT"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 1000,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 1000,
   },
   {
     id: "jungle-world", name: "JUNGLE WORLD",
     regions: ["MONKEY CANOPY", "CROCODILE RIVER", "SHADOW JUNGLE", "GORILLA VALLEY", "LOST TEMPLE"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 2200,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 2200,
   },
 ];
 
@@ -760,16 +836,22 @@ function validProfile(value) {
 
 function showStorageError(message) {
   const notice = document.querySelector("#storageNotice");
-  const host = pendingReward && !pendingReward.saved
-    ? document.querySelector("#victoryModal") : document.querySelector(".modal.open");
+  const host = pendingNewGameProfile && document.querySelector("#newGameConfirmModal.open")
+    ? document.querySelector("#newGameConfirmModal")
+    : pendingReward && !pendingReward.saved
+      ? document.querySelector("#victoryModal")
+      : pendingTreasureChamber && pendingTreasureChamber.nextProfile && !pendingTreasureChamber.saved
+        ? document.querySelector("#treasureModal") : document.querySelector(".modal.open");
   if (host) host.append(notice);
   document.querySelector("#storageMessage").textContent = message;
   notice.hidden = false;
-  setTimeout(() => {
+  const focusRetry = () => {
     if (!notice.hidden && notice.offsetParent !== null) {
       document.querySelector("#storageRetry").focus({ preventScroll: true });
     }
-  }, 200);
+  };
+  if (gameplayPaused) focusRetry();
+  else gameSetTimeout(focusRetry, 200);
 }
 
 function loadProfile() {
@@ -902,11 +984,11 @@ const aquaDecorations = [
   { kind: "bones", x: 2.55, z: 18.7, region: 4 },
   { kind: "abyss-ruin", x: -2.55, z: 19.8, region: 4 },
 ];
-const aquaMapDecorations = aquaDecorations.map((object) => ({ ...object, type: "decoration" }));
+const aquaMapDecorations = aquaDecorations.map((object) => ({ ...object, type: "decoration", z: expandTrailZ(object.z) }));
+const mosswoodMapDecorations = mosswoodDecorations.map((object) => ({ ...object, z: expandTrailZ(object.z) }));
 
 const els = {
   gameShell: document.querySelector(".game-shell"),
-  resetGameButton: document.querySelector("#resetGameButton"),
   mapView: document.querySelector("#mapView"),
   mapWorld: document.querySelector("#mapWorld"),
   mapCanvas: document.querySelector("#mapCanvas"),
@@ -995,6 +1077,9 @@ const aquaCharacters = new Set(["clown-fish", "dolphin", "sea-turtle", "octopus"
 const futureMapSprites = new Map();
 const pressedKeys = new Set();
 const mapPosition = { x: 0, z: 1.4 };
+const mapCamera = { x: 0, z: 1.4 };
+const burningTreeRadius = 0.62;
+const obstacleRadius = 0.48;
 const mapFacing = { x: 0, z: -1 };
 const battlePosition = {
   player: { x: 0.16, y: 0.56 },
@@ -1073,11 +1158,10 @@ function setExploring(exploring) {
   if (exploring) els.gameShell.classList.remove("fighting");
   updateMapHud();
   if (exploring) {
+    snapMapCamera();
     resizeMapCanvas();
   } else {
-    mapInput.x = 0;
-    mapInput.y = 0;
-    els.joystickThumb.style.transform = "translate(0, 0)";
+    resetMapJoystick();
   }
   fightInput.x = 0;
   fightInput.y = 0;
@@ -1116,6 +1200,12 @@ function updateMapHud() {
       ? "The Devil's Playground trail, four named enemies, and King Devil at the portal"
       : `${world.name} world path; current objective ${bossName}`,
   );
+  document.querySelector("#mapHazardHint").hidden = world.id !== "mosswood";
+}
+
+function snapMapCamera() {
+  mapCamera.x = mapPosition.x;
+  mapCamera.z = mapPosition.z;
 }
 
 function resizeMapCanvas() {
@@ -1135,14 +1225,50 @@ function resizeMapCanvas() {
   mapScale = mapHeight * mapZoom * (mapWidth / mapHeight >= 1.4 ? 0.9 : 1);
 }
 
+function trailCenter(z) {
+  const phase = state.worldIndex * 0.7;
+  return 4.5 * (Math.sin((z - 1.4) * 0.22 + phase) - Math.sin(phase));
+}
+
 function projectWorld(x, y, z) {
-  const depth = z - mapPosition.z + 18.5;
+  const depth = z - mapCamera.z + 18.5;
   const scale = mapScale / depth;
   return {
-    x: mapWidth / 2 + (x - mapPosition.x * 0.3) * scale,
+    x: mapWidth / 2 + (x + trailCenter(z) - trailCenter(mapCamera.z) - mapCamera.x * 0.3) * scale,
     y: mapHeight * 0.08 + mapScale * mapCameraHeight / depth - y * scale,
     scale,
   };
+}
+
+function trailBand(left, right, nearZ, farZ, height = 0) {
+  const points = [];
+  const segments = Math.ceil((farZ - nearZ) / 1.25);
+  for (let i = 0; i <= segments; i += 1) {
+    points.push(projectWorld(left, height, nearZ + (farZ - nearZ) * i / segments));
+  }
+  for (let i = segments; i >= 0; i -= 1) {
+    points.push(projectWorld(right, height, nearZ + (farZ - nearZ) * i / segments));
+  }
+  return points;
+}
+
+function drawTrailEdges(nearZ, farZ) {
+  mapContext.save();
+  mapContext.lineJoin = "round";
+  for (const [color, width] of [["rgba(15, 25, 30, .55)", 4], ["rgba(255, 247, 205, .8)", 2]]) {
+    mapContext.strokeStyle = color;
+    mapContext.lineWidth = width;
+    for (const side of [-1, 1]) {
+      mapContext.beginPath();
+      for (let z = nearZ; z < farZ + 1; z += 1) {
+        const point = projectWorld(side * 1.55, 0.03, Math.min(z, farZ));
+        if (z === nearZ) mapContext.moveTo(point.x, point.y);
+        else mapContext.lineTo(point.x, point.y);
+      }
+      mapContext.stroke();
+    }
+  }
+  mapContext.restore();
 }
 
 function polygon(points, color, stroke) {
@@ -1161,18 +1287,8 @@ function polygon(points, color, stroke) {
 }
 
 function drawGroundFire(nearZ, farZ) {
-  const leftEdge = [
-    projectWorld(-4, 0, nearZ),
-    projectWorld(-1.72, 0, nearZ),
-    projectWorld(-1.72, 0, farZ),
-    projectWorld(-4, 0, farZ),
-  ];
-  const rightEdge = [
-    projectWorld(1.72, 0, nearZ),
-    projectWorld(4, 0, nearZ),
-    projectWorld(4, 0, farZ),
-    projectWorld(1.72, 0, farZ),
-  ];
+  const leftEdge = trailBand(-4, -1.72, nearZ, farZ);
+  const rightEdge = trailBand(1.72, 4, nearZ, farZ);
 
   mapContext.save();
   mapContext.beginPath();
@@ -1233,22 +1349,14 @@ function drawGroundFire(nearZ, farZ) {
 function drawGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  const nearLeft = projectWorld(-4, 0, nearZ);
-  const nearRight = projectWorld(4, 0, nearZ);
-  const farRight = projectWorld(4, 0, farZ);
-  const farLeft = projectWorld(-4, 0, farZ);
-  polygon([nearLeft, nearRight, farRight, farLeft], theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
   drawGroundFire(nearZ, farZ);
 
-  const road = (z, width, color) => polygon([
-    projectWorld(-width, 0.015, z),
-    projectWorld(width, 0.015, z),
-    projectWorld(width, 0.015, z + 2.5),
-    projectWorld(-width, 0.015, z + 2.5),
-  ], color);
-  for (let z = nearZ; z < mapPosition.z + 22; z += 2.5) {
-    road(z, 1.55, Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}e8`);
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.015),
+      Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}e8`);
   }
+  drawTrailEdges(nearZ, farZ);
 
   for (let side = -1; side <= 1; side += 2) {
     for (let z = Math.max(0, mapPosition.z - 6); z < mapPosition.z + 29; z += 2.8) {
@@ -1272,7 +1380,7 @@ function floorObjects() {
       { type: "rift", x: 0, z: currentWorld().portalZ },
     ];
   }
-  return [
+  const obstacles = [
     { type: "tree", x: -2.35, z: 5.2 },
     { type: "tree", x: 2.6, z: 7.5 },
     { type: "tree", x: -2.8, z: 12.1 },
@@ -1282,13 +1390,29 @@ function floorObjects() {
     { type: "rock", x: -1.4, z: 9.5 },
     { type: "rock", x: 1.25, z: 13.6 },
     { type: "crate", x: -1.6, z: 16.4 },
+  ];
+  return [
+    ...obstacles.map((object) => ({ ...object, z: expandTrailZ(object.z) })),
     ...currentWorld().stopPositions.map((z, index) => ({ type: "stop", x: 0, z, number: index + 1 })),
     { type: "rift", x: 0, z: currentWorld().portalZ },
   ];
 }
 
+function drawObstacleZone(object, radius, fill, stroke) {
+  const points = [];
+  for (let i = 0; i < 32; i += 1) {
+    const angle = i * Math.PI * 2 / 32;
+    points.push(projectWorld(object.x + Math.cos(angle) * radius, 0.035, object.z + Math.sin(angle) * radius));
+  }
+  mapContext.save();
+  mapContext.lineWidth = 2;
+  polygon(points, fill, stroke);
+  mapContext.restore();
+}
+
 function drawTree(object, theme) {
   const { x, z } = object;
+  drawObstacleZone(object, burningTreeRadius, "rgba(255, 70, 32, .25)", "#ffe093");
   const left = projectWorld(x - 0.22, 0, z);
   const right = projectWorld(x + 0.22, 0, z);
   const topLeft = projectWorld(x - 0.16, 0.9, z);
@@ -1383,6 +1507,7 @@ function drawTree(object, theme) {
 
 function drawRock(object, theme) {
   const { x, z } = object;
+  drawObstacleZone(object, obstacleRadius, "rgba(174, 231, 234, .12)", "#bceff2");
   const p1 = projectWorld(x - 0.38, 0, z);
   const p2 = projectWorld(x + 0.34, 0, z);
   const p3 = projectWorld(x + 0.24, 0.52, z);
@@ -1398,6 +1523,7 @@ function drawRock(object, theme) {
 
 function drawCrate(object) {
   const { x, z } = object;
+  drawObstacleZone(object, obstacleRadius, "rgba(174, 231, 234, .12)", "#bceff2");
   const frontLeft = projectWorld(x - 0.35, 0, z);
   const frontRight = projectWorld(x + 0.35, 0, z);
   const backRight = projectWorld(x + 0.35, 0, z + 0.4);
@@ -1485,21 +1611,11 @@ function drawAquaAtmosphere(theme) {
 function drawAquaGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon([
-    projectWorld(-4, 0, nearZ),
-    projectWorld(4, 0, nearZ),
-    projectWorld(4, 0, farZ),
-    projectWorld(-4, 0, farZ),
-  ], theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
 
-  for (let z = nearZ; z < farZ; z += 2.5) {
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
     const color = Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}c8`;
-    polygon([
-      projectWorld(-1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z + 2.5),
-      projectWorld(-1.55, 0.018, z + 2.5),
-    ], color);
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.018), color);
   }
 
   mapContext.save();
@@ -1514,6 +1630,7 @@ function drawAquaGround(theme) {
     mapContext.stroke();
   }
   mapContext.restore();
+  drawTrailEdges(nearZ, farZ);
 }
 
 function drawAquaDecoration(object, theme) {
@@ -2864,17 +2981,7 @@ function objectiveOpacity(object) {
   } else {
     return 1;
   }
-
-  const distance = object.z - mapPosition.z;
-  if (distance <= 0) return 0;
-
-  const isNextGate = object.type === "stop" && object.number === state.worldEncounter + 2;
-  const fadeStart = isNextGate ? 7 : 4;
-  const fadeEnd = isNextGate ? 18 : 20;
-  const maxOpacity = isNextGate ? 0.58 : object.type === "rift" ? 0.18 : 0.34;
-  const progress = Math.max(0, Math.min(1, (distance - fadeStart) / (fadeEnd - fadeStart)));
-  const smoothFade = progress * progress * (3 - 2 * progress);
-  return maxOpacity * (1 - smoothFade);
+  return 0;
 }
 
 function updateRiftApproach() {
@@ -2885,6 +2992,99 @@ function updateRiftApproach() {
     && riftDistance <= 7;
   els.mapView.classList.toggle("rift-approach", approaching);
   els.riftWarning.setAttribute("aria-hidden", String(!approaching));
+}
+
+function trailLandmarks() {
+  return [...currentWorld().stopPositions, currentWorld().portalZ].map((targetZ) => {
+    const z = targetZ - 4.8;
+    const side = trailCenter(targetZ) < trailCenter(z) ? -1 : 1;
+    return { type: "landmark", x: side * 2.45, z, side };
+  });
+}
+
+function drawTrailLandmark(object, theme) {
+  const point = projectWorld(object.x, 0, object.z);
+  const world = currentWorld().id;
+  const opacity = Math.max(0, Math.min(1, (object.z - mapPosition.z + 0.3) / 2.3));
+  if (opacity === 0) return;
+  mapContext.save();
+  mapContext.globalAlpha = opacity;
+  mapContext.translate(point.x, point.y);
+  mapContext.scale(point.scale * object.side, point.scale);
+  mapContext.lineJoin = "round";
+  mapContext.lineWidth = 0.06;
+  mapContext.fillStyle = world === "aqua-land" ? "#174a57"
+    : world === "arctic-realm" ? "#92c7d7"
+      : world === "desert-kingdom" ? "#ad7549"
+        : world === "mosswood" ? "#4b2920" : "#254936";
+  mapContext.strokeStyle = theme.hill;
+  mapContext.beginPath();
+  mapContext.moveTo(-2, 0);
+  if (world === "desert-kingdom") {
+    mapContext.quadraticCurveTo(-1.3, -0.5, -0.9, -1.5);
+    mapContext.quadraticCurveTo(0.1, -2.8, 1, -2.2);
+    mapContext.quadraticCurveTo(1.8, -1.7, 2.4, -2.5);
+  } else if (world === "aqua-land") {
+    mapContext.quadraticCurveTo(-1.7, -1.2, -1.1, -1.3);
+    mapContext.quadraticCurveTo(-1.15, -2.3, -0.3, -2.1);
+    mapContext.quadraticCurveTo(0.2, -3, 0.9, -2.35);
+    mapContext.quadraticCurveTo(1.5, -3.1, 2.4, -2.4);
+  } else {
+    mapContext.lineTo(-1.65, -1.05);
+    mapContext.lineTo(-1.25, -1.45);
+    mapContext.lineTo(-0.9, -2.35);
+    mapContext.lineTo(-0.35, -1.95);
+    mapContext.lineTo(0.15, -3.1);
+    mapContext.lineTo(0.8, -2.45);
+    mapContext.lineTo(1.35, -3.25);
+    mapContext.lineTo(2.4, -2.45);
+  }
+  mapContext.lineTo(2.4, 0);
+  mapContext.closePath();
+  mapContext.fill();
+  mapContext.stroke();
+  if (world === "wildwood" || world === "jungle-world" || world === "mosswood") {
+    mapContext.fillStyle = world === "mosswood" ? "#70351f" : world === "wildwood" ? "#397149" : "#306746";
+    for (const [x, y, radius] of [[-1.25, -1.55, 0.48], [-0.6, -2.25, 0.6], [0.2, -2.75, 0.7], [1.1, -2.75, 0.75]]) {
+      mapContext.beginPath();
+      mapContext.arc(x, y, radius, 0, Math.PI * 2);
+      mapContext.fill();
+    }
+  } else if (world === "aqua-land") {
+    mapContext.strokeStyle = "#ec9c82";
+    mapContext.lineWidth = 0.12;
+    for (const x of [-1.1, -0.1, 1]) {
+      mapContext.beginPath();
+      mapContext.moveTo(x, -0.3);
+      mapContext.lineTo(x, -1.45);
+      mapContext.moveTo(x, -0.8);
+      mapContext.lineTo(x - 0.3, -1.15);
+      mapContext.moveTo(x, -1.05);
+      mapContext.lineTo(x + 0.3, -1.4);
+      mapContext.stroke();
+    }
+  } else {
+    mapContext.strokeStyle = world === "arctic-realm" ? "#e4ffff" : "#e4b578";
+    mapContext.lineWidth = 0.1;
+    for (const x of [-1.25, -0.5, 0.4, 1.2]) {
+      mapContext.beginPath();
+      mapContext.moveTo(x, -0.15);
+      mapContext.lineTo(x + 0.3, -1.2 - (x + 1.25) * 0.35);
+      mapContext.stroke();
+    }
+  }
+  mapContext.restore();
+}
+
+function drawVisibleObjective(object, theme, draw) {
+  const opacity = objectiveOpacity(object);
+  if (opacity === 0) return;
+  mapContext.save();
+  mapContext.globalAlpha = opacity;
+  if ((object.type === "stop" && object.number === state.worldEncounter + 1)
+    || (object.type === "rift" && isWorldFinalBoss())) drawObjectiveBeacon(object, theme);
+  draw();
+  mapContext.restore();
 }
 
 function drawBurntForestSilhouettes() {
@@ -2964,16 +3164,20 @@ function drawAquaMap() {
   const objects = [
     ...floorObjects(),
     ...aquaMapDecorations,
+    ...trailLandmarks(),
   ]
-    .filter((object) => object.z >= mapPosition.z - 7)
+    .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
     .sort((a, b) => b.z - a.z);
   objects.forEach((object) => {
     if (object.type === "stop" || object.type === "rift") {
-      mapContext.save();
-      mapContext.globalAlpha = objectiveOpacity(object);
-      if (object.type === "stop") drawAquaStop(object);
-      else drawAquaRift(object, theme);
-      mapContext.restore();
+      drawVisibleObjective(object, theme, () => {
+        if (object.type === "stop") drawAquaStop(object);
+        else drawAquaRift(object, theme);
+      });
+      return;
+    }
+    if (object.type === "landmark") {
+      drawTrailLandmark(object, theme);
       return;
     }
     if (object.type === "decoration") {
@@ -2981,10 +3185,6 @@ function drawAquaMap() {
       return;
     }
   });
-  const objective = isGateEncounter()
-    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
-    : { type: "rift", x: 0, z: currentWorld().portalZ };
-  drawObjectiveBeacon(objective, theme);
   drawCreature();
 }
 
@@ -3018,24 +3218,25 @@ function drawMosswoodMap() {
     mapContext.fillRect(x, y, Math.max(1, mapWidth * 0.0015), Math.max(1, mapWidth * 0.0015));
   }
   mapContext.restore();
-  const objects = [...floorObjects(), ...mosswoodDecorations.map((object) => ({ ...object, type: "decoration" }))]
-    .filter((object) => object.z >= mapPosition.z - 7)
+  const objects = [...floorObjects(), ...mosswoodMapDecorations, ...trailLandmarks()]
+    .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
     .sort((a, b) => b.z - a.z);
   objects.forEach((object) => {
+    if (object.type === "stop" || object.type === "rift") {
+      drawVisibleObjective(object, theme, () => {
+        if (object.type === "stop") drawStop(object);
+        else drawRift(object, theme);
+      });
+      return;
+    }
     mapContext.save();
-    mapContext.globalAlpha = objectiveOpacity(object);
-    if (object.type === "stop") drawStop(object);
-    else if (object.type === "rift") drawRift(object, theme);
+    if (object.type === "landmark") drawTrailLandmark(object, theme);
     else if (object.type === "decoration") drawMosswoodDecoration(object);
     else if (object.type === "tree") drawTree(object, theme);
     else if (object.type === "rock") drawRock(object, theme);
     else if (object.type === "crate") drawCrate(object);
     mapContext.restore();
   });
-  const objective = isGateEncounter()
-    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
-    : { type: "rift", x: 0, z: currentWorld().portalZ };
-  drawObjectiveBeacon(objective, theme);
   drawCreature();
 }
 
@@ -3512,19 +3713,10 @@ function drawJungleAtmosphere(theme) {
 function drawJungleGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon([
-    projectWorld(-4, 0, nearZ),
-    projectWorld(4, 0, nearZ),
-    projectWorld(4, 0, farZ),
-    projectWorld(-4, 0, farZ),
-  ], theme.ground);
-  for (let z = nearZ; z < farZ; z += 2.5) {
-    polygon([
-      projectWorld(-1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z + 2.5),
-      projectWorld(-1.55, 0.018, z + 2.5),
-    ], Math.floor(z / 2.5) % 2 ? "#52734c" : "#466844");
+  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.018),
+      Math.floor(z / 2.5) % 2 ? "#52734c" : "#466844");
   }
   mapContext.save();
   mapContext.globalAlpha = 0.32;
@@ -3538,6 +3730,7 @@ function drawJungleGround(theme) {
     mapContext.quadraticCurveTo(mapWidth / 2, (start.y + end.y) / 2, end.x, end.y); mapContext.stroke();
   }
   mapContext.restore();
+  drawTrailEdges(nearZ, farZ);
 }
 
 function drawNewWorldMap() {
@@ -3558,19 +3751,23 @@ function drawNewWorldMap() {
   if (sceneId === "jungle-world") drawJungleGround(theme);
   else drawAquaGround(theme);
   const decorations = [];
-  for (let i = 0; i < 14; i += 1) {
-    decorations.push({ type: "decoration", kind: scene.decorations[i % scene.decorations.length], x: i % 2 ? 2.9 : -2.9, z: 2.4 + i * 1.4 });
+  for (let i = 0; i < 28; i += 1) {
+    decorations.push({ type: "decoration", kind: scene.decorations[i % scene.decorations.length], x: i % 2 ? 2.9 : -2.9, z: expandTrailZ(2.4 + i * 0.7) });
   }
-  const objects = [...floorObjects(), ...decorations]
-    .filter((object) => object.z >= mapPosition.z - 7)
+  const objects = [...floorObjects(), ...decorations, ...trailLandmarks()]
+    .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
     .sort((a, b) => b.z - a.z);
   for (const object of objects) {
-    mapContext.save();
-    if (object.type !== "decoration") mapContext.globalAlpha = objectiveOpacity(object);
-    if (object.type === "stop") drawNewWorldGate(object, sceneId, theme);
-    else if (object.type === "rift") drawNewWorldRift(object, theme);
-    else drawNewWorldDecoration(object, sceneId, theme);
-    mapContext.restore();
+    if (object.type === "stop" || object.type === "rift") {
+      drawVisibleObjective(object, theme, () => {
+        if (object.type === "stop") drawNewWorldGate(object, sceneId, theme);
+        else drawNewWorldRift(object, theme);
+      });
+    } else if (object.type === "landmark") {
+      drawTrailLandmark(object, theme);
+    } else {
+      drawNewWorldDecoration(object, sceneId, theme);
+    }
   }
   const time = reducedMotion.matches ? 0 : performance.now() * 0.00015;
   mapContext.save(); mapContext.fillStyle = theme.accent; mapContext.globalAlpha = 0.65;
@@ -3581,10 +3778,6 @@ function drawNewWorldMap() {
     mapContext.beginPath(); mapContext.arc(x, y, sceneId === "wildwood" ? 2 : 1.5, 0, Math.PI * 2); mapContext.fill();
   }
   mapContext.restore();
-  const objective = isGateEncounter()
-    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
-    : { type: "rift", x: 0, z: currentWorld().portalZ };
-  drawObjectiveBeacon(objective, theme);
   drawCreature();
 }
 
@@ -3651,7 +3844,20 @@ function updateBattlefieldMovement(elapsed) {
   positionBattleActors();
 }
 
+function mapObstacleAt(x, z, objects) {
+  return objects.some((object) => {
+    if (object.type !== "tree" && object.type !== "rock" && object.type !== "crate") return false;
+    const radius = object.type === "tree" ? burningTreeRadius : obstacleRadius;
+    return Math.hypot(x - object.x, z - object.z) < radius;
+  });
+}
+
 function updateMapMovement(timestamp) {
+  if (gameplayPaused) {
+    lastMapFrame = timestamp;
+    requestAnimationFrame(updateMapMovement);
+    return;
+  }
   const elapsed = lastMapFrame ? Math.min((timestamp - lastMapFrame) / 1000, 0.05) : 0;
   lastMapFrame = timestamp;
   if (state.exploring && !state.gameOver && !state.transitionActive && !state.introActive) {
@@ -3670,21 +3876,25 @@ function updateMapMovement(timestamp) {
       mapFacing.z = moveZ;
       const step = 4.2 * elapsed;
       const nextX = Math.max(-2.8, Math.min(2.8, mapPosition.x + moveX * step));
-      const nextZ = Math.max(0.7, Math.min(22.5, mapPosition.z + moveZ * step));
+      const nextZ = Math.max(0.7, Math.min(currentWorld().portalZ + 1, mapPosition.z + moveZ * step));
       const objects = floorObjects();
       const hitBurningTree = objects.some((object) => object.type === "tree"
-        && Math.hypot(nextX - object.x, nextZ - object.z) < 0.62);
+        && Math.hypot(nextX - object.x, nextZ - object.z) < burningTreeRadius);
       if (hitBurningTree) {
         burnCharacter();
-      }
-      const collision = objects.some((object) => {
-        if (object.type === "rift" || object.type === "stop") return false;
-        const radius = object.type === "tree" ? 0.62 : 0.48;
-        return Math.hypot(nextX - object.x, nextZ - object.z) < radius;
-      });
-      if (!hitBurningTree && !collision) {
+      } else if (!mapObstacleAt(nextX, nextZ, objects)) {
         mapPosition.x = nextX;
         mapPosition.z = nextZ;
+      } else {
+        const candidates = Math.abs(moveZ) >= Math.abs(moveX)
+          ? [{ x: mapPosition.x, z: nextZ }, { x: nextX, z: mapPosition.z }]
+          : [{ x: nextX, z: mapPosition.z }, { x: mapPosition.x, z: nextZ }];
+        const slide = candidates.find((candidate) =>
+          !mapObstacleAt(candidate.x, candidate.z, objects));
+        if (slide) {
+          mapPosition.x = slide.x;
+          mapPosition.z = slide.z;
+        }
       }
       walkTime += elapsed;
       const nextStop = isGateEncounter()
@@ -3697,6 +3907,11 @@ function updateMapMovement(timestamp) {
       walkTime = 0;
     }
   }
+  if (state.exploring) {
+    const follow = reducedMotion.matches ? 1 : 1 - Math.exp(-12 * elapsed);
+    mapCamera.x += (mapPosition.x - mapCamera.x) * follow;
+    mapCamera.z += (mapPosition.z - mapCamera.z) * follow;
+  }
   updateBattlefieldMovement(elapsed);
   drawMap();
   requestAnimationFrame(updateMapMovement);
@@ -3704,7 +3919,8 @@ function updateMapMovement(timestamp) {
 
 function updateJoystick(event, joystick, thumb, input) {
   const bounds = joystick.getBoundingClientRect();
-  const radius = bounds.width * 0.34;
+  const exploration = input === mapInput;
+  const radius = bounds.width * (exploration ? 0.42 : 0.34);
   const dx = event.clientX - (bounds.left + bounds.width / 2);
   const dy = event.clientY - (bounds.top + bounds.height / 2);
   const distance = Math.hypot(dx, dy);
@@ -3713,6 +3929,14 @@ function updateJoystick(event, joystick, thumb, input) {
   const y = dy * scale;
   input.x = x / radius;
   input.y = y / radius;
+  if (exploration) {
+    const magnitude = Math.hypot(input.x, input.y);
+    const adjusted = Math.max(0, (magnitude - 0.08) / 0.92);
+    const strength = adjusted * (0.65 + 0.35 * adjusted);
+    const factor = magnitude ? strength / magnitude : 0;
+    input.x *= factor;
+    input.y *= factor;
+  }
   thumb.style.transform = `translate(${x}px, ${y}px)`;
 }
 
@@ -3725,7 +3949,7 @@ function animate(element, className, duration = 300) {
   if (hitbox) void hitbox.offsetWidth;
   element.classList.add(className);
   if (hitbox) hitbox.classList.add(className);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId === combatSession) {
       element.classList.remove(className);
       if (hitbox) hitbox.classList.remove(className);
@@ -3743,7 +3967,7 @@ function showImpact(element, kind) {
     burst.appendChild(piece);
   }
   element.appendChild(burst);
-  setTimeout(() => burst.remove(), 520);
+  gameSetTimeout(() => burst.remove(), 520);
 }
 
 function clearAquaticEffects() {
@@ -3770,7 +3994,7 @@ function flashArena(kind) {
   els.arena.classList.remove(...flashes);
   void els.arena.offsetWidth;
   els.arena.classList.add(kind);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId === combatSession) els.arena.classList.remove(kind);
   }, kind === "impact-victory" ? 560 : 280);
 }
@@ -3782,7 +4006,7 @@ function shakeArena(intensity) {
   els.arena.classList.remove(...classes);
   void els.arena.offsetWidth;
   els.arena.classList.add(className);
-  setTimeout(() => els.arena.classList.remove(className), durations[intensity]);
+  gameSetTimeout(() => els.arena.classList.remove(className), durations[intensity]);
 }
 
 const arenaPositions = new WeakMap();
@@ -3862,9 +4086,9 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
 
     ticks += 1;
     if (ticks >= cloudDurationSeconds) burst.remove();
-    else setTimeout(poisonTick, 1000);
+    else gameSetTimeout(poisonTick, 1000);
   };
-  setTimeout(poisonTick, 1000);
+  gameSetTimeout(poisonTick, 1000);
 }
 
 function throwPoisonBottle(onBreak, sessionId = combatSession) {
@@ -3888,11 +4112,11 @@ function throwPoisonBottle(onBreak, sessionId = combatSession) {
   bottle.style.setProperty("--flight-y", `${end.y - start.y}px`);
   els.arena.appendChild(bottle);
   trackArenaPosition(bottle, start, false, end);
-  requestAnimationFrame(() => {
+  gameRequestAnimationFrame(() => {
     if (isActiveCombatSession(sessionId)) bottle.classList.add("flying");
   });
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     bottle.remove();
     if (!isActiveCombatSession(sessionId)) return;
     showPoisonBreak(end.x, end.y, sessionId);
@@ -3965,7 +4189,7 @@ function strikeLightning() {
   addBolt(mainPoints);
   addBolt(branchPoints);
   els.arena.appendChild(svg);
-  setTimeout(() => svg.remove(), 420);
+  gameSetTimeout(() => svg.remove(), 420);
 }
 
 function showFloatingText(text, color = "#fff") {
@@ -4013,7 +4237,7 @@ function triggerScientistPhaseTwo(sessionId) {
   els.enemy.classList.add("scientist-phase-two");
   els.scientistPhaseAlert.classList.add("visible");
   els.scientistPhaseAlert.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.scientistPhaseAlert.classList.remove("visible");
     els.scientistPhaseAlert.setAttribute("aria-hidden", "true");
@@ -4034,7 +4258,7 @@ function triggerMosasaurusPhaseTwo(sessionId) {
   els.bossPhaseAlert.textContent = "ABYSSAL PHASE II";
   els.bossPhaseAlert.classList.add("visible");
   els.bossPhaseAlert.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.bossPhaseAlert.classList.remove("visible");
     els.bossPhaseAlert.setAttribute("aria-hidden", "true");
@@ -4058,7 +4282,7 @@ function triggerNewBossPhaseTwo(sessionId) {
   els.bossPhaseAlert.textContent = phaseNames[style] || `${currentWorld().name} PHASE II`;
   els.bossPhaseAlert.classList.add("visible");
   els.bossPhaseAlert.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.bossPhaseAlert.classList.remove("visible");
     els.bossPhaseAlert.setAttribute("aria-hidden", "true");
@@ -4069,6 +4293,7 @@ function resolveEnemyAttack(poisoned = false, bitten = false, damageMultiplier =
   const enemyDamage = Math.max(4, Math.ceil(6 + state.enemyLevel * 1.5 - state.defense));
   const scaledDamage = Math.ceil(enemyDamage * damageMultiplier);
   const damage = state.blocking ? Math.ceil(scaledDamage * 0.25) : scaledDamage;
+  window.gameAudio.playEffect(state.blocking ? "guard" : "hit");
   state.playerHp = Math.max(0, state.playerHp - damage);
   animate(els.player, poisoned ? "poison-hit" : "hit", 340);
   if (!bitten) animate(els.enemy, "attack");
@@ -4097,7 +4322,7 @@ function showMissileExplosion(x, y) {
   explosion.style.left = `${x}px`;
   explosion.style.top = `${y}px`;
   els.arena.appendChild(explosion);
-  setTimeout(() => explosion.remove(), 650);
+  gameSetTimeout(() => explosion.remove(), 650);
 }
 
 function rushCobra(onBite, sessionId = combatSession) {
@@ -4108,24 +4333,24 @@ function rushCobra(onBite, sessionId = combatSession) {
   els.enemy.parentElement.classList.add("cobra-lunging");
   els.enemy.classList.add("cobra-rushing");
 
-  requestAnimationFrame(() => {
+  gameRequestAnimationFrame(() => {
     if (!isActiveCombatSession(sessionId)) return;
     els.enemy.style.left = `${targetLeft}px`;
     els.enemy.style.top = `${targetTop}px`;
   });
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     animate(els.enemy, "cobra-bite", 360);
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (isActiveCombatSession(sessionId)) onBite();
     }, 150);
   }, 300);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     els.enemy.style.left = `${startLeft}px`;
     els.enemy.style.top = `${startTop}px`;
   }, 680);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.enemy.classList.remove("cobra-rushing");
     els.enemy.parentElement.classList.remove("cobra-lunging");
@@ -4148,7 +4373,7 @@ function missileBarrage(sessionId = combatSession) {
   const warning = addArenaMarker("missile-warning", target.x, target.y, radius * 2, radius * 2, target);
   animate(els.enemy, "attack");
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       warning.remove();
       return;
@@ -4232,9 +4457,9 @@ function spawnVenomPool(sessionId, point, radius) {
     }
     ticks += 1;
     if (ticks >= 3) pool.remove();
-    else setTimeout(tick, 1000);
+    else gameSetTimeout(tick, 1000);
   };
-  setTimeout(tick, 1000);
+  gameSetTimeout(tick, 1000);
 }
 
 function performNewBossAttack(sessionId, attack, onComplete = null) {
@@ -4265,7 +4490,7 @@ function performNewBossAttack(sessionId, attack, onComplete = null) {
     )));
   }
   showFloatingText(attack.warningName || attack.name, "#fff1bd");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId) || !markers[0].isConnected) {
       markers.forEach((marker) => marker.remove());
       return;
@@ -4274,7 +4499,7 @@ function performNewBossAttack(sessionId, attack, onComplete = null) {
     if (style === "rattlesnake") els.enemy.classList.remove("boss-rattling");
     markers.forEach((marker) => marker.classList.add("impact"));
     animate(els.enemy, "attack", 360);
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId) || !markers[0].isConnected) {
         markers.forEach((marker) => marker.remove());
         return;
@@ -4317,7 +4542,7 @@ function clownKingBubbleBurst(sessionId) {
     return marker;
   });
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       markers.forEach((marker) => marker.remove());
       return;
@@ -4327,23 +4552,23 @@ function clownKingBubbleBurst(sessionId) {
     const resolveResponse = (hit) => {
       if (responseResolved) return;
       responseResolved = true;
-      clearInterval(monitorId);
-      clearTimeout(expiryId);
+      gameClearTimer(monitorId);
+      gameClearTimer(expiryId);
       markers.forEach((marker) => marker.remove());
       if (hit) resolveEnemyAttack(false, false, 1, "BUBBLE BURST");
       else finishEnemyResponse(sessionId, "BUBBLE BURST DODGED");
     };
-    const monitorId = setInterval(() => {
+    const monitorId = gameSetInterval(() => {
       if (!isActiveCombatSession(sessionId)) {
         responseResolved = true;
-        clearInterval(monitorId);
-        clearTimeout(expiryId);
+        gameClearTimer(monitorId);
+        gameClearTimer(expiryId);
         markers.forEach((marker) => marker.remove());
         return;
       }
       if (playerInsideAnyTarget(targets)) resolveResponse(true);
     }, 70);
-    const expiryId = setTimeout(() => resolveResponse(false), 1700);
+    const expiryId = gameSetTimeout(() => resolveResponse(false), 1700);
   }, 720);
 }
 
@@ -4355,7 +4580,7 @@ function squidInkCloud(sessionId) {
   const patch = addArenaMarker("ink-patch", x, y, 190, 132);
   patch.classList.add("warning");
   animate(els.enemy, "throw-poison", 460);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       patch.remove();
       return;
@@ -4368,7 +4593,7 @@ function squidInkCloud(sessionId) {
     els.arena.classList.add("ink-clouded");
     if (hit) resolveEnemyAttack(false, false, 1, "INK CLOUD");
     else finishEnemyResponse(sessionId, "INK CLOUD DODGED");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       patch.remove();
       if (sessionId === combatSession) els.arena.classList.remove("ink-clouded");
     }, 2600);
@@ -4392,14 +4617,14 @@ function sharkCharge(sessionId, mosasaurus = false) {
   );
   animate(els.enemy, "attack", 420);
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       indicator.remove();
       return;
     }
     els.enemy.classList.add("shark-charging");
     els.enemy.style.left = `${-els.enemy.offsetWidth}px`;
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) {
         indicator.remove();
         return;
@@ -4429,13 +4654,13 @@ function krakenTentacleSlam(sessionId) {
   ];
   const markers = targets.map((target) =>
     addArenaMarker("kraken-slam-mark", target.x, target.y, target.radius * 2, target.radius * 2, target));
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       markers.forEach((marker) => marker.remove());
       return;
     }
     markers.forEach((marker) => marker.classList.add("impact"));
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       const hit = playerInsideAnyTarget(targets);
       markers.forEach((marker) => marker.remove());
@@ -4451,13 +4676,13 @@ function mosasaurusTailSweep(sessionId) {
   const laneHeight = Math.max(78, arenaRect.height * 0.19);
   const laneY = Math.max(laneHeight / 2, Math.min(arenaRect.height - laneHeight / 2, player.y));
   const marker = addArenaMarker("mosasaurus-sweep-mark", arenaRect.width / 2, laneY, arenaRect.width, laneHeight, { x: arenaRect.width / 2, y: laneY }, true);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       marker.remove();
       return;
     }
     marker.classList.add("impact");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       const currentPlayer = playerArenaPoint();
       const hit = Math.abs(currentPlayer.y - arenaPositions.get(marker).point.y) <= laneHeight / 2 + els.player.offsetHeight * 0.2;
@@ -4474,7 +4699,7 @@ function enemyTurn() {
   const slothFury = currentBossStyle() === "ancient-sloth-king" && state.newBossPhaseTwo;
   const windupDuration = slothFury ? 220 : 430;
   animate(els.enemy, "windup", windupDuration);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     if (enemyStyles[state.floor - 1] === "robot" && Math.random() < 0.4) {
       shakeArena("medium");
@@ -4513,7 +4738,7 @@ function enemyTurn() {
       shakeArena("medium");
       if (usePhaseAttack && aquaStyle === "great-white-shark") {
         performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle], () => {
-          setTimeout(() => {
+          gameSetTimeout(() => {
             if (isActiveCombatSession(sessionId)) performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle]);
           }, 220);
         });
@@ -4576,6 +4801,7 @@ function performAttack() {
     critical = true;
   }
 
+  window.gameAudio.playEffect(critical ? "critical" : "hit");
   state.enemyHp = Math.max(0, state.enemyHp - damage);
   animate(els.player, "attack");
   animate(els.enemy, "hit", 340);
@@ -4591,7 +4817,7 @@ function performAttack() {
   triggerNewBossPhaseTwo(sessionId);
 
   if (state.enemyHp <= 0) {
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (isActiveCombatSession(sessionId)) winFight(sessionId);
     }, 420);
   } else {
@@ -4601,6 +4827,7 @@ function performAttack() {
 
 function block() {
   if (state.busy || state.gameOver) return;
+  window.gameAudio.playEffect("guard");
   state.busy = true;
   state.blocking = true;
   setControlsDisabled(true);
@@ -4611,6 +4838,7 @@ function block() {
 
 function useAbility() {
   if (state.busy || state.gameOver || state.abilityCooldown > 0) return;
+  window.gameAudio.playEffect("lightning");
   const sessionId = combatSession;
   state.busy = true;
   setControlsDisabled(true);
@@ -4636,7 +4864,7 @@ function useAbility() {
   els.cooldown.classList.add("active");
 
   if (state.enemyHp <= 0) {
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (isActiveCombatSession(sessionId)) winFight(sessionId);
     }, 420);
   } else {
@@ -4657,6 +4885,7 @@ function cooldownTick() {
 
 function winFight(sessionId = combatSession) {
   if (!isActiveCombatSession(sessionId) || rewardedCombatSession === sessionId) return;
+  window.gameAudio.playEffect("victory");
   rewardedCombatSession = sessionId;
   state.busy = true;
   state.introActive = true;
@@ -4696,7 +4925,7 @@ function winFight(sessionId = combatSession) {
     "#ffc857",
   );
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     openVictoryModal();
   }, 650);
@@ -4865,7 +5094,7 @@ function celebrateTreasureChest(chest, selected) {
     spark.style.setProperty("--spark-y", `${Math.round(Math.sin(angle) * distance)}px`);
     spark.style.setProperty("--spark-delay", `${index % 4 * 18}ms`);
     art.append(spark);
-    setTimeout(() => spark.remove(), 1100);
+    gameSetTimeout(() => spark.remove(), 1100);
   }
 }
 
@@ -4903,16 +5132,16 @@ function revealNextMissedTreasureChest(chamber, remainingChests, index) {
 
   const chest = remainingChests[index];
   chest.classList.add("opening");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (pendingTreasureChamber !== chamber) return;
     chest.classList.add("opened");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (pendingTreasureChamber !== chamber) return;
       revealTreasureChest(chamber, chest, false);
       if (index + 1 === remainingChests.length) {
         revealNextMissedTreasureChest(chamber, remainingChests, index + 1);
       } else {
-        setTimeout(() => {
+        gameSetTimeout(() => {
           revealNextMissedTreasureChest(chamber, remainingChests, index + 1);
         }, 520);
       }
@@ -4933,11 +5162,11 @@ function selectTreasureChest(event) {
   });
   selectedChest.setAttribute("aria-label", `Treasure chest ${selectedChest.dataset.chestNumber}, selected and opening`);
   els.treasurePrompt.textContent = "Your chest is opening. Then the others reveal what you missed.";
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (pendingTreasureChamber === chamber) selectedChest.classList.add("opened");
   }, 80);
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (pendingTreasureChamber !== chamber) return;
     const reward = chamber.reward;
     if (reward.type === "coins") {
@@ -4962,7 +5191,7 @@ function selectTreasureChest(event) {
     revealTreasureChest(chamber, selectedChest, true);
     els.treasurePrompt.textContent = `Your reward: ${treasureRewardLabel(reward)}. The other chests are opening.`;
     const remainingChests = els.treasureChests.filter((chest) => chest !== selectedChest);
-    setTimeout(() => revealNextMissedTreasureChest(chamber, remainingChests, 0), 520);
+    gameSetTimeout(() => revealNextMissedTreasureChest(chamber, remainingChests, 0), 520);
   }, 620);
 }
 
@@ -4998,7 +5227,7 @@ function showFinalWorldCompletion() {
   els.worldTransitionTitle.textContent = `${world.name} CLEARED`;
   els.worldTransitionSubtitle.textContent = "THE SLEEPING GUARDIAN RESTS";
   els.worldTransition.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.worldTransition.classList.remove("visible", "world-complete", "final-world-complete");
     els.worldTransition.setAttribute("aria-hidden", "true");
@@ -5087,10 +5316,10 @@ function beginWorldTransition() {
   };
   showStage("world-complete", "WORLD COMPLETE", `${completedWorld.name} CLEARED`);
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     showStage("world-unlocked", "NEW WORLD UNLOCKED", nextWorld.name);
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (sessionId !== combatSession) return;
       state.worldIndex += 1;
       state.worldEncounter = 0;
@@ -5114,7 +5343,7 @@ function beginWorldTransition() {
       setExploring(true);
       els.mapView.classList.add("world-reveal");
       showStage(nextWorld.id === "jungle-world" ? "jungle-reveal" : "aqua-reveal", "", "", "");
-      setTimeout(() => {
+      gameSetTimeout(() => {
         if (sessionId !== combatSession) return;
         els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "final-world-complete");
         els.worldTransition.setAttribute("aria-hidden", "true");
@@ -5151,10 +5380,10 @@ function clearBossIntroStyle() {
   els.bossIntro.classList.remove("toxic-intro");
 }
 
-function renderBossIntroArt(style) {
-  els.bossIntroArt.replaceChildren();
+function renderBossIntroArt(style, target = els.bossIntroArt, idPrefix = "intro") {
+  target.replaceChildren();
   if (newBossArtwork[style]) {
-    els.bossIntroArt.innerHTML = newBossSvg(style, "intro");
+    target.innerHTML = newBossSvg(style, idPrefix);
     return;
   }
   const artClass = style === "deadly-cobra" ? "cobra" : style === "great-white-shark" ? "great-white" : style;
@@ -5163,7 +5392,7 @@ function renderBossIntroArt(style) {
     const art = source.cloneNode(true);
     const ids = new Map();
     art.querySelectorAll("[id]").forEach((element) => {
-      ids.set(element.id, `intro-${element.id}`);
+      ids.set(element.id, `${idPrefix}-${element.id}`);
       element.id = ids.get(element.id);
     });
     for (const element of [art, ...art.querySelectorAll("*")]) {
@@ -5177,7 +5406,7 @@ function renderBossIntroArt(style) {
         if (value !== attribute.value) element.setAttribute(attribute.name, value);
       }
     }
-    els.bossIntroArt.append(art);
+    target.append(art);
     return;
   }
   const model = els.enemy.cloneNode(false);
@@ -5187,10 +5416,11 @@ function renderBossIntroArt(style) {
   for (const selector of [".enemy-horns", ".enemy-body"]) {
     model.append(els.enemy.querySelector(selector).cloneNode(true));
   }
-  els.bossIntroArt.append(model);
+  target.append(model);
 }
 
 function startBossIntro() {
+  window.gameAudio.playEffect("warning");
   const sessionId = combatSession;
   const fadeDuration = 380;
   const holdDuration = 1100;
@@ -5213,10 +5443,10 @@ function startBossIntro() {
   els.bossIntro.classList.add("visible");
   els.bossIntro.setAttribute("aria-hidden", "false");
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     els.bossIntro.classList.remove("visible");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       els.bossIntro.setAttribute("aria-hidden", "true");
       els.bossIntro.classList.remove("toxic-intro");
@@ -5228,17 +5458,7 @@ function startBossIntro() {
   }, fadeDuration + holdDuration);
 }
 
-function exitFight() {
-  if (state.exploring || state.gameOver || state.enemyHp <= 0) return;
-  combatSession += 1;
-  resetScientistPhase();
-  state.busy = false;
-  state.introActive = false;
-  state.blocking = false;
-  pressedKeys.clear();
-  fightJoystickPointer = null;
-  fightInput.x = 0;
-  fightInput.y = 0;
+function clearBattleVisuals() {
   els.player.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
   els.playerHitbox.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
   els.enemy.classList.remove("attack", "windup", "hit", "throw-poison", "cobra-rushing", "cobra-bite");
@@ -5263,6 +5483,20 @@ function exitFight() {
   els.bossIntro.setAttribute("aria-hidden", "true");
   els.floatingText.textContent = "";
   els.floatingText.classList.remove("show");
+}
+
+function exitFight() {
+  if (state.exploring || state.gameOver || state.enemyHp <= 0) return;
+  combatSession += 1;
+  resetScientistPhase();
+  state.busy = false;
+  state.introActive = false;
+  state.blocking = false;
+  pressedKeys.clear();
+  fightJoystickPointer = null;
+  fightInput.x = 0;
+  fightInput.y = 0;
+  clearBattleVisuals();
   resetBattlefield();
   setExploring(true);
   updateUI();
@@ -5270,6 +5504,7 @@ function exitFight() {
 }
 
 function endFight(won) {
+  window.gameAudio.playEffect(won ? "victory" : "defeat");
   state.gameOver = true;
   state.busy = true;
   state.campaignWon = won;
@@ -5290,36 +5525,42 @@ function showNewGameConfirmation(destination) {
   if (destination === "campaign") {
     if (!state.gameOver || !state.campaignWon) return;
     hideModal(els.gameOverModal);
-  } else if (destination === "selection") {
+  } else if (destination === "settings") {
     if (!profile) return;
-    hideModal(characterModal);
+    hideModal(settingsModal);
   } else {
-    if (!profile) return;
-    hideModal(mainMenu);
+    return;
   }
   pendingNewGameDestination = destination;
   const startingNewGame = destination === "campaign";
   els.newGameConfirmTitle.textContent = startingNewGame ? "Begin a New Game?" : "Reset Game?";
   els.newGameConfirmWarning.textContent = "Warning: this permanently resets your coins, character unlocks, selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards. Your selected character will reset to Gecko; your player name will be kept. This cannot be undone.";
   els.confirmNewGameButton.textContent = startingNewGame ? "RESET AND START NEW GAME" : "RESET GAME";
+  document.querySelector("#confirmationSkipIntro").hidden = destination !== "settings" || !settingsFromIntro;
   els.gameShell.inert = true;
   showModal(els.newGameConfirmModal);
+  if (destination === "settings") {
+    window.gameAudio.moveControls();
+    els.cancelNewGameButton.focus({ preventScroll: true });
+  }
 }
 
 function cancelNewGameConfirmation() {
   const destination = pendingNewGameDestination;
+  const restoreRewardError = pendingNewGameProfile && (
+    (pendingReward && !pendingReward.saved)
+    || (pendingTreasureChamber && pendingTreasureChamber.nextProfile && !pendingTreasureChamber.saved)
+  );
   pendingNewGameDestination = null;
   if (pendingNewGameProfile) {
     pendingNewGameProfile = null;
     document.querySelector("#storageNotice").hidden = true;
   }
   hideModal(els.newGameConfirmModal);
-  if (destination === "menu") {
-    els.gameShell.inert = true;
-    showModal(mainMenu);
-  } else if (destination === "selection") {
-    els.gameShell.inert = true;
-    showModal(characterModal);
+  if (destination === "settings") {
+    showSettingsSurface(settingsFromIntro);
+    if (restoreRewardError) showStorageError("Your progress could not be saved. Check browser storage and retry.");
+    settingsResetGame.focus({ preventScroll: true });
   } else {
     els.gameShell.inert = false;
     showModal(els.gameOverModal);
@@ -5336,11 +5577,31 @@ function completeNewGameReset() {
   state.character = profile.selected;
   state.characterName = characterById.get(profile.selected).name;
   hideModal(els.newGameConfirmModal);
-  if (destination === "menu" || destination === "selection") {
-    hideModal(els.gameOverModal);
+  if (destination === "settings") {
+    for (const timer of gameTimers) {
+      if (timer.callback !== cooldownTick) gameClearTimer(timer);
+    }
+    if (cinematicScene >= 0) {
+      window.clearTimeout(cinematicTimer);
+      cinematicTimer = undefined;
+      cinematicScene = -1;
+      gameIntro.classList.remove("is-paused");
+      window.gameAudio.endIntro();
+    }
+    if (settingsSession.origin) settingsSession.origin.inert = settingsSession.originInert;
+    document.querySelectorAll(".modal.open").forEach(hideModal);
+    gameIntro.inert = false;
+    cinematicSettingsPaused = false;
+    cinematicReturnToSettings = false;
+    settingsSession = null;
+    settingsFromIntro = false;
+    settingsButton.hidden = false;
+    clearBattleVisuals();
     resetCampaignRun();
     els.gameShell.inert = true;
     showModal(mainMenu);
+    window.gameAudio.moveControls();
+    resumeGameplay();
   } else {
     els.gameShell.inert = false;
     resetFight();
@@ -5479,12 +5740,10 @@ els.continueButton.addEventListener("click", resetFight);
 els.newCampaignButton.addEventListener("click", () => showNewGameConfirmation("campaign"));
 els.confirmNewGameButton.addEventListener("click", confirmNewGameReset);
 els.cancelNewGameButton.addEventListener("click", cancelNewGameConfirmation);
-els.resetGameButton.addEventListener("click", () => showNewGameConfirmation("menu"));
 els.burnRestartButton.addEventListener("click", resetCampaignRun);
 els.treasureChests.forEach((chest) => chest.addEventListener("click", selectTreasureChest));
 els.treasureContinue.addEventListener("click", continueFromTreasureChamber);
 const characterModal = document.querySelector("#characterModal");
-const characterResetGameButton = document.querySelector("#characterResetGameButton");
 const characterOptionsLand = document.querySelector("#characterOptions");
 const characterKicker = document.querySelector("#characterKicker");
 const characterTitle = document.querySelector("#characterTitle");
@@ -5493,15 +5752,235 @@ const mainMenu = document.querySelector("#mainMenu");
 const nameModal = document.querySelector("#nameModal");
 const collectionModal = document.querySelector("#collectionModal");
 const victoryModal = document.querySelector("#victoryModal");
-characterResetGameButton.addEventListener("click", () => showNewGameConfirmation("selection"));
+const gameIntro = document.querySelector("#gameIntro");
+const cinematicStage = document.querySelector("#cinematicStage");
+const cinematicLogo = document.querySelector("#cinematicLogo");
+const cinematicWorld = document.querySelector("#cinematicWorld");
+const cinematicFinal = document.querySelector("#cinematicFinal");
+const cinematicClosing = document.querySelector("#cinematicClosing");
+const cinematicSkip = document.querySelector("#cinematicSkip");
+const settingsButton = document.querySelector("#settingsButton");
+const settingsModal = document.querySelector("#settingsModal");
+const settingsClose = document.querySelector("#settingsClose");
+const settingsWatchIntro = document.querySelector("#settingsWatchIntro");
+const settingsResetGame = document.querySelector("#settingsResetGame");
+const settingsSkipIntro = document.querySelector("#settingsSkipIntro");
+const introStorageKey = "animal-crush-intro-seen-v1";
+let cinematicScene = -1;
+let cinematicTimer;
+let cinematicRemaining = 0;
+let cinematicStartedAt = 0;
+let cinematicAppActive = true;
+let cinematicSettingsPaused = false;
+let cinematicReturnToSettings = false;
+let settingsSession = null;
+let settingsFromIntro = false;
 createFutureHeroTemplates();
 els.gameShell.inert = true;
+
+function reportIntroStorageError(error) {
+  console.error("Could not save or check the intro preference:", error);
+  const notice = document.querySelector("#introStorageNotice");
+  notice.textContent = "Intro preference could not be stored. The intro may play again on your next visit.";
+  notice.hidden = false;
+}
+
+function finishCinematic() {
+  if (cinematicScene < 0) return;
+  window.clearTimeout(cinematicTimer);
+  cinematicTimer = undefined;
+  cinematicScene = -1;
+  window.gameAudio.endIntro();
+  gameIntro.classList.remove("is-paused");
+  hideModal(gameIntro);
+  if (cinematicReturnToSettings) {
+    cinematicReturnToSettings = false;
+    showSettingsSurface(false);
+    return;
+  }
+  mainMenu.classList.add("open");
+  mainMenu.setAttribute("aria-hidden", "false");
+  window.gameAudio.moveControls();
+  document.querySelector("#newGameButton").focus({ preventScroll: true });
+  gameSetTimeout(() => {
+    if (mainMenu.classList.contains("open") && !mainMenu.contains(document.activeElement)) {
+      document.querySelector("#newGameButton").focus({ preventScroll: true });
+    }
+  }, 200);
+}
+
+function scheduleCinematic() {
+  if (cinematicScene < 0 || !cinematicAppActive || cinematicSettingsPaused || document.hidden) return;
+  cinematicStartedAt = performance.now();
+  cinematicTimer = window.setTimeout(() => {
+    cinematicTimer = undefined;
+    showCinematicScene(cinematicScene + 1);
+  }, cinematicRemaining);
+}
+
+function showCinematicScene(scene) {
+  if (scene > 8) {
+    finishCinematic();
+    return;
+  }
+  cinematicScene = scene;
+  cinematicLogo.hidden = scene !== 0;
+  cinematicWorld.hidden = scene < 1 || scene > 6;
+  cinematicFinal.hidden = scene !== 7;
+  cinematicClosing.hidden = scene !== 8;
+  if (scene >= 1 && scene <= 6) {
+    const world = worldConfigs[scene - 1];
+    const bossIndex = scene * 5 - 1;
+    gameIntro.dataset.world = world.id;
+    document.querySelector("#cinematicWorldNumber").textContent = `WORLD ${scene}`;
+    document.querySelector("#cinematicWorldName").textContent = world.name;
+    document.querySelector("#cinematicBossName").textContent = enemyNames[bossIndex];
+    renderBossIntroArt(enemyStyles[bossIndex], document.querySelector("#cinematicBossArt"), "cinematic");
+  } else {
+    delete gameIntro.dataset.world;
+  }
+  window.gameAudio.setIntroStage(Math.min(scene, 6));
+  cinematicStage.classList.remove("scene-enter");
+  cinematicStage.classList.toggle("final-scene", scene === 7);
+  cinematicStage.classList.toggle("closing-scene", scene === 8);
+  void cinematicStage.offsetWidth;
+  cinematicStage.classList.add("scene-enter");
+  cinematicRemaining = scene === 7 ? 2000 : scene === 8 ? 1400 : 1100;
+  scheduleCinematic();
+}
+
+function startCinematic(fromSettings = false) {
+  if (cinematicScene >= 0) return;
+  try {
+    localStorage.setItem(introStorageKey, "1");
+  } catch (error) {
+    reportIntroStorageError(error);
+  }
+  if (!fromSettings) hideModal(mainMenu);
+  gameIntro.classList.add("open");
+  gameIntro.setAttribute("aria-hidden", "false");
+  window.gameAudio.moveControls();
+  cinematicSkip.focus({ preventScroll: true });
+  window.gameAudio.startIntro();
+  showCinematicScene(0);
+  updateCinematicActivity();
+}
+
+function updateCinematicActivity() {
+  if (cinematicScene < 0) return;
+  gameIntro.classList.toggle("is-paused", !cinematicAppActive || cinematicSettingsPaused || document.hidden);
+  if (!cinematicAppActive || cinematicSettingsPaused || document.hidden) {
+    if (cinematicTimer !== undefined) {
+      window.clearTimeout(cinematicTimer);
+      cinematicTimer = undefined;
+      cinematicRemaining = Math.max(0, cinematicRemaining - (performance.now() - cinematicStartedAt));
+    }
+  } else if (cinematicTimer === undefined) {
+    scheduleCinematic();
+  }
+}
+
+function showSettingsSurface(fromIntro) {
+  settingsFromIntro = fromIntro;
+  settingsWatchIntro.disabled = fromIntro;
+  settingsResetGame.disabled = !profile || (settingsSession && settingsSession.origin === els.newGameConfirmModal);
+  settingsSkipIntro.hidden = !fromIntro;
+  settingsModal.classList.add("open");
+  settingsModal.setAttribute("aria-hidden", "false");
+  settingsButton.hidden = true;
+  window.gameAudio.moveControls();
+  document.querySelector("#musicVolume").focus({ preventScroll: true });
+}
+
+function openSettings() {
+  if (settingsModal.classList.contains("open")) return;
+  const fromIntro = cinematicScene >= 0;
+  if (!settingsSession) {
+    const origin = document.querySelector(".modal.open");
+    settingsSession = {
+      origin,
+      originInert: origin ? origin.inert : false,
+      originAria: origin ? origin.getAttribute("aria-hidden") : null,
+      shellInert: els.gameShell.inert,
+      focus: document.activeElement,
+    };
+    pauseGameplay();
+    els.gameShell.inert = true;
+    if (origin) {
+      origin.inert = true;
+      origin.setAttribute("aria-hidden", "true");
+    }
+  }
+  if (fromIntro) {
+    gameIntro.inert = true;
+    gameIntro.setAttribute("aria-hidden", "true");
+    cinematicSettingsPaused = true;
+    updateCinematicActivity();
+  }
+  showSettingsSurface(fromIntro);
+}
+
+function closeSettings() {
+  if (!settingsModal.classList.contains("open")) return;
+  hideModal(settingsModal);
+  settingsButton.hidden = false;
+  if (settingsFromIntro) {
+    gameIntro.inert = false;
+    gameIntro.setAttribute("aria-hidden", "false");
+    cinematicSettingsPaused = false;
+    updateCinematicActivity();
+    if (cinematicReturnToSettings) {
+      window.gameAudio.moveControls();
+      cinematicSkip.focus({ preventScroll: true });
+      return;
+    }
+  }
+  const session = settingsSession;
+  settingsSession = null;
+  if (session.origin) {
+    session.origin.inert = session.originInert;
+    if (session.originAria === null) session.origin.removeAttribute("aria-hidden");
+    else session.origin.setAttribute("aria-hidden", session.originAria);
+  }
+  els.gameShell.inert = session.shellInert;
+  window.gameAudio.moveControls();
+  resumeGameplay();
+  if (session.focus && session.focus.isConnected) session.focus.focus({ preventScroll: true });
+}
+
+function replayIntroFromSettings() {
+  if (cinematicScene >= 0) return;
+  hideModal(settingsModal);
+  settingsButton.hidden = false;
+  cinematicReturnToSettings = true;
+  startCinematic(true);
+}
+
+cinematicSkip.addEventListener("click", finishCinematic);
+settingsButton.addEventListener("click", openSettings);
+settingsClose.addEventListener("click", closeSettings);
+settingsWatchIntro.addEventListener("click", replayIntroFromSettings);
+settingsResetGame.addEventListener("click", () => showNewGameConfirmation("settings"));
+settingsSkipIntro.addEventListener("click", () => {
+  closeSettings();
+  finishCinematic();
+});
+document.querySelector("#confirmationSkipIntro").addEventListener("click", () => {
+  cancelNewGameConfirmation();
+  closeSettings();
+  finishCinematic();
+});
+document.addEventListener("visibilitychange", updateCinematicActivity);
+window.addEventListener("animalcrushactivitychange", (event) => {
+  cinematicAppActive = event.detail;
+  updateCinematicActivity();
+});
 
 function showModal(modal) {
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
-    if (modal.classList.contains("open")) {
+  gameSetTimeout(() => {
+    if (modal.classList.contains("open") && !modal.contains(document.activeElement)) {
       const target = modal === characterModal
         ? modal.querySelector(".character-option:not(:disabled)")
         : modal.querySelector("input, button:not(:disabled)");
@@ -5738,8 +6217,6 @@ document.querySelector("#storageRetry").addEventListener("click", () => {
       updateUI();
       document.querySelector("#newGameButton").disabled = false;
       document.querySelector("#menuCollectionButton").disabled = false;
-      els.resetGameButton.disabled = false;
-      characterResetGameButton.disabled = false;
     }
   } else {
     saveProfile(profile);
@@ -5747,8 +6224,15 @@ document.querySelector("#storageRetry").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && settingsModal.classList.contains("open")) {
+    event.preventDefault();
+    closeSettings();
+    return;
+  }
   if (event.key !== "Tab") return;
-  const modal = document.querySelector(".modal.open");
+  const modal = document.querySelector(".settings-modal.open") || document.querySelector("#newGameConfirmModal.open")
+    || document.querySelector(".cinematic.open")
+    || document.querySelector(".modal.open");
   if (!modal) return;
   const controls = [...modal.querySelectorAll("button:not(:disabled), input:not(:disabled)")]
     .filter((element) => element.offsetParent !== null);
@@ -5763,7 +6247,7 @@ document.addEventListener("keydown", (event) => {
 });
 els.joystick.addEventListener("pointerdown", (event) => {
   event.preventDefault();
-  if (state.transitionActive || state.introActive) return;
+  if (!state.exploring || state.gameOver || state.transitionActive || state.introActive || joystickPointer !== null) return;
   joystickPointer = event.pointerId;
   els.joystick.setPointerCapture(event.pointerId);
   updateJoystick(event, els.joystick, els.joystickThumb, mapInput);
@@ -5814,7 +6298,7 @@ els.fightJoystick.addEventListener("pointerup", releaseFightJoystick);
 els.fightJoystick.addEventListener("pointercancel", releaseFightJoystick);
 els.fightJoystick.addEventListener("lostpointercapture", releaseFightJoystick);
 window.addEventListener("keydown", (event) => {
-  if (document.querySelector(".modal.open")) return;
+  if (document.querySelector(".modal.open") || document.querySelector("#audioControls").contains(event.target)) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(key)) {
     if (state.exploring || !state.gameOver) event.preventDefault();
@@ -5826,11 +6310,15 @@ window.addEventListener("keyup", (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   pressedKeys.delete(key);
 });
-window.addEventListener("blur", () => pressedKeys.clear());
+window.addEventListener("blur", () => {
+  pressedKeys.clear();
+  resetMapJoystick();
+});
 window.addEventListener("resize", () => {
   if (joystickPointer !== null && !els.joystick.hasPointerCapture(joystickPointer)) resetMapJoystick();
   if (fightJoystickPointer !== null && !els.fightJoystick.hasPointerCapture(fightJoystickPointer)) resetFightJoystick();
   if (state.exploring) {
+    snapMapCamera();
     resizeMapCanvas();
     drawMap();
   } else {
@@ -5846,16 +6334,15 @@ window.addEventListener("resize", () => {
     els.gameShell.classList.remove("resizing");
   }
 });
-setInterval(cooldownTick, 1000);
-if (loadProfile()) {
+gameSetInterval(cooldownTick, 1000);
+const profileLoaded = loadProfile();
+if (profileLoaded) {
   state.character = profile.selected;
   state.characterName = characterById.get(profile.selected).name;
   updateProfileUI();
 } else {
   document.querySelector("#newGameButton").disabled = true;
   document.querySelector("#menuCollectionButton").disabled = true;
-  els.resetGameButton.disabled = true;
-  characterResetGameButton.disabled = true;
 }
 state.enemyLevel = state.floor;
 state.enemyMaxHp = enemyHealthForCurrentStop();
@@ -5865,6 +6352,16 @@ els.player.dataset.character = state.character;
 setExploring(false);
 setControlsDisabled(true);
 requestAnimationFrame(updateMapMovement);
+
+if (profileLoaded) {
+  try {
+    if (localStorage.getItem(introStorageKey) === null && localStorage.getItem(profileStorageKey) === null) {
+      startCinematic();
+    }
+  } catch (error) {
+    reportIntroStorageError(error);
+  }
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
