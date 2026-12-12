@@ -1,25 +1,26 @@
 # Animal Crush — Game Design Document
 
-**Version:** 5.9<br>
+**Version:** 5.14<br>
 **Status:** As-built design reference  
-**Last reviewed:** 2026-12-11
+**Last reviewed:** 2026-12-12
 
 This document describes the implemented game in this workspace. It is the source of truth for campaign flow, combat, presentation, and current build boundaries.
 
 ## 1. High concept
 
-**Animal Crush** is a landscape-first mobile action game with portrait support. Enter a player name, choose an animal hero, travel through six worlds, and defeat 30 bosses. Combat combines direct attacks, blocking, Lightning, and movement. XP earned from victories unlocks one of three upgrades at a time; coins unlock cosmetic heroes.
+**Animal Crush** is a landscape-first mobile action game with portrait support. Enter a player name, choose an animal hero, travel through seven worlds, and defeat 35 bosses. Combat combines direct attacks, blocking, Lightning, and movement. XP earned from victories unlocks one of three upgrades at a time; coins unlock cosmetic heroes.
 
-The campaign is a single continuous run with six sequential worlds:
+The campaign is a single continuous run with seven sequential worlds:
 
 1. **Devil's Playground:** Robot, Mad Scientist, Deadly Cobra, Scorpion, and King Devil.
 2. **Aqua Land:** Clown King, Giant Squid, Great White Shark, Kraken, and Mosasaurus.
-3. **Wildwood:** Giant Owl, Deer King, Alpha Wolf, Ancient Treant, and Forest Titan.
-4. **Arctic Realm:** Emperor Penguin, Giant Seal, Snow Fox Spirit, Polar Bear Warlord, and Ice Dragon.
+3. **Wildwood:** Giant Owl, Deer King, Alpha Wolf, Woodland Guardian, and Forest Titan.
+4. **Arctic Realm:** Emperor Penguin, Giant Seal, Snow Fox Spirit, Yeti, and Ice Dragon.
 5. **Desert Kingdom:** Giant Camel, Rattlesnake, Sand Scorpion, Pharaoh Guardian, and Sand Wyrm.
 6. **Jungle World:** Monkey King, Ancient Crocodile, Shadow Panther, Gorilla Titan, and Ancient Sloth King.
+7. **Sky Kingdom:** Aetherwing, Tempest Horn, Zephyr Serpent, Solar Phoenix, and Titan of the Storm.
 
-Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champion before exploring. Each subsequent world unlocks on its predecessor's final-boss victory. Defeating Ancient Sloth King completes the campaign.
+Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champion before exploring. Each subsequent world unlocks on its predecessor's final-boss victory. Ancient Sloth King unlocks Sky Kingdom; defeating Titan of the Storm completes the campaign.
 
 ## 2. World progression and game flow
 
@@ -38,12 +39,12 @@ Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champio
 | Wildwood | Giant Owl | Owl Woods |
 | Wildwood | Deer King | Deer Grove |
 | Wildwood | Alpha Wolf | Wolf Territory |
-| Wildwood | Ancient Treant | Ancient Thicket |
+| Wildwood | Woodland Guardian | Ancient Thicket |
 | Wildwood | Forest Titan | Titan Glade finale |
 | Arctic Realm | Emperor Penguin | Penguin Coast |
 | Arctic Realm | Giant Seal | Seal Bay |
 | Arctic Realm | Snow Fox Spirit | Fox Pass |
-| Arctic Realm | Polar Bear Warlord | Frozen Stronghold |
+| Arctic Realm | Yeti | Frozen Stronghold |
 | Arctic Realm | Ice Dragon | Glacier Peak finale |
 | Desert Kingdom | Giant Camel | Camel Crossing |
 | Desert Kingdom | Rattlesnake | Serpent Dunes |
@@ -55,10 +56,15 @@ Defeating King Devil unlocks Aqua Land, where the player chooses an Aqua Champio
 | Jungle World | Shadow Panther | Shadow Jungle |
 | Jungle World | Gorilla Titan | Gorilla Valley |
 | Jungle World | Ancient Sloth King | Lost Temple finale |
+| Sky Kingdom | Aetherwing | Cloud Meadows |
+| Sky Kingdom | Tempest Horn | Storm Highlands |
+| Sky Kingdom | Zephyr Serpent | Celestial Reefs |
+| Sky Kingdom | Solar Phoenix | Sunspire Sanctuary |
+| Sky Kingdom | Titan of the Storm | Crown of Heaven finale |
 
 Each world has four gates followed by a final portal. Reaching the active objective near the centre of the trail automatically begins its fight; there is no interaction button. After a non-final victory, the player returns to the trail near the cleared gate and continues forward. Cleared gates and the active objective are visible; later objectives stay hidden until active. The final portal becomes prominent when it is active.
 
-The worlds share the same route scale and winding trail layout, with themed bends and landmarks separating objectives. Their gates are visual encounter markers, not collision barriers. Decorations are visual-only and do not obstruct movement. Trees, rocks, and crates in Devil's Playground remain solid; burning trees cause defeat on contact.
+The worlds share the same route scale and objective spacing, with world-specific winding bends and themed landmarks separating objectives. Their gates are visual encounter markers, not collision barriers. Decorations are visual-only and do not obstruct movement. Trees, rocks, and crates in Devil's Playground remain solid; burning trees cause defeat on contact.
 
 ### Devil's Playground
 
@@ -96,15 +102,41 @@ Desert Kingdom uses sunlit dunes, palms, pyramids, ruins, statues, and drifting 
 
 Jungle World is an ancient, overgrown civilization rendered with layered canopy silhouettes, enormous trees, hanging vines and fruit, waterfalls, dense foliage, mossy ruins, stone guardians, golden relics, and warm shafts of mysterious light. Its five regional palettes move from a bright green canopy through a river, a shadowed jungle, and ruined valleys into the gold-lit Lost Temple. Decorative scenery is visual-only and does not change movement or collision.
 
-The four gates have distinct motifs: a vine-wrapped Monkey King arch with fruit and lanterns; Crocodile River's stone jaws and waterline; Shadow Jungle's cat statues and glowing eyes; and Gorilla Valley's stone fists and carved runes. The Ancient Sloth King rift is the largest world structure: a giant ruined temple with monumental columns, golden energy, and ancient markings.
+The four gates have distinct motifs: a vine-wrapped Monkey King arch with fruit and lanterns; Crocodile River's stone jaws and waterline; Shadow Jungle's cat statues and glowing eyes; and Gorilla Valley's stone fists and carved runes. The Ancient Sloth King rift is a giant ruined temple with monumental columns, golden energy, and ancient markings.
 
 Arena themes are distinct for each fight: the Monkey King faces the player among canopy bridges and tropical light; the Ancient Crocodile fights beside a wet, mossy river; the Shadow Panther hunts in near-darkness with glowing eyes in the foliage; the Gorilla Titan stands among massive stone ruins; and the Ancient Sloth King guards a dramatic lost temple framed by giant statues and golden energy.
+
+### Sky Kingdom
+
+Above the clouds, a winding cloud bridge passes floating islands, sky temples, ruins, cloud gardens, rainbow waterfalls, distant airships, sunlight, storm clouds and lightning towers. Five regional palettes progress from bright meadows through stormy highlands, celestial reefs and a golden sanctuary to the storm-dark Crown of Heaven. Scenery is decorative and existing movement and encounter triggers are unchanged.
+
+Aetherwing's gate has wings and cloud pillars; Tempest Horn's has great horns and lightning crystals; Zephyr Serpent's has curling sky-serpent forms and runes; Solar Phoenix's has golden flames and celestial light. The Titan rift is Sky Kingdom's largest portal, a huge vortex framed by floating ruins and lightning.
+
+Each arena has its own presentation: clouds for Aetherwing, a stormy peak for Tempest Horn, floating ruins for Zephyr Serpent, sunlight and temple columns for Solar Phoenix, and a vast lightning vortex for Titan of the Storm.
 
 ## 3. Player characters
 
 The main menu opens a new game or the permanent **CHARACTER COLLECTION**. Starting a game asks for a player name (up to 24 characters) and a character; the saved name and selection are restored on later visits. The name appears in the header and combat HUD alongside the hero's name.
 
 The collection is also accessible during exploration and from victory screens. Cards show the hero's portrait, description, price, and **OWNED**, **LOCKED**, or **SELECTED** state. Affordable locked heroes are highlighted. Purchasing deducts coins and adds ownership; selecting an owned hero equips it. Any owned hero can be selected in any world. The starting choice may also purchase an affordable hero from an unlocked world.
+
+### Aura collection
+
+The collection has **CHARACTERS** and **AURAS** tabs. Each aura card previews its effect on the selected character and identifies its unlocking boss. Selecting an unlocked aura equips it; **NONE** removes the effect. The equipped aura appears in character previews, on the exploration map, and in combat. Auras are cosmetic only and do not affect statistics, hitboxes, controls, combat, or progression.
+
+Each aura has a recognizable world-themed silhouette: Inferno has flames, embers, fire glow, and stylized heat shimmer; Ocean has waves, bubbles, and water shimmer; Nature has leaves, fireflies, and green magic; Frost has ice crystals, snowflakes, and mist; Desert has sand streams, dust, and heat shimmer; Jungle has vines, ancient glyphs, and green-gold sparks; and Storm has a large storm cloud, lightning arcs, and electrical sparks. The effects use lightweight SVG layers in combat and previews and cached SVG sprites on the map. Reduced-motion preferences keep the effects visible but stop their animation.
+
+| Final portal boss | Aura |
+|---|---|
+| King Devil | Inferno Aura |
+| Mosasaurus | Ocean Aura |
+| Forest Titan | Nature Aura |
+| Ice Dragon | Frost Aura |
+| Sand Wyrm | Desert Aura |
+| Ancient Sloth King | Jungle Aura |
+| Titan of the Storm | Storm Aura |
+
+The victory screen announces a newly unlocked aura after the reward is saved. Repeated victories do not grant duplicates or repeat the unlock message. Aura unlocks and the equipped aura persist with the profile; **PLAY AGAIN** retains them, while confirmed **NEW GAME** and **RESET GAME** clear them. For older profiles, the first six auras are restored from their corresponding recorded next-world unlocks. Older profiles do not record Titan's defeat, so Storm Aura requires a new victory over Titan.
 
 ### Devil's Playground roster
 
@@ -162,13 +194,25 @@ The Jungle World collection becomes permanently purchasable after Desert Kingdom
 | Panther | 1450 | A quiet traveler of the shadow jungle. |
 | Gorilla | 1500 | A mighty protector of the valley. |
 
+### Sky Kingdom roster
+
+The Sky Kingdom collection becomes permanently purchasable after Ancient Sloth King is defeated. These characters remain cosmetic-only.
+
+| Character | Cost | Description |
+|---|---:|---|
+| Hawk | 1600 | A keen-eyed cloud explorer. |
+| Falcon | 1650 | A swift friend of the open sky. |
+| Mountain Goat | 1700 | A sure-footed mountain climber. |
+| Phoenix Chick | 1750 | A little spark of celestial sunshine. |
+| Flying Squirrel | 1800 | A playful glider among the clouds. |
+
 Character choice changes the hero's name and appearance. Illustrated selection cards and combat artwork use the same animal designs, while the map uses matching Canvas artwork with character-specific idle movement. Gecko is lively, Giraffe graceful, Tiger confident, Wolf alert, and Bear sturdy. Combat art breathes, blinks and moves its head, tail and ears as appropriate; Gecko tilts its head and Giraffe sways its neck. Strikes swing the arms and recoil, blocks raise a guard, and Lightning lifts both arms into a brief visual charge before the bolt. Tiger has a wide swipe, Wolf leans into attacks, and Bear has a heavy strike with a decorative ground ripple.
 
 The Aqua Champion cards feature large underwater portraits and flavour text. Clown Fish moves its fins and tail, Dolphin swims with its tail, Sea Turtle breathes and moves its flippers, Octopus moves its tentacles and eyes, and Shark Pup has a confident silhouette and moving tail. Their arena and map artwork has matching idle movement; each uses a creature-appropriate cosmetic strike. Wildwood, Arctic, Desert, and Jungle heroes each have species-specific body, head, limb, and tail silhouettes in their shared selection, arena, and map artwork: for example, Penguin has flippers and a broad body, Seal has a streamlined body, Camel has a long neck and humps, and Crocodile has a long snout and tail. These cosmetic shapes do not change collision or controls. Lightning damage and combat timing remain immediate and unchanged. All characters share the same gameplay statistics and abilities, with no damage, health, XP or speed bonuses.
 
 ## 4. Exploration and controls
 
-The player moves along each winding trail and automatically enters the current encounter on reaching its gate or portal. Contrasting trail edges help show the route, while the camera follows smoothly and snaps to the player when exploration resumes or the view resizes. Movement uses the touch joystick or WASD/arrow keys. The exploration joystick has a small dead zone and finer control near its centre; full deflection retains full speed. Moving diagonally into a rock or crate allows sliding along it when space is clear.
+The player moves along each winding trail and automatically enters the current encounter on reaching its gate or portal. Forward movement follows the route; while moving forward without meaningful sideways input, the player gently drifts toward its centre. The drift is suspended when it could cross a solid obstacle or burning tree, and deliberate sideways steering remains under player control. Contrasting trail edges help show the route, while the camera follows smoothly and snaps to the player when exploration resumes or the view resizes. Movement uses the touch joystick or WASD/arrow keys. The exploration joystick has a small dead zone and finer control near its centre; full deflection retains full speed. Moving diagonally into a rock or crate allows sliding along it when space is clear.
 
 In Devil's Playground, ground rings mark solid obstacles: warm rings show the burning-tree contact zone and pale rings mark rocks and crates. A trail hint explains that burning trees cause defeat while path-side ground fire is visual only. Tree contact still causes an immediate burn defeat, and sliding cannot push the player into a tree.
 
@@ -192,7 +236,7 @@ In combat, the touch joystick or keyboard moves the player around the arena. Str
 
 - **Strike:** attack plus a random 0–6 damage. A critical hit has the current critical chance and deals 1.75× rolled damage, rounded to the nearest integer.
 - **Block:** reduces the next landed attack to one quarter damage, rounded up.
-- **Lightning:** deals `24 + 3 × player level` damage and heals up to 12 HP (plus any healing upgrade), capped at maximum health. Cooldown is four seconds.
+- **Lightning:** deals `24 + 3 × player level` damage and heals up to 12 HP, capped at maximum health. Cooldown is four seconds.
 
 Only one player action can be resolving at a time. Enemy special attacks show a warning or wind-up while the player can still move to dodge; attack controls remain locked during the response.
 
@@ -231,12 +275,12 @@ Every boss encounter begins with a **WARNING** introduction that fades in, holds
 | Giant Owl | Watcher of the Woods | Feather Storm marks three impact areas. |
 | Deer King | Lord of the Grove | Nature Charge marks a lane. |
 | Alpha Wolf | Pack Leader | Predator Rush marks a lane. |
-| Ancient Treant | Guardian of Roots | Root Slam marks two impact areas. |
+| Woodland Guardian | Guardian of Roots | Root Slam marks two impact areas. |
 | Forest Titan | Ancient Heart of Wildwood | Titan Slam; below half health, alternates with Forest Fury, which marks three areas. |
 | Emperor Penguin | Ruler of the Frozen Coast | Ice Slide marks a lane. |
 | Giant Seal | Master of the Bay | Snow Wave marks a lane. |
 | Snow Fox Spirit | Guardian of Winter | Spirit Dash marks two areas. |
-| Polar Bear Warlord | King of the North | Glacier Smash marks an impact area. |
+| Yeti | Terror of the Frozen Wilds | Glacier Smash marks one impact area. Below half health, Frost Rage changes presentation only. |
 | Ice Dragon | Ancient Frostlord | Alternates lane-marking Frost Breath with three-zone Icefall. Below half health, Frost Storm marks three areas between those attacks. |
 | Giant Camel | Beast of the Dunes | Alternates two-zone Sand Spit with a lane-marking Stampede. |
 | Rattlesnake | Venom of the Sands | Rattle Warning precedes Poison Strike or Venom Pool. The pool persists for three seconds and deals 4 HP per second inside it; only one pool remains at a time. |
@@ -248,14 +292,23 @@ Every boss encounter begins with a **WARNING** introduction that fades in, holds
 | Shadow Panther | Hunter of the Darkness | Shadow Dash is a fast, teleport-like strike across a marked lane. |
 | Gorilla Titan | King of the Valley | Ground Smash creates multiple marked shockwave zones. |
 | Ancient Sloth King | The Sleeping Guardian | Earth Shaker/Titan Slam is a massive delayed impact. Below half health, Jungle Fury begins: the guardian accelerates and attacks more aggressively with faster windups and repeated multi-zone strikes. |
+| Aetherwing | Guardian of the Clouds | Thunder Dive marks a lane. |
+| Tempest Horn | Breaker of Mountains | Storm Charge marks a wide lane. |
+| Zephyr Serpent | Ruler of the Endless Sky | Hurricane Strike marks three areas. |
+| Solar Phoenix | The Eternal Flame | Solar Flare marks two areas. |
+| Titan of the Storm | King of the Sky Kingdom | Storm Smash marks one large area. Below half health, **THE STORM AWAKENS** alternates three-zone Skyfall Tempest with Storm Smash. |
 
 Jungle boss silhouettes reinforce their roles: Monkey King wears a jungle crown and tribal decorations and has a large tail; Ancient Crocodile has huge jaws, ancient scales, and river moss; Shadow Panther is dark and stealthy with glowing eyes; Gorilla Titan is a huge muscular figure in stone armor; Ancient Sloth King is an enormous vine-covered sloth in mossy rune armor with glowing eyes.
 
 The Scientist's poison bottle deals its normal hit and leaves a positional cloud. The cloud lasts four seconds in Phase 1 or six seconds in Phase 2 and deals 5 HP per second while the player's centre is inside it.
 
-King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus keeps its established size but has an armored, spined silhouette, a massive toothed jaw, glowing eye, and ancient marine runes. Its abyssal introduction and arena feature deep-water light and currents; in Phase II its runes and spines blaze and its glow intensifies. Its breathing body and moving tail remain decorative. Aqua bosses and later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; the final bosses of Wildwood, Arctic Realm, Desert Kingdom, and Jungle World use enlarged artwork and a Phase II alert. The Sloth King is visibly the largest Jungle boss and slow in Phase 1; below half health its Jungle Fury alert, faster animation, shorter windup, and multi-zone attacks signal the sudden escalation. Marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Existing world arenas retain their established motifs.
+King Devil's enlarged inline SVG has a broad wingspan, larger crown and shoulder armour, glowing eyes, moving wings and an idle float. Hellfire surrounds him in a darkened arena, and a distinct introduction announces the Devil's Playground finale. These effects do not change his combat hitbox. Mosasaurus keeps its established size but has an armored, spined silhouette, a massive toothed jaw, glowing eye, and ancient marine runes. Its abyssal introduction and arena feature deep-water light and currents; in Phase II its runes and spines blaze and its glow intensifies. Its breathing body and moving tail remain decorative. Aqua bosses and later bosses have distinct SVG artwork and idle animations. Later bosses also have themed arena colours, warnings, attack effects, introductions, and victory messages; the final bosses of Wildwood, Arctic Realm, Desert Kingdom, Jungle World, and Sky Kingdom use enlarged artwork and a Phase II alert. The Sloth King is visibly the largest Jungle boss and slow in Phase 1; below half health its Jungle Fury alert, faster animation, shorter windup, and multi-zone attacks signal the sudden escalation. Marked attacks use the standard enemy damage formula, and their marks are removed on exit, defeat, or transition. Existing world arenas retain their established motifs.
 
 Giant Squid's enlarged glowing eye, moving tentacles, and ink aura intensify in its Tentacle Strike phase. Great White Shark has scars, an aggressive brow, and a moving wake that quickens in Feeding Frenzy. Ice Dragon's broad wings and ice crystals brighten and grow during Frost Storm. Giant Camel wears ancient armor and a jeweled treasure saddle; Rattlesnake has a flared hood, venom-lit fangs, and a rattling tail; Sand Scorpion has enlarged claws, a glowing stinger, and a visible burrow. Their themed arena layers and illustrated introductions reinforce these identities in both orientations. These artwork and atmosphere effects do not change their combat geometry or timing.
+
+Yeti is a broad-shouldered, white-furred arctic monster with huge clawed hands, ice armor, crystal growths, glowing blue eyes, drifting snow, and icy breath. The Frozen Stronghold arena has blue-white lighting, icy ground, and a snowstorm. Below 50% health, **FROST RAGE** intensifies the storm, eyes, breath, and crystals without changing Glacier Smash or any combat mechanics. The illustrated warning appears in both orientations; the enlarged artwork does not alter the combat hitbox. The playable Polar Bear remains a separate character.
+
+Sky Kingdom's guardians include a lightning-winged eagle, an armored ram with storm horns, a flying serpent and a radiant phoenix. Titan of the Storm is a towering living storm with a crown, ancient armor, lightning and a rotating vortex, not an animal. When **THE STORM AWAKENS**, its arena darkens, the storm intensifies, its glow brightens and the vortex grows. The Titan's enlarged artwork does not change combat geometry.
 
 Critical hits trigger a light screen shake, special boss attacks a medium shake, and boss defeats a heavy shake. Damage and victory also use brief arena flashes. Effect layers are CSS/canvas based and use reduced-motion overrides.
 
@@ -263,7 +316,7 @@ Critical hits trigger a light screen shake, special boss attacks a medium shake,
 
 ### Coins and victories
 
-Each boss victory awards coins in addition to the existing XP. Rewards are per victory, including victories on replay:
+Each boss victory awards coins in addition to XP. The following are base rewards per victory, including victories on replay; the world-completion bonuses listed below are added separately:
 
 | Boss | Coins | Boss | Coins |
 |---|---:|---|---:|
@@ -273,7 +326,7 @@ Each boss victory awards coins in addition to the existing XP. Rewards are per v
 | Scorpion | 125 | Kraken | 200 |
 | King Devil | 150 | Mosasaurus | 250 |
 
-World completion bonuses are included in each final-boss victory reward, including on replay. Existing world rewards and bonuses remain unchanged.
+World completion bonuses are added to each final-boss victory reward, including on replay. Devil's Playground adds 100 coins and Aqua Land adds 300 coins, making their final-boss totals 250 and 550 coins respectively. The remaining worlds' base rewards and bonuses are:
 
 | World | Boss rewards in encounter order | Completion bonus | World total |
 |---|---|---:|---:|
@@ -281,28 +334,29 @@ World completion bonuses are included in each final-boss victory reward, includi
 | Arctic Realm | 550, 600, 650, 700, 750 | 800 | 4,050 |
 | Desert Kingdom | 750, 850, 950, 1,050, 1,150 | 1,000 | 5,750 |
 | Jungle World | 1,000, 1,100, 1,200, 1,300, 1,600 | 2,200 | 8,400 |
+| Sky Kingdom | 1,200, 1,300, 1,400, 1,500, 1,800 | 2,400 | 9,600 |
 
-The full campaign awards 22,900 coins. The 28 paid heroes cost 22,900 coins, excluding Gecko and the one-time Clown Fish gift. This keeps the complete roster earnable over one full campaign; replayed encounters continue to fund additional or earlier purchases.
+The full campaign awards 32,500 coins. The 33 paid heroes cost 31,400 coins, excluding Gecko and the one-time Clown Fish gift. This keeps the complete roster earnable over one full campaign; replayed encounters continue to fund additional or earlier purchases.
 
 The **VICTORY** screen displays XP earned and total coins earned with a `+` prefix, plus the current balance, and offers **UNLOCK CHARACTER** and **CONTINUE**. On a world-final victory, it also shows the completion bonus separately and marks it as included in the coin total. The first button opens the collection and returns to the same victory screen. After continuing, the existing upgrade choice, next encounter, world transition, or campaign-completion flow follows. Each victory and its bonus are credited together once; storage failures are displayed and the reward must be saved before continuing.
 
 ### Interworld Treasure Chamber
 
-After every world-final boss, including Ancient Sloth King, the player enters a themed Treasure Chamber before the next-world transition or campaign-completion screen. The chamber uses the completed world's palette and motif: infernal embers, underwater light, enchanted foliage, arctic ice, desert sandstone, or jungle vines and gold. The three closed chests look identical; their coin, skill-point, and Mystery rewards are shuffled among the chest positions for each visit:
+After every world-final boss, the player enters a themed Treasure Chamber before the next-world transition or campaign-completion screen. The chamber uses the completed world's palette and motif, including sky-blue light and gold for Sky Kingdom. The three closed chests look identical; their coin, skill-point, and Mystery rewards are shuffled among the chest positions for each visit:
 
 | Reward option | Reward |
 |---|---|
-| **COINS** | 150, 200, 250, 300, 350, or 400 coins by world order. |
-| **SKILL POINT** | One immediate choice from the existing upgrade list. It does not add a level or change XP. In the final chamber, it becomes a coin bonus worth twice the world's coin-cache amount. |
-| **MYSTERY** | A 50% chance of twice that world's coin-cache amount, otherwise one skill-point choice. In the final chamber, it awards two or three times the coin-cache amount. |
+| **COINS** | 150, 200, 250, 300, 350, 400, or 450 coins by world order. |
+| **SKILL POINT** | One immediate choice from the existing upgrade list. It does not add a level or change XP. In Jungle World and the final Sky chamber, it becomes a coin bonus worth twice the world's coin-cache amount. |
+| **MYSTERY** | A 50% chance of twice that world's coin-cache amount, otherwise one skill-point choice. In Jungle World and the final Sky chamber, it awards two or three times the coin-cache amount. |
 
 Before selection, all three chests are closed, visually identical, and have no reward labels. The player chooses one chest; it opens first and reveals the only reward they receive. The other two chests then open automatically in sequence, revealing the rewards missed without granting them. Outcomes, including Mystery results, are fixed when the chamber opens and cannot be rerolled. Each reveal uses a reward animation and celebratory spark effects. A skill-point choice applies one of the existing run-only upgrades; Critical Eye is omitted from this bonus choice when critical chance is already capped. Coin rewards are added to the saved profile before the player may continue; a failed save keeps the selected reward pending and exposes the existing retry flow. Skill-point upgrades follow the normal run-only save boundary and are not added to the persistent profile.
 
-The 22,900-coin campaign total above excludes optional chamber rewards. Choosing the coin reward at all six completions adds 1,650 coins; choosing Mystery at all six and receiving its maximum coin result adds up to 3,700. This provides extra character-unlock flexibility while retaining the original boss rewards, completion bonuses, XP progression, and save format.
+The 32,500-coin campaign total above excludes optional chamber rewards. Choosing the coin reward at all seven completions adds 2,100 coins. Jungle's former final-chamber coin outcomes remain unchanged.
 
 ### XP and upgrades
 
-The player earns XP from combat victories. The starting level-up threshold is 100 XP and grows by a factor of 1.28, rounded to the nearest integer. When a non-final victory reaches the threshold, one threshold is subtracted and the player selects one upgrade:
+The player earns XP from combat victories. The starting level-up threshold is 100 XP and grows by a factor of 1.28, rounded to the nearest integer. When any victory except the final campaign boss reaches the threshold, one threshold is subtracted and the player selects one upgrade:
 
 | Upgrade | Effect |
 |---|---|
@@ -316,24 +370,24 @@ After each non-final encounter, the player recovers 40% of maximum health, round
 
 ### World transition
 
-After each world-final victory, the player continues and selects any pending level-up, then chooses one chest in that world's Treasure Chamber. The chosen reward is revealed, then both unchosen chests open automatically and reveal the missed rewards before the player can continue. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom → Jungle World. Desert Kingdom's final victory unlocks the Jungle roster and transitions to Jungle World. Ancient Sloth King's victory also grants a chamber choice before **WORLD COMPLETE / JUNGLE WORLD CLEARED** and campaign completion; it does not attempt to unlock another world.
+After each world-final victory, the player continues and selects any pending level-up, then chooses one chest in that world's Treasure Chamber. The chosen reward is revealed, then both unchosen chests open automatically and reveal the missed rewards before the player can continue. The game displays **WORLD COMPLETE / [WORLD] CLEARED**, followed by **NEW WORLD UNLOCKED / [NEXT WORLD]**, then reveals the destination. The sequence is Devil's Playground → Aqua Land → Wildwood → Arctic Realm → Desert Kingdom → Jungle World → Sky Kingdom. Ancient Sloth King's victory unlocks the Sky roster and transitions to Sky Kingdom after its chamber; Titan's victory leads to the Sky completion screen and campaign completion.
 
-The first victory also grants the one-time Clown Fish gift. After the Aqua reveal, **CHOOSE YOUR AQUA CHAMPION / Select your hero for Aqua Land** keeps movement and combat locked until an owned or affordable Aqua Champion is selected. Later transitions resume exploration without a mandatory character choice. Temporary combat effects are cleared at every transition.
+The first King Devil victory also grants the one-time Clown Fish gift. After the Aqua reveal, **CHOOSE YOUR AQUA CHAMPION / Select your hero for Aqua Land** keeps movement and combat locked until an owned or affordable Aqua Champion is selected. Later transitions resume exploration without a mandatory character choice. Temporary combat effects are cleared at every transition.
 
 ## 8. Failure, restart, and completion
 
 - **Combat defeat:** **TRY AGAIN** restores player and current enemy health, clears cooldown, and retries the current encounter. Level, XP, and upgrades remain.
-- **Burn defeat:** restarts the campaign and resets progression to the beginning. Character choice remains selected.
-- **Campaign completion:** defeating Ancient Sloth King displays **Campaign complete!**, **PLAY AGAIN**, and **NEW GAME**. **PLAY AGAIN** restarts at Devil's Playground with starting run stats while retaining the current saved coins, character unlocks, selected character, and world unlocks. **NEW GAME** opens a warning and requires confirmation; confirming resets coins, owned characters (back to Gecko), selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards, then starts at Devil's Playground as Gecko. The player name is retained. Cancelling leaves the completed campaign and all saved data unchanged; if the reset cannot be saved, it stays pending for retry and does not start the new campaign.
-- **Settings reset:** **RESET GAME** is available only in Settings and opens a warning and confirmation. Confirming resets saved and in-memory progress to the default Gecko profile, preserves only the player name, and returns to the main menu. Cancelling returns to Settings without changing progress. A failed save stays pending for retry and does not apply the reset.
+- **Burn defeat:** **RESTART** resets the run and returns to the beginning of Devil's Playground. The saved profile, including coins, unlocks, and selected character, remains intact.
+- **Campaign completion:** defeating Titan of the Storm displays **Campaign complete!**, **PLAY AGAIN**, and **NEW GAME**. **PLAY AGAIN** restarts at Devil's Playground with starting run stats while retaining the current saved coins, character unlocks, selected character, and world unlocks. **NEW GAME** opens a warning and requires confirmation; confirming resets coins, owned characters (back to Gecko), selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards, then starts at Devil's Playground as Gecko. The player name is retained. Cancelling leaves the completed campaign and all saved data unchanged; if the reset cannot be saved, it stays pending for retry and does not start the new campaign.
+- **Settings reset:** **RESET GAME** is available only in Settings and opens a warning and confirmation. Confirming resets saved and in-memory progress to the default Gecko profile, retains the player name and returns to the main menu. Audio preferences are stored separately and remain intact. Cancelling returns to Settings without changing progress. A failed save stays pending for retry and does not apply the reset.
 
 ## 9. User interface
 
 The main menu offers **NEW GAME** and **CHARACTER COLLECTION**. **WATCH INTRO** and **RESET GAME** are available in Settings; reset confirmation explains which progress will be erased and that the player name is retained.
 
-On a first launch without a saved profile, a roughly 11.1-second cinematic reveals the Animal Crush logo, then Devil's Playground and King Devil, Aqua Land and Mosasaurus, Wildwood and Forest Titan, Arctic Realm and Ice Dragon, Desert Kingdom and Sand Wyrm, and Jungle World and Ancient Sloth King. Existing SVG boss art, animated titles, and lightweight themed atmosphere lead into the four messages **Choose Your Animal**, **Defeat The Guardians**, **Unlock New Worlds**, and **Become the Champion**, followed by a closing Animal Crush title. The subtle **Designed by Harris & Hamish** credit remains at the bottom throughout. **TAP TO SKIP** is available immediately throughout, including from Settings; **WATCH INTRO** replays the sequence from Settings. Reduced-motion settings suppress decorative animation, and the sequence pauses while the app is backgrounded or Settings is open.
+On every game launch or page reload, a roughly 11.8-second cinematic reveals the Animal Crush logo, then Devil's Playground and King Devil, Aqua Land and Mosasaurus, Wildwood and Forest Titan, Arctic Realm and Ice Dragon, Desert Kingdom and Sand Wyrm, Jungle World and Ancient Sloth King, and Sky Kingdom and Titan of the Storm. SVG boss art, animated titles, and lightweight themed atmosphere lead into the four messages **Choose Your Animal**, **Defeat The Guardians**, **Unlock New Worlds**, and **Become the Champion**, followed by a closing Animal Crush title and the main menu. The subtle **Designed by Harris & Hamish** credit remains at the bottom throughout. **TAP TO SKIP** is available immediately throughout, including from Settings; **WATCH INTRO** replays the sequence from Settings. Reduced-motion settings suppress decorative animation, and the sequence pauses while the app is backgrounded or Settings is open.
 
-The synthesized, offline Animal Crush theme adds layers as the worlds appear and fades into the menu music. A top-right **SETTINGS** button opens a modal with independent music and sound-effects volume sliders, a mute toggle, **WATCH INTRO**, **RESET GAME**, and **CLOSE**. Settings pauses exploration, combat, cooldowns, encounter timers, and gameplay animation; closing it resumes the previous screen. Replaying the intro from Settings keeps gameplay paused and returns to Settings afterward. During an intro the replay option is disabled and **TAP TO SKIP** remains available. Audio preferences use the existing saved settings and apply to both intro and menu music and all effects. If a browser blocks automatic sound, visuals continue and **TAP FOR SOUND** starts audio after a gesture; replay can start audio with its Settings tap. Backgrounding pauses music, and platform volume and silent-mode settings also apply.
+The synthesized, offline Animal Crush theme adds layers as the worlds appear and fades into the background music used in the menu and gameplay. Sound effects cover selections, hits, critical hits, blocks, Lightning, boss warnings, victories, and defeats. A top-right **SETTINGS** button opens a modal with independent music and sound-effects volume sliders, a mute toggle, **WATCH INTRO**, **RESET GAME**, and **CLOSE**. Music defaults to 35%, sound effects to 70%, and mute to off. Settings pauses exploration, combat, cooldowns, encounter timers, and gameplay animation; closing it resumes the previous screen. Replaying the intro from Settings keeps gameplay paused and returns to Settings afterward. During an intro the replay option is disabled and **TAP TO SKIP** remains available. Audio preferences are saved separately from the profile and apply to both music tracks and all effects. If a browser blocks automatic sound, visuals continue and **TAP FOR SOUND** starts audio after a gesture; replay can start audio with its Settings tap. Backgrounding pauses music, and platform volume and silent-mode settings also apply.
 
 The persistent header shows the Animal Crush branding, player name, coin balance, player level, collection access during exploration, and the **EXIT** control during combat. The world HUD shows the current world, region where applicable, boss/gate progress, movement hint, and exploration joystick.
 
@@ -347,18 +401,21 @@ The mobile layout supports both orientations and recommends landscape. On landsc
 
 ## 11. Save behaviour and build boundaries
 
-Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, the Aqua, Wildwood, Arctic, Desert, and Jungle milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. A confirmed **NEW GAME** or **RESET GAME** replaces this profile with the default profile while carrying forward only the player name; the reset must save successfully before it is applied. These reset actions overwrite the game's profile entry and leave unrelated origin storage untouched. The intro-seen marker and audio preferences are stored separately and survive game resets. Existing saved profiles go straight to the menu; an installation with neither a profile nor an intro marker is treated as new. If intro storage fails, a nonblocking notice explains that it may play again. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful.
+Player name, coins (including saved Treasure Chamber coin rewards), owned characters, selected character, aura unlocks and selection, the Aqua, Wildwood, Arctic, Desert, Jungle, and Sky milestones, and the one-time gift status are stored in a versioned local-storage profile. Existing profiles without newer world milestones load those milestones locked, preserving all other data. Older profiles do not record Ancient Sloth King's defeat, so Sky unlocks after defeating him in a new run. Aura migration uses recorded milestones as described above; new profiles start with no aura equipped or unlocked. A confirmed **NEW GAME** or **RESET GAME** replaces this profile with the default profile while carrying forward only the player name; the reset must save successfully before it is applied. These reset actions overwrite the game's profile entry and leave unrelated origin storage untouched. Audio preferences are stored separately and survive game resets. The intro plays on every launch regardless of the saved profile or any legacy intro-seen marker; existing markers are left untouched. Treasure Chamber skill-point upgrades use the existing run-only skill system and add no profile fields. Gecko is owned by default. Storage is local to the browser origin or app installation; clearing site/app data removes the profile, and separate installations do not share it. Invalid or unavailable profile storage produces an explicit error and retry; unsaved purchases and rewards are not reported as successful. Audio settings storage errors are also reported; invalid or unavailable saved settings fall back to the defaults.
 
-Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading returns to the main menu and starts a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
+Campaign state, XP, level, upgrades, and encounter progress remain in memory only. Reloading plays the intro and returns to the main menu for a fresh run; the saved profile and selected character remain. The service worker caches application files, not campaign progress.
 
-The web game is a standalone-capable PWA. The repository's Pages workflow publishes the root game assets under the project path when GitHub Pages is enabled; the separate `pwa-deploy` package mirrors those assets. The Android WebView asset bundle also mirrors the runtime files. Keep both deployment copies synchronized with the root app, styles, HTML, and service worker, and bump the service-worker cache version when releasing changed assets. A scoped service-worker cache stores the application shell and icons for offline reopening after a successful online installation. Cache cleanup is restricted to this game's deployment scope; browser storage eviction may still remove offline files and profiles. The manifest supplies standard and padded maskable icons, and the page supplies an Apple touch icon for iPhone and iPad home screens. HTTPS is required for installation and service-worker support outside localhost. Home-screen and browser installations can have separate storage.
+The web game is a standalone-capable PWA. The repository's Pages workflow publishes the root game assets under the project path when GitHub Pages is enabled; the separate `pwa-deploy` package mirrors those assets. The Android WebView asset bundle also mirrors the runtime files and must be rebuilt into an APK to distribute changes. Keep both deployment copies synchronized with the root app, audio, styles, HTML, and service worker, and bump the service-worker cache version and changed versioned asset URLs when releasing changed assets. A scoped service-worker cache stores the application shell and icons for offline reopening after a successful online installation. Cache cleanup is restricted to this game's deployment scope; browser storage eviction may still remove offline files and profiles. The manifest supplies standard and padded maskable icons, and the page supplies an Apple touch icon for iPhone and iPad home screens. HTTPS is required for installation and service-worker support outside localhost. Home-screen and browser installations can have separate storage.
 
 There is no score or leaderboard, equipment screen, stage select, branching campaign, or character-specific gameplay bonus.
 
 ## 12. Source references
 
 - [app.js](./app.js) — game state, combat, movement, rendering, XP, upgrades, and encounter flow.
+- [audio.js](./audio.js) — synthesized music and effects, audio preferences, and platform activity handling.
 - [index.html](./index.html) — interface structure and inline player and boss illustrations.
 - [styles.css](./styles.css) — layout, boss art, world/arena themes, and effects.
 - [sw.js](./sw.js) — cached web assets and service-worker lifecycle.
+- [android/app/src/main/java/com/animalcrush/game/MainActivity.java](./android/app/src/main/java/com/animalcrush/game/MainActivity.java) — Android WebView and lifecycle integration.
+- [android/README.md](./android/README.md) — Android build and installation instructions.
 - [pwa-deploy/README.txt](./pwa-deploy/README.txt) — Pages deployment and mobile installation instructions.

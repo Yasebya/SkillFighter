@@ -430,6 +430,22 @@ html, body {
   --transition-accent: #f0d26c;
   background: radial-gradient(ellipse at 50% 54%, #457c3b9c, transparent 56%), #101b13;
 }
+.world-transition[data-world="sky-kingdom"] {
+  --transition-accent: #fff0a0;
+  background: radial-gradient(ellipse at 50% 40%, #8bdcff88, transparent 56%), linear-gradient(#1b4168, #426d8d 55%, #c4e7ed);
+}
+.world-transition.sky-reveal {
+  animation: aquaWorldReveal 1.05s ease forwards;
+}
+.world-transition.sky-reveal span, .world-transition.sky-reveal strong, .world-transition.sky-reveal em { opacity: 0; }
+.world-transition.final-world-complete[data-world="sky-kingdom"] {
+  --transition-accent: #fff2aa;
+  background: radial-gradient(ellipse at 50% 42%, #dffbff99, transparent 55%), linear-gradient(#294b73, #80bdd2);
+}
+.world-transition.final-world-complete[data-world="sky-kingdom"]::before {
+  background: radial-gradient(circle, #fffbe6bb, #a9eaff55 35%, transparent 68%),
+    repeating-radial-gradient(ellipse at 50% 100%, transparent 0 55px, #fff3a655 57px 60px, transparent 63px 95px);
+}
 .world-transition.jungle-reveal {
   --transition-accent: #f1d568;
   background:
@@ -2236,6 +2252,7 @@ html, body {
 .cinematic[data-world="arctic-realm"] { --cinematic-accent: #d9fbff; --cinematic-sky: #5b92b2; --cinematic-ground: #13253f; }
 .cinematic[data-world="desert-kingdom"] { --cinematic-accent: #ffe4a0; --cinematic-sky: #b2783f; --cinematic-ground: #3a211d; }
 .cinematic[data-world="jungle-world"] { --cinematic-accent: #ffe580; --cinematic-sky: #3b764b; --cinematic-ground: #10251d; }
+.cinematic[data-world="sky-kingdom"] { --cinematic-accent: #fff0a1; --cinematic-sky: #6cb6d1; --cinematic-ground: #1b355b; }
 .cinematic-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .cinematic-atmosphere::before, .cinematic-atmosphere::after {
   position: absolute;
@@ -2383,6 +2400,11 @@ html, body {
   --treasure-accent: #f0d26c;
   --treasure-glow: rgba(94, 146, 56, .34);
   --treasure-pattern: repeating-linear-gradient(115deg, transparent 0 29px, rgba(129, 173, 81, .08) 30px 33px, transparent 34px 58px);
+}
+.treasure-modal[data-world="sky-kingdom"] {
+  --treasure-accent: #fff0a1;
+  --treasure-glow: rgba(113, 203, 233, .35);
+  --treasure-pattern: repeating-linear-gradient(130deg, transparent 0 30px, rgba(210, 247, 255, .08) 32px 35px, transparent 37px 60px);
 }
 .treasure-card {
   width: min(680px, 100%);
@@ -2700,19 +2722,24 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .victory-card #victoryBossMessage[hidden] { display: none; }
 .victory-card #victoryWorldBonusRow[hidden] { display: none; }
 .victory-card p strong { color: #fff; }
-.victory-card #victoryGift { display: block; color: #a4f5d2; text-align: center; }
-.victory-card #victoryGift[hidden] { display: none; }
+.victory-card #victoryGift, .victory-card #victoryAura { display: block; color: #a4f5d2; text-align: center; }
+.victory-card #victoryGift[hidden], .victory-card #victoryAura[hidden] { display: none; }
 .victory-card .affordable { box-shadow: 0 0 20px rgba(255, 200, 87, .6); }
 
 .arena[data-boss="giant-owl"] { --boss-accent: #d3ef9f; background: radial-gradient(ellipse at 70% 30%, #73915b, transparent 38%), linear-gradient(#1b3d36, #375b40 55%, #1a3027); }
 .arena[data-boss="deer-king"] { --boss-accent: #e6eaa0; background: radial-gradient(ellipse at 50% 30%, #8da969, transparent 50%), linear-gradient(#355b40, #668050 56%, #253e2c); }
 .arena[data-boss="alpha-wolf"] { --boss-accent: #c2ddd2; background: radial-gradient(circle at 75% 22%, #d2e7c7 0 7%, transparent 8%), linear-gradient(#253f49, #3e5b50 54%, #1e302d); }
-.arena[data-boss="ancient-treant"] { --boss-accent: #a9ed88; background: repeating-linear-gradient(90deg, transparent 0 12%, #26412c88 13% 17%, transparent 18% 28%), linear-gradient(#274830, #4c6b3b 55%, #1d3729); }
+.arena[data-boss="woodland-guardian"] { --boss-accent: #a9ed88; background: repeating-linear-gradient(90deg, transparent 0 12%, #26412c88 13% 17%, transparent 18% 28%), linear-gradient(#274830, #4c6b3b 55%, #1d3729); }
 .arena[data-boss="forest-titan"] { --boss-accent: #c1ff9d; background: radial-gradient(ellipse at 70% 55%, #72bd5b77, transparent 48%), repeating-radial-gradient(ellipse at 50% 80%, transparent 0 35px, #b5ef7c22 38px 41px, transparent 44px 65px), linear-gradient(#102d22, #285638 55%, #10271d); }
 .arena[data-boss="emperor-penguin"] { --boss-accent: #dcfaff; background: radial-gradient(ellipse at 65% 30%, #d8f9ff88, transparent 42%), linear-gradient(#78b5cd, #a5d6de 55%, #4f839b); }
 .arena[data-boss="giant-seal"] { --boss-accent: #d5faff; background: repeating-linear-gradient(170deg, transparent 0 38px, #d6f7fb24 40px 43px, transparent 45px 70px), linear-gradient(#5687a3, #87bdcb 55%, #315c75); }
 .arena[data-boss="snow-fox-spirit"] { --boss-accent: #c9f8ff; background: radial-gradient(circle at 70% 25%, #c1fcff88, transparent 33%), linear-gradient(#3f6182, #7299b3 55%, #293f60); }
-.arena[data-boss="polar-bear-warlord"] { --boss-accent: #c2ecff; background: repeating-linear-gradient(90deg, transparent 0 15%, #d2eff523 16% 19%, transparent 20% 30%), linear-gradient(#294b67, #5e8ba0 55%, #203e53); }
+.arena[data-boss="yeti"] {
+  --boss-accent: #c2ecff;
+  background: radial-gradient(ellipse at 70% 30%, #a5edff77, transparent 42%),
+    linear-gradient(155deg, transparent 55%, #d5faff30 56%, transparent 57%),
+    linear-gradient(#17344d, #517f98 55%, #1b3c53);
+}
 .arena[data-boss="ice-dragon"] { --boss-accent: #c9fcff; background: radial-gradient(ellipse at 70% 30%, #83e6f977, transparent 44%), repeating-linear-gradient(115deg, transparent 0 35px, #d3fbff20 37px 39px, transparent 41px 70px), linear-gradient(#172d51, #416d8a 55%, #142e48); }
 .arena[data-boss="giant-camel"] { --boss-accent: #ffe4a8; background: radial-gradient(circle at 70% 24%, #fff1bd 0 8%, transparent 9%), linear-gradient(#dbad74, #d5a064 55%, #94603e); }
 .arena[data-boss="rattlesnake"] { --boss-accent: #f5df97; background: repeating-linear-gradient(170deg, transparent 0 35px, #f8d99722 37px 40px, transparent 42px 75px), linear-gradient(#bd844e, #c18b52 55%, #79492f); }
@@ -2724,6 +2751,30 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .arena[data-boss="shadow-panther"] { --boss-accent: #b7ee76; background: radial-gradient(circle at 20% 28%, #d9ff8c 0 3px, transparent 5px), radial-gradient(circle at 80% 34%, #d9ff8c 0 4px, transparent 6px), linear-gradient(#111c1b, #1d3127 58%, #0a1512); }
 .arena[data-boss="gorilla-titan"] { --boss-accent: #d7bb68; background: radial-gradient(ellipse at 50% 55%, #90784977, transparent 48%), repeating-linear-gradient(90deg, transparent 0 18%, #d1b96820 19% 20%, transparent 21% 33%), linear-gradient(#283a2a, #53613d 58%, #202c20); }
 .arena[data-boss="ancient-sloth-king"] { --boss-accent: #f3d16b; background: radial-gradient(ellipse at 50% 38%, #a28b3f88, transparent 48%), repeating-linear-gradient(90deg, transparent 0 12%, #8d845633 13% 16%, transparent 17% 28%), linear-gradient(#17271e, #3c5132 57%, #101b15); }
+.arena[data-boss="aetherwing"] { --boss-accent: #d8f8ff; background: radial-gradient(ellipse at 70% 22%, #fff8ccbb, transparent 35%), linear-gradient(#79bddb, #bce7ec 58%, #6699b2); }
+.arena[data-boss="tempest-horn"] { --boss-accent: #ffe9a1; background: repeating-linear-gradient(120deg, transparent 0 45px, #e4faff18 47px 49px, transparent 51px 90px), linear-gradient(#304d70, #728ba1 58%, #344a60); }
+.arena[data-boss="zephyr-serpent"] { --boss-accent: #bff9ff; background: radial-gradient(ellipse at 50% 38%, #c8ffff88, transparent 45%), repeating-linear-gradient(90deg, transparent 0 15%, #daeff322 16% 20%, transparent 21% 30%), linear-gradient(#447e9d, #8cbfc8 58%, #345f78); }
+.arena[data-boss="solar-phoenix"] { --boss-accent: #ffe493; background: radial-gradient(ellipse at 70% 24%, #fff5badd, transparent 38%), repeating-linear-gradient(90deg, transparent 0 17%, #fff2bd33 18% 21%, transparent 22% 32%), linear-gradient(#ab865f, #e3c693 58%, #7d6a64); }
+.arena[data-boss="titan-of-the-storm"] { --boss-accent: #d4f7ff; background: radial-gradient(ellipse at 70% 42%, #8cd8ff99, transparent 42%), repeating-linear-gradient(120deg, transparent 0 45px, #fff2a32b 47px 49px, transparent 51px 88px), linear-gradient(#1a2e50, #536c89 55%, #172b46); }
+.arena[data-boss="titan-of-the-storm"].storm-awakens { background: radial-gradient(ellipse at 70% 42%, #78dfffaa, transparent 38%), repeating-linear-gradient(115deg, transparent 0 24px, #fff2a345 26px 28px, transparent 30px 52px), linear-gradient(#080f25, #283c63 55%, #0c1932); }
+.arena[data-boss="aetherwing"]::before, .arena[data-boss="tempest-horn"]::before,
+.arena[data-boss="zephyr-serpent"]::before, .arena[data-boss="solar-phoenix"]::before,
+.arena[data-boss="titan-of-the-storm"]::before {
+  position: absolute; inset: 0; z-index: 0; content: ""; pointer-events: none; opacity: .48;
+}
+.arena[data-boss="aetherwing"]::before { background: repeating-radial-gradient(ellipse at 50% 85%, transparent 0 45px, #f8ffff77 48px 52px, transparent 55px 85px); }
+.arena[data-boss="tempest-horn"]::before { background: linear-gradient(135deg, transparent 42%, #fff4ad66 42.5% 43%, transparent 43.5%), repeating-linear-gradient(150deg, transparent 0 17%, #dcefff44 18% 20%, transparent 21% 30%); }
+.arena[data-boss="zephyr-serpent"]::before { background: repeating-linear-gradient(90deg, transparent 0 16%, #eef9eb88 17% 19%, transparent 20% 30%), repeating-radial-gradient(ellipse at 50% 80%, transparent 0 35px, #d6ffff77 37px 40px, transparent 43px 68px); }
+.arena[data-boss="solar-phoenix"]::before { background: repeating-conic-gradient(from 0deg at 70% 18%, transparent 0deg 14deg, #fff4bf44 16deg 20deg, transparent 22deg 35deg); }
+.arena[data-boss="titan-of-the-storm"]::before { background: repeating-radial-gradient(ellipse at 70% 55%, transparent 0 32px, #d5faff66 34px 38px, transparent 41px 70px), linear-gradient(130deg, transparent 48%, #fff5a977 49% 49.5%, transparent 50%); }
+.arena[data-boss="titan-of-the-storm"].storm-awakens::before { opacity: .8; animation: skyStormPulse 1s ease-in-out infinite alternate; }
+.arena[data-boss="titan-of-the-storm"] .arena-paths {
+  background: radial-gradient(ellipse at 12% 25%, #c4eaf955 0 8%, transparent 9%),
+    radial-gradient(ellipse at 87% 30%, #c4eaf955 0 9%, transparent 10%),
+    repeating-linear-gradient(90deg, transparent 0 10%, #c4d7e233 10.5% 12%, transparent 12.5% 23%),
+    radial-gradient(ellipse at 50% 95%, #d7efff55, transparent 60%);
+}
+@keyframes skyStormPulse { to { opacity: .35; transform: scale(1.05); } }
 .arena[data-boss="monkey-king"]::before { background: repeating-linear-gradient(90deg, transparent 0 9%, #102d22 10% 12%, transparent 13% 21%), radial-gradient(ellipse at 51% 12%, #c2bd6470, transparent 35%); }
 .arena[data-boss="ancient-crocodile"]::before { background: repeating-linear-gradient(0deg, transparent 0 24px, #9be8d54a 25px 27px, transparent 29px 43px); }
 .arena[data-boss="shadow-panther"]::before { background: radial-gradient(circle at 20% 28%, #e5ff86 0 2px, #c2ff6840 3px, transparent 10px), radial-gradient(circle at 80% 34%, #e5ff86 0 2px, #c2ff6840 3px, transparent 10px), repeating-linear-gradient(110deg, transparent 0 16%, #86a96e20 17% 18%, transparent 19% 30%); }
@@ -2737,10 +2788,10 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
   position: absolute; inset: 0; z-index: 0; content: ""; pointer-events: none; opacity: .48;
 }
 .arena[data-boss="giant-owl"]::before, .arena[data-boss="deer-king"]::before,
-.arena[data-boss="alpha-wolf"]::before, .arena[data-boss="ancient-treant"]::before,
+.arena[data-boss="alpha-wolf"]::before, .arena[data-boss="woodland-guardian"]::before,
 .arena[data-boss="forest-titan"]::before, .arena[data-boss="emperor-penguin"]::before,
 .arena[data-boss="giant-seal"]::before, .arena[data-boss="snow-fox-spirit"]::before,
-.arena[data-boss="polar-bear-warlord"]::before, .arena[data-boss="ice-dragon"]::before,
+.arena[data-boss="yeti"]::before, .arena[data-boss="ice-dragon"]::before,
 .arena[data-boss="giant-camel"]::before, .arena[data-boss="rattlesnake"]::before,
 .arena[data-boss="sand-scorpion"]::before, .arena[data-boss="pharaoh-guardian"]::before,
 .arena[data-boss="sand-wyrm"]::before {
@@ -2749,12 +2800,38 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .arena[data-boss="giant-owl"]::before { background: repeating-linear-gradient(90deg, transparent 0 8%, #142e23 9% 12%, transparent 13% 22%); mask-image: linear-gradient(#000, transparent 82%); }
 .arena[data-boss="deer-king"]::before { background: radial-gradient(ellipse at 50% 90%, transparent 0 30%, #e8f4aa 31% 32%, transparent 33%), radial-gradient(circle at 20% 45%, #e8f4aa 0 2px, transparent 3px); }
 .arena[data-boss="alpha-wolf"]::before { background: repeating-linear-gradient(115deg, transparent 0 15%, #d2e7c7 15.5% 16%, transparent 16.5% 27%); mask-image: linear-gradient(90deg, #000, transparent 35% 65%, #000); }
-.arena[data-boss="ancient-treant"]::before { background: repeating-radial-gradient(ellipse at 50% 110%, transparent 0 25px, #b5e88f 27px 30px, transparent 32px 55px); }
+.arena[data-boss="woodland-guardian"]::before { background: repeating-radial-gradient(ellipse at 50% 110%, transparent 0 25px, #b5e88f 27px 30px, transparent 32px 55px); }
 .arena[data-boss="forest-titan"]::before { background: radial-gradient(ellipse at 50% 75%, transparent 0 26%, #dcffaf 26.5% 27%, transparent 27.5%); }
 .arena[data-boss="emperor-penguin"]::before { background: repeating-linear-gradient(120deg, transparent 0 40px, #f3ffff 42px 44px, transparent 46px 80px); mask-image: linear-gradient(#000, transparent 80%); }
 .arena[data-boss="giant-seal"]::before { background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 35px, #e1fbff 37px 39px, transparent 41px 65px); }
 .arena[data-boss="snow-fox-spirit"]::before { background: radial-gradient(circle at 20% 45%, #eaffff 0 3px, transparent 4px), radial-gradient(circle at 80% 30%, #eaffff 0 4px, transparent 5px), radial-gradient(circle at 35% 25%, #eaffff 0 2px, transparent 3px); }
-.arena[data-boss="polar-bear-warlord"]::before { background: repeating-linear-gradient(90deg, #bfe7f3 0 4%, transparent 4.5% 25%); mask-image: linear-gradient(#000, transparent 75%); }
+.arena[data-boss="yeti"]::before {
+  background: repeating-linear-gradient(110deg, transparent 0 28px, #d6faff55 30px 32px, transparent 34px 58px),
+    repeating-linear-gradient(75deg, transparent 0 13%, #bfefff99 13.5% 16%, transparent 16.5% 26%);
+  mask-image: linear-gradient(#000, transparent 80%);
+}
+.arena[data-boss="yeti"] .arena-paths {
+  background: repeating-linear-gradient(155deg, transparent 0 52px, #d8faff28 54px 56px, transparent 58px 98px),
+    radial-gradient(ellipse at 50% 70%, #b1eaff44, transparent 65%);
+}
+.arena[data-boss="yeti"] .arena-paths::after {
+  position: absolute;
+  inset: -35%;
+  content: "";
+  pointer-events: none;
+  opacity: .7;
+  background-image: radial-gradient(circle, #f3ffff 0 2px, transparent 3px),
+    radial-gradient(circle, #c0efff 0 1px, transparent 2px);
+  background-size: 73px 61px, 43px 49px;
+  animation: yetiSnowstorm 5s linear infinite;
+}
+.arena[data-boss="yeti"].yeti-frost-rage::before { opacity: .65; }
+.arena[data-boss="yeti"].yeti-frost-rage .arena-paths::after {
+  opacity: 1;
+  background-size: 47px 41px, 29px 35px;
+  animation-duration: 2s;
+}
+@keyframes yetiSnowstorm { to { transform: translate(-73px, 61px); } }
 .arena[data-boss="ice-dragon"]::before { background: repeating-linear-gradient(145deg, transparent 0 45px, #e4ffff 47px 49px, transparent 51px 90px), radial-gradient(ellipse at 70% 85%, #bffaffaa, transparent 40%); }
 .arena[data-boss="giant-camel"]::before {
   background: repeating-linear-gradient(165deg, transparent 0 38px, #ffe4a655 40px 44px, transparent 46px 80px), radial-gradient(ellipse at 10% 85%, #77a66e 0 5%, transparent 6%), radial-gradient(ellipse at 90% 85%, #77a66e 0 5%, transparent 6%);
@@ -2791,7 +2868,7 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .enemy[data-boss="alpha-wolf"] .boss-motion,
 .enemy[data-boss="snow-fox-spirit"] .boss-motion,
 .enemy[data-boss="rattlesnake"] .boss-motion { animation-duration: 1.55s; }
-.enemy[data-boss="ancient-treant"] .boss-motion,
+.enemy[data-boss="woodland-guardian"] .boss-motion,
 .enemy[data-boss="forest-titan"] .boss-motion { animation-duration: 3.2s; }
 .enemy[data-boss="monkey-king"] .boss-motion { animation-duration: 1.7s; }
 .enemy[data-boss="ancient-crocodile"] .boss-motion { animation-duration: 2.4s; }
@@ -2799,6 +2876,7 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .enemy[data-boss="gorilla-titan"] .boss-motion,
 .enemy[data-boss="ancient-sloth-king"] .boss-motion { animation-duration: 3.2s; }
 .enemy[data-boss="forest-titan"] .new-boss-art,
+.enemy[data-boss="yeti"] .new-boss-art,
 .enemy[data-boss="ice-dragon"] .new-boss-art,
 .enemy[data-boss="sand-wyrm"] .new-boss-art,
 .enemy[data-boss="gorilla-titan"] .new-boss-art {
@@ -2808,6 +2886,20 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .enemy[data-boss="ancient-sloth-king"] .new-boss-art {
   top: -43%; left: -70%; width: 240%; height: 190%;
   filter: drop-shadow(0 0 16px #dbbd5d);
+}
+.enemy[data-boss="titan-of-the-storm"] .new-boss-art {
+  top: -50%; left: -80%; width: 260%; height: 205%;
+  filter: drop-shadow(0 0 18px #9ae9ff);
+}
+.enemy[data-boss="titan-of-the-storm"].new-boss-phase-two .new-boss-art { filter: drop-shadow(0 0 25px #c5f8ff) brightness(1.4); }
+.titan-vortex { transform-box: fill-box; transform-origin: center; animation: titanVortex 5s linear infinite; }
+.enemy[data-boss="titan-of-the-storm"].new-boss-phase-two .titan-vortex { animation-duration: 2s; scale: 1.15; }
+.titan-eyes { filter: drop-shadow(0 0 6px #b1faff); }
+.enemy[data-boss="titan-of-the-storm"].new-boss-phase-two .titan-eyes { fill: #fff; filter: drop-shadow(0 0 12px #fff3a0); }
+@keyframes titanVortex { to { transform: rotate(360deg); } }
+.arena[data-boss="titan-of-the-storm"] .boss-phase-alert {
+  border-color: #fff2a0; background: #182b4bef; color: #fff8ce;
+  box-shadow: 0 0 35px #a5eaffbb; text-shadow: 0 0 14px #b5efff;
 }
 .enemy[data-boss="ancient-sloth-king"].new-boss-phase-two .new-boss-art {
   animation: slothFuryBreathe .62s ease-in-out infinite alternate;
@@ -2839,6 +2931,27 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 @keyframes bossRattle { to { transform: rotate(12deg); } }
 @keyframes newBossBreathe { 50% { transform: translateY(-4px) scale(1.025); } }
 @keyframes newBossMotion { to { transform: rotate(6deg) translateY(-2px); } }
+.yeti-shoulders { transform-box: fill-box; transform-origin: center bottom; animation: yetiShoulders 3s ease-in-out infinite alternate; }
+.yeti-eyes { filter: drop-shadow(0 0 4px #28dfff) drop-shadow(0 0 7px #23bfff); animation: yetiEyes 2s ease-in-out infinite alternate; }
+.yeti-breath { transform-box: fill-box; transform-origin: center top; animation: yetiBreath 4s ease-out infinite; }
+.yeti-snow { animation: yetiDrift 3s ease-in-out infinite alternate; }
+.yeti-rage-crystals { opacity: 0; }
+.enemy[data-boss="yeti"].yeti-frost-rage .new-boss-art { filter: drop-shadow(0 0 19px #8df4ff) brightness(1.16); }
+.enemy[data-boss="yeti"].yeti-frost-rage .yeti-rage-crystals { opacity: 1; filter: drop-shadow(0 0 7px #9ff5ff); }
+.enemy[data-boss="yeti"].yeti-frost-rage .yeti-eyes { fill: #fff; filter: drop-shadow(0 0 7px #19e6ff) drop-shadow(0 0 13px #19baff); }
+.enemy[data-boss="yeti"].yeti-frost-rage .yeti-breath { animation-duration: 2s; }
+.arena[data-boss="yeti"] .boss-phase-alert {
+  border-color: #b7f7ff; background: #103750ed; color: #e8ffff;
+  box-shadow: 0 0 35px #6ce4ffbb; text-shadow: 0 0 14px #60e7ff;
+}
+@keyframes yetiShoulders { to { transform: translateY(-3px) scaleX(1.035); } }
+@keyframes yetiEyes { to { opacity: .7; } }
+@keyframes yetiBreath {
+  0%, 15%, 100% { opacity: 0; transform: translateY(0) scale(.7); }
+  30% { opacity: .85; }
+  60% { opacity: 0; transform: translateY(15px) scale(1.4); }
+}
+@keyframes yetiDrift { to { transform: translate(-5px, 8px); opacity: .45; } }
 
 .new-attack-warning {
   position: absolute;
@@ -2860,12 +2973,12 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .giant-owl-warning::before { border-radius: 60% 0; transform: rotate(45deg); }
 .deer-king-warning { border-style: double; border-width: 6px; }
 .alpha-wolf-warning { border-style: dashed; }
-.ancient-treant-warning::before { border-radius: 40% 0 40% 0; transform: rotate(25deg); }
+.woodland-guardian-warning::before { border-radius: 40% 0 40% 0; transform: rotate(25deg); }
 .forest-titan-warning::before { inset: 8%; border-width: 4px; border-radius: 50%; }
 .emperor-penguin-warning { border-style: dotted; }
 .giant-seal-warning { border-radius: 50%; }
 .snow-fox-spirit-warning::before { transform: rotate(45deg); border-radius: 50% 0; }
-.polar-bear-warlord-warning { border-radius: 12%; }
+.yeti-warning { border-radius: 12%; }
 .ice-dragon-warning { border-style: double; border-width: 6px; }
 .giant-camel-warning { border-style: dashed; }
 .rattlesnake-warning::before { border-radius: 50% 50% 0 0; }
@@ -2880,12 +2993,12 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .giant-owl-warning::after { content: "\2726"; }
 .deer-king-warning::after { content: "\2724"; }
 .alpha-wolf-warning::after { content: "\2261"; }
-.ancient-treant-warning::after { content: "\2733"; }
+.woodland-guardian-warning::after { content: "\2733"; }
 .forest-titan-warning::after { content: "\25C6"; }
 .emperor-penguin-warning::after { content: "\2192"; }
 .giant-seal-warning::after { content: "\223F"; }
 .snow-fox-spirit-warning::after { content: "\2727"; }
-.polar-bear-warlord-warning::after { content: "\2744"; }
+.yeti-warning::after { content: "\2744"; }
 .ice-dragon-warning::after { content: "\2746"; }
 .giant-camel-warning::after { content: "\279C"; }
 .rattlesnake-warning::after { content: "\25C7"; }
@@ -2955,6 +3068,17 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .ancient-sloth-king-warning { border-width: 6px; border-color: #efcf68; background: radial-gradient(circle, #e8ca6940, transparent 72%); }
 .ancient-sloth-king-warning::before { inset: 12%; border-radius: 50% 0; transform: rotate(45deg); }
 .ancient-sloth-king-warning::after { content: "\2726"; color: #ffeb9b; }
+.aetherwing-warning.lane-warning { border-style: dashed; background: repeating-linear-gradient(135deg, #d9faff55 0 8px, transparent 10px 24px); }
+.aetherwing-warning::after { content: "\2192"; color: #fff; }
+.tempest-horn-warning.lane-warning { border-width: 5px; background: repeating-linear-gradient(90deg, #ffe99b55 0 12px, transparent 14px 28px); }
+.tempest-horn-warning::after { content: "\26A1"; color: #fff2a1; }
+.zephyr-serpent-warning { border-style: dashed; background: repeating-radial-gradient(circle, #bff9ff55 0 5px, transparent 7px 17px); }
+.zephyr-serpent-warning::after { content: "\223F"; color: #eaffff; }
+.solar-phoenix-warning { border-style: double; border-width: 6px; background: radial-gradient(circle, #fff3a677, #ffae4f44 55%, transparent 72%); }
+.solar-phoenix-warning::after { content: "\2600"; color: #fff5bd; }
+.titan-of-the-storm-warning { border-width: 5px; background: radial-gradient(circle, #fff5aa66, #77caff55 58%, transparent); }
+.titan-of-the-storm-warning::after { content: "\26A1"; color: #fff4ad; }
+.skyfall-tempest-warning { border-style: dashed; box-shadow: 0 0 25px #d8f9ff, inset 0 0 20px #fff2aa; }
 .enemy[data-boss="shadow-panther"].attack { animation: shadowPantherDash .32s steps(2, end); }
 @keyframes shadowPantherDash {
   0%, 45% { opacity: .22; transform: translateX(24px) scale(.92); filter: brightness(2); }
@@ -2965,9 +3089,19 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 @keyframes newAttackImpact { to { opacity: .9; filter: brightness(1.8); } }
 
 .boss-intro.giant-owl-intro, .boss-intro.deer-king-intro, .boss-intro.alpha-wolf-intro,
-.boss-intro.ancient-treant-intro, .boss-intro.forest-titan-intro { --intro-accent: #b7ed8e; --intro-glow: #85d76e66; --intro-panel: linear-gradient(110deg, #274a2f, #10271c); }
+.boss-intro.woodland-guardian-intro, .boss-intro.forest-titan-intro { --intro-accent: #b7ed8e; --intro-glow: #85d76e66; --intro-panel: linear-gradient(110deg, #274a2f, #10271c); }
 .boss-intro.emperor-penguin-intro, .boss-intro.giant-seal-intro, .boss-intro.snow-fox-spirit-intro,
-.boss-intro.polar-bear-warlord-intro, .boss-intro.ice-dragon-intro { --intro-accent: #c3f5ff; --intro-glow: #9cecff66; --intro-panel: linear-gradient(110deg, #355c79, #142d4b); }
+.boss-intro.yeti-intro, .boss-intro.ice-dragon-intro { --intro-accent: #c3f5ff; --intro-glow: #9cecff66; --intro-panel: linear-gradient(110deg, #355c79, #142d4b); }
+.boss-intro.yeti-intro {
+  background: radial-gradient(ellipse at 70% 45%, #83e7ff55, transparent 50%),
+    repeating-linear-gradient(120deg, transparent 0 32px, #ddffff18 34px 36px, transparent 38px 62px), #071a2c;
+}
+.boss-intro.yeti-intro.visible .boss-intro-art { animation: bossPortraitReveal 1.1s ease-out both; }
+.boss-intro:is(.aetherwing-intro, .tempest-horn-intro, .zephyr-serpent-intro, .solar-phoenix-intro, .titan-of-the-storm-intro) {
+  --intro-accent: #fff0a0; --intro-glow: #a9eaff88; --intro-panel: linear-gradient(110deg, #577f9c, #1d3556);
+  background: radial-gradient(ellipse at 70% 45%, #a3eaff77, transparent 50%), repeating-linear-gradient(125deg, transparent 0 32px, #fff5c01c 34px 36px, transparent 38px 62px), #10233d;
+}
+.boss-intro:is(.aetherwing-intro, .tempest-horn-intro, .zephyr-serpent-intro, .solar-phoenix-intro, .titan-of-the-storm-intro).visible .boss-intro-art { animation: bossPortraitReveal 1.1s ease-out both; }
 .boss-intro.giant-camel-intro, .boss-intro.rattlesnake-intro, .boss-intro.sand-scorpion-intro,
 .boss-intro.pharaoh-guardian-intro, .boss-intro.sand-wyrm-intro { --intro-accent: #ffe3a2; --intro-glow: #f9b64d66; --intro-panel: linear-gradient(110deg, #795230, #3d251a); }
 .boss-intro.monkey-king-intro, .boss-intro.ancient-crocodile-intro,
@@ -3003,6 +3137,18 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
   to { opacity: 1; filter: brightness(1); }
 }
 @media (orientation: portrait) {
+  .boss-intro:is(.aetherwing-intro, .tempest-horn-intro, .zephyr-serpent-intro, .solar-phoenix-intro, .titan-of-the-storm-intro) .boss-intro-art {
+    display: grid; place-items: center; width: min(80vw, 280px); height: min(30dvh, 200px);
+  }
+  .boss-intro:is(.aetherwing-intro, .tempest-horn-intro, .zephyr-serpent-intro, .solar-phoenix-intro, .titan-of-the-storm-intro) .boss-intro-art > svg {
+    position: static; display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 14px var(--intro-glow));
+  }
+  .boss-intro.yeti-intro .boss-intro-art {
+    display: grid; place-items: center; width: min(80vw, 280px); height: min(30dvh, 200px);
+  }
+  .boss-intro.yeti-intro .boss-intro-art > svg {
+    position: static; display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 14px var(--intro-glow));
+  }
   .boss-intro:is(.giant-squid-intro, .great-white-shark-intro, .ice-dragon-intro, .giant-camel-intro, .rattlesnake-intro, .sand-scorpion-intro) .boss-intro-art {
     display: grid;
     place-items: center;
@@ -3018,8 +3164,8 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
   }
 }
 #victoryModal[data-boss]:not([data-boss=""]) .victory-card { border-color: var(--boss-accent); box-shadow: 0 0 35px color-mix(in srgb, var(--boss-accent) 42%, transparent); }
-#victoryModal[data-boss="giant-owl"], #victoryModal[data-boss="deer-king"], #victoryModal[data-boss="alpha-wolf"], #victoryModal[data-boss="ancient-treant"], #victoryModal[data-boss="forest-titan"] { --boss-accent: #b7ed8e; }
-#victoryModal[data-boss="emperor-penguin"], #victoryModal[data-boss="giant-seal"], #victoryModal[data-boss="snow-fox-spirit"], #victoryModal[data-boss="polar-bear-warlord"], #victoryModal[data-boss="ice-dragon"] { --boss-accent: #c3f5ff; }
+#victoryModal[data-boss="giant-owl"], #victoryModal[data-boss="deer-king"], #victoryModal[data-boss="alpha-wolf"], #victoryModal[data-boss="woodland-guardian"], #victoryModal[data-boss="forest-titan"] { --boss-accent: #b7ed8e; }
+#victoryModal[data-boss="emperor-penguin"], #victoryModal[data-boss="giant-seal"], #victoryModal[data-boss="snow-fox-spirit"], #victoryModal[data-boss="yeti"], #victoryModal[data-boss="ice-dragon"] { --boss-accent: #c3f5ff; }
 #victoryModal[data-boss="giant-camel"], #victoryModal[data-boss="rattlesnake"], #victoryModal[data-boss="sand-scorpion"], #victoryModal[data-boss="pharaoh-guardian"], #victoryModal[data-boss="sand-wyrm"] { --boss-accent: #ffe3a2; }
 #victoryModal[data-boss="monkey-king"], #victoryModal[data-boss="ancient-crocodile"],
 #victoryModal[data-boss="shadow-panther"], #victoryModal[data-boss="gorilla-titan"],
@@ -3029,6 +3175,7 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 #victoryModal[data-boss="shadow-panther"] { --boss-accent: #b7ee76; }
 #victoryModal[data-boss="gorilla-titan"] { --boss-accent: #d7bb68; }
 #victoryModal[data-boss="ancient-sloth-king"] { --boss-accent: #f3d16b; }
+#victoryModal:is([data-boss="aetherwing"], [data-boss="tempest-horn"], [data-boss="zephyr-serpent"], [data-boss="solar-phoenix"], [data-boss="titan-of-the-storm"]) { --boss-accent: #fff0a0; }
 
 .modal-kicker { color: var(--cyan); font-size: 10px; font-weight: 1000; letter-spacing: 3px; }
 .modal h1 { margin: 8px 0 18px; font-size: 24px; text-transform: uppercase; }
@@ -3124,13 +3271,14 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .character-option:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .character-option:not(:disabled):active { transform: translateY(0) scale(.97); }
 .character-icon {
+  position: relative;
   width: 100%;
   height: 120px;
   display: grid;
   place-items: center;
   filter: drop-shadow(0 8px 6px rgba(0,0,0,.35));
 }
-.character-icon .hero-art { width: auto; height: 100%; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; }
+.character-icon .hero-art { position: relative; z-index: 1; width: auto; height: 100%; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; }
 .character-option strong { font-size: 10px; letter-spacing: 1px; }
 .character-option .character-description {
   color: #bfd9df;
@@ -3157,6 +3305,45 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
 .collection-world { margin: 20px 0; }
 .collection-world h2 { margin: 0 0 8px; color: #a9e3eb; font-size: 12px; letter-spacing: 1px; }
 .collection-world p, #collectionMessage { margin: 4px 0 10px; font-size: 11px; }
+.collection-tabs { display: flex; gap: 8px; margin: 12px 0; }
+.collection-tabs button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #6b9aa5;
+  border-radius: 8px;
+  background: #102a3a;
+  color: #c4e7e5;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.collection-tabs button[aria-selected="true"] { border-color: #80ffe1; color: #fff; background: #24535a; }
+.collection-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.collection-card [role="tabpanel"][hidden] { display: none; }
+.aura-heading { color: #c4e7e5; font-size: 11px; font-weight: 800; }
+.aura-option .character-state { padding: 0 4px; line-height: 1.35; }
+.aura-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  background: radial-gradient(ellipse, var(--aura-glow), transparent 70%);
+}
+.aura-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: auraSway 2.8s ease-in-out infinite alternate;
+}
+.aura-particles { animation: auraDrift 3s ease-in-out infinite alternate; }
+.aura-visual[data-aura="storm"] .aura-particles { animation: auraStorm 2.6s ease-in-out infinite alternate; }
+.character-option:not(.aura-option):not(.selected) .aura-body,
+.character-option:not(.aura-option):not(.selected) .aura-particles { animation: none; }
+@keyframes auraSway { from { transform: scaleY(.95); } to { transform: scaleY(1.05); } }
+@keyframes auraDrift { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: translateY(-4px); } }
+@keyframes auraStorm { from { opacity: .65; } to { opacity: 1; } }
 .aqua-selection {
   background: radial-gradient(ellipse at 50% 25%, rgba(19, 105, 121, .8), rgba(3, 12, 27, .96));
 }
@@ -3668,6 +3855,12 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
   z-index: 4;
   pointer-events: none;
 }
+.player-aura {
+  position: absolute;
+  inset: -60% -55% -25%;
+  z-index: 3;
+  pointer-events: none;
+}
 .player[data-character] .fighter-body { display: none; }
 .hero-art {
   display: block;
@@ -4157,6 +4350,7 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .aura-body, .aura-particles { animation: none !important; }
   .cinematic-stage.scene-enter, .cinematic-atmosphere::before, .cinematic-atmosphere::after,
   .cinematic-atmosphere span { animation: none; }
   .treasure-chest,
@@ -4167,10 +4361,17 @@ body.gameplay-paused .game-shell *::after, body.gameplay-paused .modal.open:not(
   .treasure-reward.revealed { transition: none; animation: none !important; }
   .enemy.new-campaign-boss .new-boss-art,
   .new-boss-art .boss-motion,
+  .yeti-shoulders, .yeti-eyes, .yeti-breath, .yeti-snow,
+  .arena[data-boss="yeti"] .arena-paths::after,
+  .boss-intro.yeti-intro.visible .boss-intro-art,
   .enemy[data-boss="rattlesnake"].boss-rattling .boss-motion,
   .new-attack-warning,
   .new-attack-warning.impact::after,
   .world-transition.jungle-reveal,
+  .world-transition.sky-reveal,
+  .titan-vortex,
+  .arena[data-boss="titan-of-the-storm"].storm-awakens::before,
+  .boss-intro:is(.aetherwing-intro, .tempest-horn-intro, .zephyr-serpent-intro, .solar-phoenix-intro, .titan-of-the-storm-intro).visible .boss-intro-art,
   .world-transition.final-world-complete::before { animation: none !important; }
   .hero-body,
   .hero-tail,

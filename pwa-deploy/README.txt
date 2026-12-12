@@ -19,7 +19,7 @@ files can be reopened offline. Browsers may evict site data. Saved profiles
 are local to each browser or app installation; localhost and the Pages site
 do not share progress. Campaign progress is not saved across reloads.
 
-The first-launch intro starts visually on its own; if automatic audio is
+The intro starts visually on every launch; if automatic audio is
 blocked, use TAP FOR SOUND. TAP TO SKIP is always available, and WATCH INTRO
 replays the sequence from Settings. Tap or press a key to start other audio
 when the browser requires a user gesture.

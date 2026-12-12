@@ -10,7 +10,7 @@
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="styles.css?v=86" />
+    <link rel="stylesheet" href="styles.css?v=91" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -64,6 +64,7 @@
 
         <div class="fighter player" id="player">
           <div class="fighter-glow"></div>
+          <div class="aura-visual player-aura" aria-hidden="true"></div>
           <div class="player-art" aria-hidden="true"></div>
           <div class="fighter-body">
             <div class="head"><div class="visor"></div></div>
@@ -617,7 +618,6 @@
     <div class="audio-controls" id="audioControls" aria-label="Audio controls">
       <button id="settingsButton" type="button" aria-haspopup="dialog" aria-controls="settingsModal">SETTINGS</button>
       <p class="audio-notice" id="audioNotice" role="status" hidden></p>
-      <p class="audio-notice" id="introStorageNotice" role="status" hidden></p>
     </div>
 
     <div class="modal settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
@@ -681,7 +681,12 @@
           </div>
         </div>
         <p id="collectionMessage" aria-live="polite"></p>
-        <div id="collectionWorlds"></div>
+        <div class="collection-tabs" role="tablist" aria-label="Collection">
+          <button id="charactersTab" type="button" role="tab" aria-selected="true" aria-controls="collectionWorlds">CHARACTERS</button>
+          <button id="aurasTab" type="button" role="tab" aria-selected="false" aria-controls="collectionAuras" tabindex="-1">AURAS</button>
+        </div>
+        <div id="collectionWorlds" role="tabpanel" aria-labelledby="charactersTab"></div>
+        <div id="collectionAuras" role="tabpanel" aria-labelledby="aurasTab" hidden></div>
         <button class="secondary-button" id="collectionCloseButton" type="button">BACK</button>
       </div>
     </div>
@@ -701,6 +706,7 @@
           <p id="victoryWorldBonusRow" hidden>World bonus (included) <strong id="victoryWorldBonus">0</strong></p>
           <p>Current Coin Total <strong class="coin-balance" data-coin-balance>0 COINS</strong></p>
           <p id="victoryGift" hidden>Clown Fish joined your collection as a gift!</p>
+          <p id="victoryAura" aria-live="polite" hidden></p>
           <button class="continue-button" id="victoryCollectionButton" type="button">UNLOCK CHARACTER</button>
           <button class="secondary-button" id="victoryContinueButton" type="button">CONTINUE</button>
         </div>
@@ -1019,6 +1025,6 @@
     </template>
 
     <script src="audio.js?v=4"></script>
-    <script src="app.js?v=92"></script>
+    <script src="app.js?v=99"></script>
   </body>
 </html>
