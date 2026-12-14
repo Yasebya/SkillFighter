@@ -5042,6 +5042,10 @@ function positionBattleActors() {
   const width = els.arena.clientWidth;
   const height = els.arena.clientHeight;
   if (!width || !height) return;
+  const artScale = Math.max(0.68, Math.min(1, width / 500, height / 430)).toFixed(3);
+  if (els.arena.style.getPropertyValue("--combat-art-scale") !== artScale) {
+    els.arena.style.setProperty("--combat-art-scale", artScale);
+  }
   const playerMaxX = Math.max(0, width - els.player.offsetWidth);
   const enemyMaxX = Math.max(0, width - els.enemy.offsetWidth);
   const maxY = Math.max(0, height - els.player.offsetHeight);

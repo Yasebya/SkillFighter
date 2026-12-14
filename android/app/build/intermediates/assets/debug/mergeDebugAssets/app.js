@@ -89,11 +89,11 @@ const state = {
   critChance: 0.12,
   healBonus: 0,
   abilityCooldown: 0,
+  whirlwindCooldown: 0,
   busy: false,
   introActive: false,
   transitionActive: false,
   scientistPhaseTwo: false,
-  blocking: false,
   gameOver: false,
   exploring: false,
   floor: 1,
@@ -188,7 +188,15 @@ const aquaGatePalettes = [
   { frame: "#52616b", accent: "#c5e7ee" },
   { frame: "#274f67", accent: "#5fe7ff" },
 ];
-const mapZoom = 2.3;
+const mapBaseZoom = 2.3;
+const defaultMapZoom = 1;
+const minMapZoom = 0.7;
+const maxMapZoom = 1.4;
+const mapZoomStep = 0.1;
+const maxMapCameraYaw = Math.PI / 4;
+const mapCameraDragSensitivity = 0.006;
+const combatZoomScales = { near: 1.06, normal: 1, far: 0.9 };
+const defaultCombatZoom = "normal";
 const mapCameraHeight = 4;
 const expandTrailZ = (z) => 1.4 + (z - 1.4) * 2.25;
 const stopPositions = [5.5, 9.5, 13.5, 17.5].map(expandTrailZ);
@@ -1042,6 +1050,7 @@ function newProfile() {
     aquaUnlocked: false, wildwoodUnlocked: false, arcticUnlocked: false,
     desertUnlocked: false, jungleUnlocked: false, skyUnlocked: false, clownGiftClaimed: false,
     unlockedAuras: [], selectedAura: null,
+    mapZoom: defaultMapZoom, combatZoom: defaultCombatZoom,
   };
 }
 
@@ -1061,6 +1070,9 @@ function validProfile(value) {
     && (value.skyUnlocked === undefined || typeof value.skyUnlocked === "boolean")
     && typeof value.clownGiftClaimed === "boolean"
     && (!value.clownGiftClaimed || value.owned.includes("clown-fish"))
+    && (value.mapZoom === undefined
+      || (Number.isFinite(value.mapZoom) && value.mapZoom >= minMapZoom && value.mapZoom <= maxMapZoom))
+    && (value.combatZoom === undefined || Object.prototype.hasOwnProperty.call(combatZoomScales, value.combatZoom))
     && ((value.unlockedAuras === undefined && value.selectedAura === undefined)
       || (Array.isArray(value.unlockedAuras)
         && value.unlockedAuras.every((id) => auraById.has(id))
@@ -1103,7 +1115,13 @@ function loadProfile() {
         ? auras.filter((aura) => aura.milestone && loaded[aura.milestone]).map((aura) => aura.id)
         : loaded.unlockedAuras,
       selectedAura: loaded.selectedAura === undefined ? null : loaded.selectedAura,
+      mapZoom: loaded.mapZoom === undefined ? defaultMapZoom : loaded.mapZoom,
+      combatZoom: loaded.combatZoom === undefined ? defaultCombatZoom : loaded.combatZoom,
     };
+    mapZoomLevel = profile.mapZoom;
+    combatZoom = profile.combatZoom;
+    applyCombatZoom();
+    updateCombatZoomControls();
     document.querySelector("#storageNotice").hidden = true;
     return true;
   } catch (error) {
@@ -1169,21 +1187,136 @@ function isFinalCampaignBoss() {
 function currentRegionName() {
   return currentWorld().regions[state.worldEncounter];
 }
-const burntForestSilhouettes = [
-  [0.025, 0.47, 0.13, 0.18],
-  [0.13, 0.45, 0.12, 0.15],
-  [0.26, 0.47, 0.12, 0.21],
-  [0.39, 0.44, 0.13, 0.17],
-  [0.61, 0.44, 0.13, 0.19],
-  [0.74, 0.47, 0.12, 0.21],
-  [0.87, 0.45, 0.12, 0.16],
-  [0.975, 0.47, 0.13, 0.2],
-];
-const distantFireGlowPockets = [
-  [0.15, 0.18, 0.66],
-  [0.5, 0.18, 0.88],
-  [0.85, 0.18, 0.68],
-];
+const worldScenery = {
+  mosswood: [
+    { kind: "volcano", x: -42, z: 130, size: 37 },
+    { kind: "tower", x: 55, z: 92, size: 15 },
+    { kind: "burnt-tree", x: 32, z: 42, size: 9 },
+    { kind: "burnt-tree", x: 49, z: 62, size: 11 },
+    { kind: "burnt-tree", x: -28, z: 62, size: 8 },
+    { kind: "tower", x: 69, z: 112, size: 12 },
+    { kind: "burnt-tree", x: 86, z: 86, size: 15 },
+    { kind: "village", x: -30, z: 29, size: 16 },
+    { kind: "bridge-ruin", x: -38, z: 61, size: 13 },
+    { kind: "worksite", x: -45, z: 80, size: 15 },
+    { kind: "historic-ruins", x: -54, z: 105, size: 15 },
+    { kind: "watch-post", x: 28, z: 42, size: 9 },
+    { kind: "monument", x: 25, z: 22, size: 12 },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[-30, 29], [-57, 55], [-45, 80], [-54, 105], [-42, 130]] },
+    { kind: "civilian-district", x: 37, z: 17, size: 20 },
+    { kind: "civilization-site", x: -57, z: 55, size: 18 },
+    { kind: "civilian-district", x: 63, z: 79, size: 21, ruined: true },
+  ],
+  "aqua-land": [
+    { kind: "sea-temple", x: 32, z: 128, size: 32 },
+    { kind: "shipwreck", x: -52, z: 80, size: 16 },
+    { kind: "reef", x: -28, z: 48, size: 11 },
+    { kind: "reef", x: 51, z: 78, size: 13 },
+    { kind: "reef", x: -63, z: 107, size: 15 },
+    { kind: "reef", x: -86, z: 86, size: 17 },
+    { kind: "village", x: 32, z: 32, size: 16 },
+    { kind: "worksite", x: -27, z: 43, size: 11 },
+    { kind: "bridge-ruin", x: 27, z: 75, size: 13 },
+    { kind: "historic-ruins", x: 22, z: 99, size: 15 },
+    { kind: "watch-post", x: -40, z: 64, size: 10 },
+    { kind: "monument", x: -25, z: 23, size: 12 },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[32, 32], [55, 59], [27, 75], [22, 99], [32, 128]] },
+    { kind: "civilian-district", x: -36, z: 17, size: 20 },
+    { kind: "civilization-site", x: 55, z: 59, size: 18 },
+    { kind: "civilian-district", x: -58, z: 84, size: 21, ruined: true },
+  ],
+  wildwood: [
+    { kind: "great-tree", x: 28, y: -5, z: 126, size: 35 },
+    { kind: "wood-ruin", x: -55, z: 92, size: 15 },
+    { kind: "great-tree", x: -27, z: 46, size: 11 },
+    { kind: "great-tree", x: 45, z: 70, size: 14 },
+    { kind: "great-tree", x: -58, z: 104, size: 15 },
+    { kind: "great-tree", x: -85, z: 88, size: 17 },
+    { kind: "village", x: 34, z: 30, size: 16 },
+    { kind: "worksite", x: -29, z: 54, size: 13 },
+    { kind: "bridge-ruin", x: 20, z: 64, size: 13 },
+    { kind: "historic-ruins", x: 38, z: 94, size: 15 },
+    { kind: "watch-post", x: -51, z: 82, size: 11 },
+    { kind: "monument", x: -24, z: 24, size: 12 },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[34, 30], [55, 53], [20, 64], [38, 94], [28, 126]] },
+    { kind: "civilian-district", x: -38, z: 20, size: 20 },
+    { kind: "civilization-site", x: 55, z: 53, size: 18 },
+    { kind: "civilian-district", x: -62, z: 70, size: 21, ruined: true },
+  ],
+  "arctic-realm": [
+    { kind: "ice-castle", x: 29, y: -3, z: 128, size: 31 },
+    { kind: "glacier", x: -44, z: 81, size: 22 },
+    { kind: "glacier", x: -29, z: 52, size: 14 },
+    { kind: "glacier", x: 64, z: 108, size: 21 },
+    { kind: "glacier", x: -72, z: 115, size: 18 },
+    { kind: "glacier", x: -88, z: 84, size: 20 },
+    { kind: "village", x: -31, z: 30, size: 16 },
+    { kind: "worksite", x: 31, z: 46, size: 14 },
+    { kind: "bridge-ruin", x: -33, z: 62, size: 14 },
+    { kind: "historic-ruins", x: 33, z: 90, size: 15 },
+    { kind: "watch-post", x: 49, z: 66, size: 10 },
+    { kind: "monument", x: 25, z: 23, size: 12 },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[-31, 30], [-56, 58], [-33, 62], [-44, 81]] },
+    { kind: "civilian-district", x: 36, z: 18, size: 20 },
+    { kind: "civilization-site", x: -56, z: 58, size: 18 },
+    { kind: "civilian-district", x: 62, z: 80, size: 21, ruined: true },
+  ],
+  "desert-kingdom": [
+    { kind: "pyramid", x: -40, z: 130, size: 34 },
+    { kind: "desert-ruin", x: 55, z: 94, size: 17 },
+    { kind: "dune", x: 35, z: 53, size: 16 },
+    { kind: "dune", x: -49, z: 69, size: 18 },
+    { kind: "desert-ruin", x: 72, z: 116, size: 12 },
+    { kind: "dune", x: 87, z: 87, size: 21 },
+    { kind: "village", x: -31, z: 31, size: 16 },
+    { kind: "bridge-ruin", x: -32, z: 69, size: 14 },
+    { kind: "historic-ruins", x: -35, z: 99, size: 16 },
+    { kind: "worksite", x: 29, z: 43, size: 11 },
+    { kind: "watch-post", x: 45, z: 70, size: 11 },
+    { kind: "monument", x: 25, z: 22, size: 12 },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[-31, 31], [-56, 54], [-32, 69], [-35, 99], [-40, 130]] },
+    { kind: "civilian-district", x: 36, z: 17, size: 20 },
+    { kind: "civilization-site", x: -56, z: 54, size: 18 },
+    { kind: "civilian-district", x: 63, z: 81, size: 21, ruined: true },
+  ],
+  "jungle-world": [
+    { kind: "jungle-temple", x: 32, z: 129, size: 32 },
+    { kind: "waterfall", x: -49, z: 89, size: 19 },
+    { kind: "jungle-tree", x: -26, z: 49, size: 11 },
+    { kind: "jungle-tree", x: 48, z: 70, size: 15 },
+    { kind: "jungle-tree", x: -63, z: 109, size: 15 },
+    { kind: "jungle-tree", x: -87, z: 89, size: 17 },
+    { kind: "village", x: -34, z: 31, size: 16 },
+    { kind: "worksite", x: 29, z: 42, size: 12 },
+    { kind: "bridge-ruin", x: -35, z: 69, size: 14 },
+    { kind: "historic-ruins", x: 25, z: 96, size: 16 },
+    { kind: "watch-post", x: -52, z: 85, size: 11 },
+    { kind: "monument", x: 25, z: 24, size: 12 },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[-34, 31], [-57, 61], [-35, 69], [-49, 89]] },
+    { kind: "civilian-district", x: 38, z: 18, size: 20 },
+    { kind: "civilization-site", x: -57, z: 61, size: 18 },
+    { kind: "civilian-district", x: 60, z: 79, size: 21, ruined: true },
+  ],
+  "sky-kingdom": [
+    { kind: "sky-temple", x: -34, y: -3, z: 130, size: 32 },
+    { kind: "sky-bank", x: -28, y: 1, z: 83, size: 40 },
+    { kind: "airship", x: 55, y: 12, z: 100, size: 12 },
+    { kind: "sky-island", x: 34, y: 4, z: 52, size: 12 },
+    { kind: "sky-island", x: -50, y: 5, z: 76, size: 15 },
+    { kind: "sky-island", x: 70, y: 5, z: 119, size: 16 },
+    { kind: "sky-island", x: 87, y: 3, z: 87, size: 17 },
+    { kind: "village", x: -31, y: 2, z: 30, size: 15 },
+    { kind: "bridge-ruin", x: -33, y: 3, z: 70, size: 14 },
+    { kind: "historic-ruins", x: -31, y: 4, z: 99, size: 16 },
+    { kind: "worksite", x: 30, y: 5, z: 47, size: 12 },
+    { kind: "watch-post", x: 46, y: 5, z: 72, size: 10 },
+    { kind: "monument", x: 26, y: 2, z: 23, size: 12 },
+    { kind: "civilian-district", x: 37, y: 3, z: 20, size: 20 },
+    { kind: "civilization-site", x: -58, y: 3, z: 57, size: 18 },
+    { kind: "civilian-district", x: 63, y: 4, z: 83, size: 20, ruined: true },
+    { kind: "civilization-road", x: 0, z: 0, size: 1, points: [[-31, 30, 2], [-58, 57, 3], [-33, 70, 3]] },
+  ],
+};
 const bossGatePalettes = [
   { frame: "#35464a", accent: "#53e7ee" },
   { frame: "#45533b", accent: "#a3e34d" },
@@ -1231,6 +1364,9 @@ const els = {
   mapView: document.querySelector("#mapView"),
   mapWorld: document.querySelector("#mapWorld"),
   mapCanvas: document.querySelector("#mapCanvas"),
+  mapZoomIn: document.querySelector("#mapZoomIn"),
+  mapZoomOut: document.querySelector("#mapZoomOut"),
+  mapCameraRecenter: document.querySelector("#mapCameraRecenter"),
   mapLocation: document.querySelector("#mapLocation"),
   regionName: document.querySelector("#regionName"),
   hudWorld: document.querySelector("#hudWorld"),
@@ -1244,6 +1380,9 @@ const els = {
   fightJoystick: document.querySelector("#fightJoystick"),
   fightJoystickThumb: document.querySelector("#fightJoystickThumb"),
   arena: document.querySelector("#arena"),
+  arenaScene: document.querySelector("#arenaScene"),
+  arenaBackdrop: document.querySelector("#arenaBackdrop"),
+  arenaWarnings: document.querySelector("#arenaWarnings"),
   player: document.querySelector("#player"),
   playerHitbox: document.querySelector("#playerHitbox"),
   playerArt: document.querySelector(".player-art"),
@@ -1273,9 +1412,10 @@ const els = {
   scientistPhaseAlert: document.querySelector("#scientistPhaseAlert"),
   bossPhaseAlert: document.querySelector("#bossPhaseAlert"),
   attack: document.querySelector("#attackButton"),
-  block: document.querySelector("#blockButton"),
+  whirlwind: document.querySelector("#whirlwindButton"),
   ability: document.querySelector("#abilityButton"),
   cooldown: document.querySelector("#cooldownText"),
+  whirlwindCooldown: document.querySelector("#whirlwindCooldownText"),
   skillModal: document.querySelector("#skillModal"),
   skillOptions: document.querySelector("#skillOptions"),
   gameOverModal: document.querySelector("#gameOverModal"),
@@ -1305,6 +1445,7 @@ const els = {
 
 const mapInput = { x: 0, y: 0 };
 const fightInput = { x: 0, y: 0 };
+const mapCameraPointers = new Map();
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const characterIdleSpeeds = {
   gecko: 2.8, giraffe: 1.15, tiger: 1.6, wolf: 2, bear: 0.9,
@@ -1318,6 +1459,9 @@ const auraMapSprites = new Map();
 const pressedKeys = new Set();
 const mapPosition = { x: 0, z: 1.4 };
 const mapCamera = { x: 0, z: 1.4 };
+let mapCameraYaw = 0;
+let mapCameraCosYaw = 1;
+let mapCameraSinYaw = 0;
 const burningTreeRadius = 0.62;
 const obstacleRadius = 0.48;
 const mapFacing = { x: 0, z: -1 };
@@ -1332,6 +1476,13 @@ let mapContext;
 let mapWidth = 0;
 let mapHeight = 0;
 let mapScale = 1;
+let mapZoomLevel = defaultMapZoom;
+let combatZoom = defaultCombatZoom;
+let mapLookPointerId = null;
+let lastMapTap = null;
+let pinchStartDistance = 0;
+let pinchStartZoom = defaultMapZoom;
+let pinchZoomChanged = false;
 let walkTime = 0;
 let combatSession = 0;
 let aquaBurstId = 0;
@@ -1403,6 +1554,7 @@ function setExploring(exploring) {
     resizeMapCanvas();
   } else {
     resetMapJoystick();
+    resetMapCameraPointers();
   }
   fightInput.x = 0;
   fightInput.y = 0;
@@ -1438,8 +1590,8 @@ function updateMapHud() {
   els.mapCanvas.setAttribute(
     "aria-label",
     world.id === "mosswood"
-      ? "The Devil's Playground trail, four named enemies, and King Devil at the portal"
-      : `${world.name} world path; current objective ${bossName}`,
+      ? "The Devil's Playground trail, four named enemies, and King Devil at the portal. Drag to look; double-tap to recenter. When focused, use Q and E to look and Home to recenter."
+      : `${world.name} world path; current objective ${bossName}. Drag to look; double-tap to recenter. When focused, use Q and E to look and Home to recenter.`,
   );
   document.querySelector("#mapHazardHint").hidden = world.id !== "mosswood";
 }
@@ -1447,6 +1599,68 @@ function updateMapHud() {
 function snapMapCamera() {
   mapCamera.x = mapPosition.x;
   mapCamera.z = mapPosition.z;
+}
+
+function setMapCameraYaw(value) {
+  mapCameraYaw = Math.max(-maxMapCameraYaw, Math.min(maxMapCameraYaw, value));
+  mapCameraCosYaw = Math.cos(mapCameraYaw);
+  mapCameraSinYaw = Math.sin(mapCameraYaw);
+}
+
+function recenterMapCamera() {
+  snapMapCamera();
+  setMapCameraYaw(0);
+  lastMapTap = null;
+  drawMap();
+}
+
+function updateMapScale() {
+  if (!mapWidth || !mapHeight) return;
+  mapScale = mapHeight * mapBaseZoom * mapZoomLevel * (mapWidth / mapHeight >= 1.4 ? 0.9 : 1);
+}
+
+function saveCameraPreferences() {
+  if (!profile) {
+    showStorageError("Camera preferences could not be saved because the player profile is unavailable.");
+    return false;
+  }
+  return saveProfile({ ...profile, mapZoom: mapZoomLevel, combatZoom });
+}
+
+function setMapZoom(value, persist = true) {
+  if (!Number.isFinite(value)) return false;
+  const nextZoom = Math.round(Math.max(minMapZoom, Math.min(maxMapZoom, value)) * 100) / 100;
+  if (nextZoom === mapZoomLevel) return false;
+  mapZoomLevel = nextZoom;
+  updateMapScale();
+  drawMap();
+  if (persist) saveCameraPreferences();
+  return true;
+}
+
+function applyCombatZoom() {
+  const width = Math.max(1, els.arena.clientWidth);
+  const height = Math.max(1, els.arena.clientHeight);
+  const requestedScale = combatZoomScales[combatZoom] || combatZoomScales[defaultCombatZoom];
+  const safeScale = Math.min(requestedScale, 1 + 16 / width, 1 + 16 / height);
+  const scale = safeScale.toFixed(3);
+  els.arenaScene.style.setProperty("--combat-zoom", scale);
+  els.arenaBackdrop.style.setProperty("--combat-zoom", scale);
+  els.arenaWarnings.style.setProperty("--combat-zoom", scale);
+}
+
+function updateCombatZoomControls() {
+  document.querySelectorAll("[data-combat-zoom]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.combatZoom === combatZoom));
+  });
+}
+
+function setCombatZoom(value) {
+  if (!Object.prototype.hasOwnProperty.call(combatZoomScales, value)) return;
+  combatZoom = value;
+  applyCombatZoom();
+  updateCombatZoomControls();
+  saveCameraPreferences();
 }
 
 function resizeMapCanvas() {
@@ -1463,19 +1677,26 @@ function resizeMapCanvas() {
   mapContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   mapWidth = bounds.width;
   mapHeight = bounds.height;
-  mapScale = mapHeight * mapZoom * (mapWidth / mapHeight >= 1.4 ? 0.9 : 1);
+  updateMapScale();
 }
 
-function trailCenter(z) {
-  const phase = state.worldIndex * 0.7;
+function trailCenter(z, worldIndex = state.worldIndex) {
+  const phase = worldIndex * 0.7;
   return 4.5 * (Math.sin((z - 1.4) * 0.22 + phase) - Math.sin(phase));
 }
 
+function mapCameraDepth(x, z) {
+  const horizontal = x + trailCenter(z) - trailCenter(mapCamera.z) - mapCamera.x;
+  return 18.5 + horizontal * mapCameraSinYaw + (z - mapCamera.z) * mapCameraCosYaw;
+}
+
 function projectWorld(x, y, z) {
-  const depth = z - mapCamera.z + 18.5;
+  const horizontal = x + trailCenter(z) - trailCenter(mapCamera.z) - mapCamera.x;
+  const forward = z - mapCamera.z;
+  const depth = 18.5 + horizontal * mapCameraSinYaw + forward * mapCameraCosYaw;
   const scale = mapScale / depth;
   return {
-    x: mapWidth / 2 + (x + trailCenter(z) - trailCenter(mapCamera.z) - mapCamera.x * 0.3) * scale,
+    x: mapWidth / 2 + (mapCamera.x * 0.7 + horizontal * mapCameraCosYaw - forward * mapCameraSinYaw) * scale,
     y: mapHeight * 0.08 + mapScale * mapCameraHeight / depth - y * scale,
     scale,
   };
@@ -1590,7 +1811,7 @@ function drawGroundFire(nearZ, farZ) {
 function drawGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), terrainColors[currentWorld().id][1]);
   drawGroundFire(nearZ, farZ);
 
   for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
@@ -1790,7 +2011,7 @@ function drawCrate(object) {
 }
 
 function drawAquaAtmosphere(theme) {
-  const time = performance.now() * 0.00022;
+  const time = reducedMotion.matches ? 0 : performance.now() * 0.00022;
   const depth = state.worldEncounter / 4;
   const rays = [
     [mapWidth * 0.16, mapWidth * 0.04, 0.3],
@@ -1801,26 +2022,30 @@ function drawAquaAtmosphere(theme) {
   mapContext.save();
   rays.forEach(([x, width, opacity], index) => {
     const drift = Math.sin(time + index * 1.7) * mapWidth * 0.025;
-    const ray = mapContext.createLinearGradient(0, 0, 0, mapHeight * 0.68);
+    mapContext.save();
+    mapContext.translate(x + drift, mapHeight * 0.18);
+    mapContext.rotate(-0.12);
+    mapContext.scale(width, mapHeight * 0.5);
+    const ray = mapContext.createRadialGradient(0, 0, 0, 0, 0, 1);
     ray.addColorStop(0, `rgba(150,245,255,${opacity * (1 - depth * 0.72)})`);
     ray.addColorStop(1, "rgba(89,210,239,0)");
-    polygon([
-      { x: x - width * 0.35 + drift, y: 0 },
-      { x: x + width * 0.35 + drift, y: 0 },
-      { x: x + width + drift * 1.6, y: mapHeight * 0.68 },
-      { x: x - width + drift * 1.6, y: mapHeight * 0.68 },
-    ], ray);
+    mapContext.fillStyle = ray;
+    mapContext.beginPath();
+    mapContext.arc(0, 0, 1, 0, Math.PI * 2);
+    mapContext.fill();
+    mapContext.restore();
   });
 
-  for (let fish = 0; fish < 4; fish += 1) {
-    const direction = fish % 2 ? -1 : 1;
+  const fishPositions = [[-9, 2.8, 18], [10, 3.6, 30], [-12, 3.2, 46], [13, 4, 63]];
+  fishPositions.forEach(([baseX, height, z], fish) => {
     const phase = time * 1.5 + fish * 2.2;
-    const x = ((phase * 28 + fish * mapWidth * 0.29) % (mapWidth + 80)) - 40;
-    const y = mapHeight * (0.25 + (fish % 3) * 0.065);
-    const size = Math.max(3, mapWidth * (0.009 + (fish % 2) * 0.003));
+    const x = baseX + Math.sin(phase) * 1.5;
+    if (worldSceneryDepth(x, z) <= 8) return;
+    const point = projectWorldScenery(x, height, z);
+    const size = Math.max(2, Math.min(16, point.scale * 0.24));
     mapContext.save();
-    mapContext.translate(x, y + Math.sin(phase) * 2);
-    mapContext.scale(direction, 1);
+    mapContext.translate(point.x, point.y);
+    mapContext.scale(fish % 2 ? -1 : 1, 1);
     mapContext.globalAlpha = 0.16 - depth * 0.06;
     mapContext.fillStyle = "#b8eff4";
     mapContext.beginPath();
@@ -1833,7 +2058,7 @@ function drawAquaAtmosphere(theme) {
     mapContext.closePath();
     mapContext.fill();
     mapContext.restore();
-  }
+  });
 
   for (let bubble = 0; bubble < 9; bubble += 1) {
     const phase = time * 1.7 + bubble * 1.31;
@@ -1852,7 +2077,7 @@ function drawAquaAtmosphere(theme) {
 function drawAquaGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), terrainColors[currentWorld().id][1]);
 
   for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
     const color = Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}c8`;
@@ -3268,15 +3493,23 @@ function updateRiftApproach() {
   els.riftWarning.setAttribute("aria-hidden", String(!approaching));
 }
 
-function trailLandmarks() {
-  return [...currentWorld().stopPositions, currentWorld().portalZ].map((targetZ) => {
-    const z = targetZ - 4.8;
-    const side = trailCenter(targetZ) < trailCenter(z) ? -1 : 1;
-    return { type: "landmark", x: side * 2.45, z, side };
-  });
+const worldAccentPositions = {
+  mosswood: [[45, 70]],
+  "aqua-land": [[-31, 48], [48, 73]],
+  wildwood: [[-34, 55], [47, 76]],
+  "arctic-realm": [[-41, 67]],
+  "desert-kingdom": [[53, 75]],
+  "jungle-world": [[-35, 57], [49, 77]],
+  "sky-kingdom": [[39, 68]],
+};
+
+function worldAccents() {
+  return worldAccentPositions[currentWorld().id]
+    .map(([x, z]) => ({ type: "landmark", x: x - trailCenter(z), z, side: Math.sign(x) }))
+    .filter((object) => mapCameraDepth(object.x, object.z) > 8);
 }
 
-function drawTrailLandmark(object, theme) {
+function drawWorldAccent(object) {
   const point = projectWorld(object.x, 0, object.z);
   const world = currentWorld().id;
   const opacity = Math.max(0, Math.min(1, (object.z - mapPosition.z + 0.3) / 2.3));
@@ -3286,79 +3519,99 @@ function drawTrailLandmark(object, theme) {
   mapContext.translate(point.x, point.y);
   mapContext.scale(point.scale * object.side, point.scale);
   mapContext.lineJoin = "round";
-  mapContext.lineWidth = 0.06;
+  mapContext.lineCap = "round";
   if (world === "sky-kingdom") {
-    mapContext.fillStyle = "#b5d4de";
-    mapContext.beginPath(); mapContext.ellipse(0, -0.5, 1.65, 0.52, 0, 0, Math.PI * 2); mapContext.fill();
-    mapContext.fillStyle = "#f4fbf6";
-    for (const [x, y, radius] of [[-1, -0.8, 0.6], [-0.3, -1.2, 0.85], [0.55, -1.1, 0.75], [1.15, -0.7, 0.5]]) {
-      mapContext.beginPath(); mapContext.arc(x, y, radius, 0, Math.PI * 2); mapContext.fill();
+    mapContext.fillStyle = "#aecedc";
+    mapContext.beginPath();
+    mapContext.moveTo(-2, -0.5);
+    mapContext.bezierCurveTo(-1.6, -0.1, -1.1, -0.45, -0.65, -0.12);
+    mapContext.bezierCurveTo(-0.2, 0.05, 0.25, -0.32, 0.7, -0.17);
+    mapContext.bezierCurveTo(1.25, -0.18, 1.8, -0.35, 2, -0.7);
+    mapContext.bezierCurveTo(1.7, -1.1, -1.55, -1.1, -2, -0.5);
+    mapContext.fill();
+    mapContext.fillStyle = "#f2fbf8";
+    for (const [x, y, rx, ry] of [[-1.1, -0.75, 0.7, 0.35], [-0.4, -1.05, 0.8, 0.52], [0.55, -0.95, 0.85, 0.45], [1.25, -0.68, 0.65, 0.3]]) {
+      mapContext.beginPath(); mapContext.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); mapContext.fill();
     }
     mapContext.fillStyle = "#e0c47b";
     mapContext.fillRect(-0.75, -1.8, 0.14, 1); mapContext.fillRect(0.61, -1.8, 0.14, 1);
     mapContext.fillRect(-0.88, -1.9, 1.76, 0.13);
-    mapContext.restore();
-    return;
-  }
-  mapContext.fillStyle = world === "aqua-land" ? "#174a57"
-    : world === "arctic-realm" ? "#92c7d7"
-      : world === "desert-kingdom" ? "#ad7549"
-        : world === "mosswood" ? "#4b2920" : "#254936";
-  mapContext.strokeStyle = theme.hill;
-  mapContext.beginPath();
-  mapContext.moveTo(-2, 0);
-  if (world === "desert-kingdom") {
-    mapContext.quadraticCurveTo(-1.3, -0.5, -0.9, -1.5);
-    mapContext.quadraticCurveTo(0.1, -2.8, 1, -2.2);
-    mapContext.quadraticCurveTo(1.8, -1.7, 2.4, -2.5);
   } else if (world === "aqua-land") {
-    mapContext.quadraticCurveTo(-1.7, -1.2, -1.1, -1.3);
-    mapContext.quadraticCurveTo(-1.15, -2.3, -0.3, -2.1);
-    mapContext.quadraticCurveTo(0.2, -3, 0.9, -2.35);
-    mapContext.quadraticCurveTo(1.5, -3.1, 2.4, -2.4);
-  } else {
-    mapContext.lineTo(-1.65, -1.05);
-    mapContext.lineTo(-1.25, -1.45);
-    mapContext.lineTo(-0.9, -2.35);
-    mapContext.lineTo(-0.35, -1.95);
-    mapContext.lineTo(0.15, -3.1);
-    mapContext.lineTo(0.8, -2.45);
-    mapContext.lineTo(1.35, -3.25);
-    mapContext.lineTo(2.4, -2.45);
-  }
-  mapContext.lineTo(2.4, 0);
-  mapContext.closePath();
-  mapContext.fill();
-  mapContext.stroke();
-  if (world === "wildwood" || world === "jungle-world" || world === "mosswood") {
-    mapContext.fillStyle = world === "mosswood" ? "#70351f" : world === "wildwood" ? "#397149" : "#306746";
-    for (const [x, y, radius] of [[-1.25, -1.55, 0.48], [-0.6, -2.25, 0.6], [0.2, -2.75, 0.7], [1.1, -2.75, 0.75]]) {
-      mapContext.beginPath();
-      mapContext.arc(x, y, radius, 0, Math.PI * 2);
-      mapContext.fill();
-    }
-  } else if (world === "aqua-land") {
-    mapContext.strokeStyle = "#ec9c82";
-    mapContext.lineWidth = 0.12;
-    for (const x of [-1.1, -0.1, 1]) {
-      mapContext.beginPath();
-      mapContext.moveTo(x, -0.3);
-      mapContext.lineTo(x, -1.45);
-      mapContext.moveTo(x, -0.8);
-      mapContext.lineTo(x - 0.3, -1.15);
-      mapContext.moveTo(x, -1.05);
-      mapContext.lineTo(x + 0.3, -1.4);
-      mapContext.stroke();
-    }
-  } else {
-    mapContext.strokeStyle = world === "arctic-realm" ? "#e4ffff" : "#e4b578";
-    mapContext.lineWidth = 0.1;
-    for (const x of [-1.25, -0.5, 0.4, 1.2]) {
+    mapContext.fillStyle = "#174a57";
+    mapContext.beginPath(); mapContext.ellipse(0, -0.12, 1.7, 0.35, 0, 0, Math.PI * 2); mapContext.fill();
+    mapContext.strokeStyle = "#256b71";
+    mapContext.lineWidth = 0.28;
+    for (const [x, height] of [[-1.1, 1.6], [-0.15, 2.4], [0.9, 1.9]]) {
       mapContext.beginPath();
       mapContext.moveTo(x, -0.15);
-      mapContext.lineTo(x + 0.3, -1.2 - (x + 1.25) * 0.35);
+      mapContext.bezierCurveTo(x + 0.16, -height * 0.4, x - 0.16, -height * 0.7, x + 0.08, -height);
+      mapContext.moveTo(x, -height * 0.5);
+      mapContext.quadraticCurveTo(x - 0.45, -height * 0.58, x - 0.5, -height * 0.8);
+      mapContext.moveTo(x, -height * 0.65);
+      mapContext.quadraticCurveTo(x + 0.42, -height * 0.72, x + 0.48, -height * 0.95);
       mapContext.stroke();
     }
+  } else if (world === "wildwood" || world === "jungle-world") {
+    mapContext.fillStyle = world === "wildwood" ? "#254936" : "#1d4031";
+    mapContext.beginPath();
+    mapContext.moveTo(-1.2, 0);
+    mapContext.bezierCurveTo(-0.55, -0.3, -0.65, -1.25, -0.55, -2.1);
+    mapContext.lineTo(0.3, -2.1);
+    mapContext.bezierCurveTo(0.35, -1.2, 0.55, -0.35, 1.25, 0);
+    mapContext.bezierCurveTo(0.55, -0.2, -0.45, -0.2, -1.2, 0);
+    mapContext.fill();
+    mapContext.fillStyle = world === "wildwood" ? "#397149" : "#306746";
+    for (const [x, y, rx, ry] of [[-1, -1.85, 0.8, 0.55], [-0.45, -2.4, 0.85, 0.68], [0.45, -2.35, 0.9, 0.7], [1.1, -1.85, 0.75, 0.52]]) {
+      mapContext.beginPath(); mapContext.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); mapContext.fill();
+    }
+    mapContext.strokeStyle = world === "wildwood" ? "#8ab673" : "#78a35c";
+    mapContext.lineWidth = 0.08;
+    mapContext.beginPath();
+    mapContext.moveTo(-0.25, -0.3);
+    mapContext.bezierCurveTo(-0.55, -0.9, 0.05, -1.2, -0.18, -1.9);
+    mapContext.stroke();
+  } else if (world === "mosswood") {
+    mapContext.fillStyle = "#4b2920";
+    mapContext.beginPath();
+    mapContext.moveTo(-1.9, 0);
+    mapContext.quadraticCurveTo(-1.35, -0.45, -0.9, -1.3);
+    mapContext.lineTo(-0.45, -1.9);
+    mapContext.quadraticCurveTo(0, -1.72, 0.45, -1.9);
+    mapContext.lineTo(1.05, -0.95);
+    mapContext.quadraticCurveTo(1.4, -0.35, 1.9, 0);
+    mapContext.quadraticCurveTo(0, -0.12, -1.9, 0);
+    mapContext.fill();
+    mapContext.fillStyle = "rgba(98, 70, 65, .72)";
+    mapContext.beginPath();
+    mapContext.moveTo(-0.5, -1.75);
+    mapContext.bezierCurveTo(-0.9, -2.05, -0.6, -2.4, -0.35, -2.48);
+    mapContext.bezierCurveTo(-0.65, -2.9, -0.15, -3.2, 0.2, -3);
+    mapContext.bezierCurveTo(0.6, -3.2, 0.95, -2.78, 0.65, -2.52);
+    mapContext.bezierCurveTo(1, -2.22, 0.65, -1.95, 0.45, -1.75);
+    mapContext.bezierCurveTo(0.15, -1.94, -0.15, -1.62, -0.5, -1.75);
+    mapContext.fill();
+    mapContext.strokeStyle = "#d36a38"; mapContext.lineWidth = 0.08;
+    mapContext.beginPath(); mapContext.moveTo(-0.38, -1.82);
+    mapContext.quadraticCurveTo(0, -1.7, 0.38, -1.82); mapContext.stroke();
+  } else if (world === "desert-kingdom") {
+    mapContext.fillStyle = "#ad7549";
+    mapContext.beginPath(); mapContext.moveTo(-2, 0);
+    mapContext.bezierCurveTo(-1.25, -0.2, -0.65, -1.5, 0.15, -1.65);
+    mapContext.bezierCurveTo(0.65, -1.72, 1.25, -0.4, 2, 0);
+    mapContext.quadraticCurveTo(0, -0.14, -2, 0); mapContext.fill();
+    mapContext.strokeStyle = "#e4b578"; mapContext.lineWidth = 0.09;
+    mapContext.beginPath(); mapContext.moveTo(-1.1, -0.25);
+    mapContext.quadraticCurveTo(0, -1.45, 0.9, -0.42); mapContext.stroke();
+  } else {
+    mapContext.fillStyle = "#92c7d7";
+    mapContext.beginPath(); mapContext.moveTo(-1.9, 0);
+    mapContext.lineTo(-1.05, -1.25); mapContext.lineTo(-0.65, -0.85);
+    mapContext.lineTo(0.05, -2.3); mapContext.lineTo(0.65, -1.15);
+    mapContext.lineTo(1, -1.55); mapContext.quadraticCurveTo(1.35, -0.55, 1.9, 0);
+    mapContext.quadraticCurveTo(0, -0.2, -1.9, 0); mapContext.fill();
+    mapContext.strokeStyle = "#e4ffff"; mapContext.lineWidth = 0.08;
+    mapContext.beginPath(); mapContext.moveTo(-0.2, -1.8);
+    mapContext.lineTo(0.05, -2.3); mapContext.lineTo(0.3, -1.82); mapContext.stroke();
   }
   mapContext.restore();
 }
@@ -3374,53 +3627,677 @@ function drawVisibleObjective(object, theme, draw) {
   mapContext.restore();
 }
 
-function drawBurntForestSilhouettes() {
-  mapContext.save();
-  mapContext.fillStyle = "rgba(32, 22, 22, .62)";
-  burntForestSilhouettes.forEach(([xRatio, baseRatio, widthRatio, heightRatio]) => {
-    const x = mapWidth * xRatio;
-    const baseY = mapHeight * baseRatio;
-    const width = mapWidth * widthRatio;
-    const height = mapHeight * heightRatio;
+function worldSceneryDepth(x, z) {
+  return mapCameraDepth(x - trailCenter(z), z);
+}
 
-    mapContext.beginPath();
-    mapContext.moveTo(x - width * 0.07, baseY);
-    mapContext.lineTo(x - width * 0.07, baseY - height * 0.35);
-    mapContext.lineTo(x - width * 0.35, baseY - height * 0.3);
-    mapContext.lineTo(x - width * 0.17, baseY - height * 0.53);
-    mapContext.lineTo(x - width * 0.4, baseY - height * 0.68);
-    mapContext.lineTo(x - width * 0.13, baseY - height * 0.66);
-    mapContext.lineTo(x, baseY - height);
-    mapContext.lineTo(x + width * 0.12, baseY - height * 0.64);
-    mapContext.lineTo(x + width * 0.39, baseY - height * 0.72);
-    mapContext.lineTo(x + width * 0.17, baseY - height * 0.48);
-    mapContext.lineTo(x + width * 0.38, baseY - height * 0.32);
-    mapContext.lineTo(x + width * 0.08, baseY - height * 0.38);
-    mapContext.lineTo(x + width * 0.08, baseY);
-    mapContext.closePath();
-    mapContext.fill();
-  });
+function projectWorldScenery(x, y, z) {
+  return projectWorld(x - trailCenter(z), y, z);
+}
+
+function drawSceneryGround(theme) {
+  const nearDepth = 2;
+  const corners = [
+    { x: -140, z: -80 }, { x: 140, z: -80 },
+    { x: 140, z: 160 }, { x: -140, z: 160 },
+  ];
+  const ground = [];
+  let previous = corners[corners.length - 1];
+  let previousDepth = worldSceneryDepth(previous.x, previous.z);
+  for (const point of corners) {
+    const depth = worldSceneryDepth(point.x, point.z);
+    if ((depth >= nearDepth) !== (previousDepth >= nearDepth)) {
+      const t = (nearDepth - previousDepth) / (depth - previousDepth);
+      ground.push({ x: previous.x + (point.x - previous.x) * t, z: previous.z + (point.z - previous.z) * t });
+    }
+    if (depth >= nearDepth) ground.push(point);
+    previous = point;
+    previousDepth = depth;
+  }
+  if (ground.length >= 3) {
+    const color = mapContext.createLinearGradient(0, mapHeight * 0.08, 0, mapHeight * 0.3);
+    color.addColorStop(0, `${theme.hill}00`);
+    color.addColorStop(0.55, `${theme.hill}aa`);
+    color.addColorStop(1, theme.ground);
+    polygon(ground.map((point) => projectWorldScenery(point.x, 0, point.z)), color);
+  }
+}
+
+const worldHazeColors = {
+  "aqua-land": "rgba(127, 220, 220, .16)",
+  wildwood: "rgba(177, 220, 170, .17)",
+  "arctic-realm": "rgba(222, 248, 255, .24)",
+  "desert-kingdom": "rgba(255, 213, 147, .21)",
+  "jungle-world": "rgba(159, 221, 185, .17)",
+  "sky-kingdom": "rgba(235, 250, 255, .24)",
+};
+
+function drawWorldAtmosphere(world) {
+  mapContext.save();
+  mapContext.scale(mapWidth, mapHeight);
+  const haze = mapContext.createLinearGradient(0, 0.18, 0, 0.6);
+  haze.addColorStop(0, "transparent");
+  haze.addColorStop(0.55, worldHazeColors[world]);
+  haze.addColorStop(1, "transparent");
+  mapContext.fillStyle = haze;
+  mapContext.fillRect(0, 0.18, 1, 0.42);
   mapContext.restore();
 }
 
-function drawDistantFireGlow() {
-  const horizonY = mapHeight * 0.46;
-  mapContext.save();
-  mapContext.beginPath();
-  mapContext.rect(0, 0, mapWidth, horizonY);
-  mapContext.clip();
+const civilizationColors = {
+  mosswood: { wall: ["#5b3730", "#81513e", "#a46a4b"], roof: ["#3e2d2b", "#714238", "#9d5940"], detail: "#ef9a52", road: "#80604c" },
+  "aqua-land": { wall: ["#39767a", "#579795", "#84b8ad"], roof: ["#876e80", "#bd9092", "#e2b4a1"], detail: "#c5e8ce", road: "#4b8581" },
+  wildwood: { wall: ["#61513a", "#8b7654", "#ac9870"], roof: ["#30553b", "#48724a", "#709663"], detail: "#e5d58b", road: "#70815a" },
+  "arctic-realm": { wall: ["#80afc4", "#b2d8e0", "#e3f5ef"], roof: ["#608a9d", "#7eaabd", "#d5e9e9"], detail: "#ffe0a2", road: "#a5c9d4" },
+  "desert-kingdom": { wall: ["#b17f50", "#d0a16a", "#edc98c"], roof: ["#a66e44", "#c99158", "#ebbd79"], detail: "#f8e5a5", road: "#d0a26d" },
+  "jungle-world": { wall: ["#635e42", "#898664", "#b5a679"], roof: ["#31563b", "#4a7850", "#8da35f"], detail: "#e6c46a", road: "#6d7950" },
+  "sky-kingdom": { wall: ["#a1bccb", "#d4e4df", "#fff4d8"], roof: ["#b79a65", "#dfc486", "#fff0bc"], detail: "#ffefab", road: "#d1e6e3" },
+};
 
-  distantFireGlowPockets.forEach(([xRatio, radiusRatio, strength]) => {
-    const x = mapWidth * xRatio;
-    const radius = Math.min(mapWidth * radiusRatio, mapHeight * 0.18);
-    const glow = mapContext.createRadialGradient(x, horizonY, 0, x, horizonY, radius);
-    glow.addColorStop(0, "rgba(255,72,24,.24)");
-    glow.addColorStop(0.52, "rgba(255,72,24,.12)");
-    glow.addColorStop(1, "rgba(216,42,18,0)");
-    mapContext.globalAlpha = strength;
-    mapContext.fillStyle = glow;
-    mapContext.fillRect(x - radius, horizonY - radius, radius * 2, radius);
+function buildSceneryMesh(object, world) {
+  const faces = [];
+  const colors = civilizationColors[world];
+  const sky = world === "sky-kingdom";
+  const worldIndex = worldConfigs.findIndex((config) => config.id === world);
+  const baseHeight = sky ? -2 : terrainHeight(worldIndex, object.x, object.z);
+  // Lower terrain and compressed relief keep distant landmarks within the shallow camera horizon.
+  const face = (color, points) => faces.push({
+    color,
+    points: points.map(([x, y, z]) => ({
+      x: object.x + x * object.size,
+      y: baseHeight
+        + ((object.y || 0) + y * object.size) * 0.32,
+      z: object.z + z * object.size,
+    })),
   });
+  const frustum = (x, y, z, width, depth, height, topWidth, topDepth, colors) => {
+    const b = [
+      [x - width / 2, y, z - depth / 2], [x + width / 2, y, z - depth / 2],
+      [x + width / 2, y, z + depth / 2], [x - width / 2, y, z + depth / 2],
+    ];
+    const t = [
+      [x - topWidth / 2, y + height, z - topDepth / 2], [x + topWidth / 2, y + height, z - topDepth / 2],
+      [x + topWidth / 2, y + height, z + topDepth / 2], [x - topWidth / 2, y + height, z + topDepth / 2],
+    ];
+    for (let i = 0; i < 4; i += 1) face(colors[i % 2], [b[i], b[(i + 1) % 4], t[(i + 1) % 4], t[i]]);
+    face(colors[2], t);
+  };
+  const block = (x, y, z, w, d, h, colors) => frustum(x, y, z, w, d, h, w, d, colors);
+  const tree = (jungle) => {
+    const bark = jungle ? ["#443c29", "#66533a", "#806a46"] : ["#4c4634", "#6d5e43", "#8a7854"];
+    const leaves = jungle ? ["#23563c", "#34734a", "#57905a"] : ["#31563b", "#43774a", "#71935d"];
+    frustum(0, 0, 0, 0.28, 0.25, 0.9, 0.16, 0.16, bark);
+    for (const [x, z, y, size] of [[-0.22, 0, 0.68, 0.53], [0.2, 0.06, 0.74, 0.57], [0, -0.06, 0.9, 0.58]]) {
+      frustum(x, y, z, size, size * 0.8, 0.25, size * 0.7, size * 0.6, leaves);
+    }
+  };
+  const temple = (stone, roof) => {
+    block(0, 0, 0, 1.25, 0.9, 0.12, stone);
+    for (const x of [-0.46, 0, 0.46]) {
+      for (const z of [-0.3, 0.3]) block(x, 0.12, z, 0.1, 0.1, 0.58, stone);
+    }
+    block(0, 0.7, 0, 1.22, 0.85, 0.1, stone);
+    frustum(0, 0.8, 0, 1.34, 0.96, 0.25, 0.05, 0.05, roof);
+  };
+  const island = () => {
+    frustum(0, -0.38, 0, 0.14, 0.12, 0.38, 1.6, 1.1, ["#819fb1", "#b4ccd2", "#e9f4ec"]);
+    frustum(0, 0, 0, 1.6, 1.1, 0.06, 1.45, 1, ["#accbd0", "#d0e6df", "#f6fbec"]);
+  };
+  const house = (x, z, scale, damaged = false, ground = 0) => {
+    const lifted = ground + (world === "jungle-world" ? 0.12 : 0);
+    if (world === "jungle-world") {
+      for (const dx of [-0.12, 0.12]) block(x + dx * scale, ground, z, 0.04 * scale, 0.25 * scale, 0.12, colors.wall);
+    }
+    block(x, lifted, z, 0.38 * scale, 0.3 * scale, 0.34 * scale, colors.wall);
+    if (!damaged) {
+      frustum(x, lifted + 0.34 * scale, z, 0.46 * scale, 0.36 * scale, 0.2 * scale,
+        world === "desert-kingdom" ? 0.32 * scale : 0.04 * scale,
+        world === "desert-kingdom" ? 0.24 * scale : 0.04 * scale, colors.roof);
+    } else {
+      block(x - 0.12 * scale, lifted + 0.34 * scale, z, 0.05 * scale, 0.27 * scale, 0.14 * scale, colors.roof);
+    }
+    const front = z - 0.155 * scale;
+    face(colors.roof[0], [[x - 0.06 * scale, lifted, front], [x + 0.06 * scale, lifted, front],
+      [x + 0.06 * scale, lifted + 0.19 * scale, front], [x - 0.06 * scale, lifted + 0.19 * scale, front]]);
+    face(colors.detail, [[x + 0.09 * scale, lifted + 0.18 * scale, front - 0.002],
+      [x + 0.15 * scale, lifted + 0.18 * scale, front - 0.002],
+      [x + 0.15 * scale, lifted + 0.24 * scale, front - 0.002],
+      [x + 0.09 * scale, lifted + 0.24 * scale, front - 0.002]]);
+  };
+  const statue = (x, z, scale) => {
+    block(x, 0, z, 0.32 * scale, 0.28 * scale, 0.1 * scale, colors.wall);
+    frustum(x, 0.1 * scale, z, 0.2 * scale, 0.18 * scale, 0.35 * scale, 0.12 * scale, 0.12 * scale, colors.wall);
+    block(x, 0.45 * scale, z, 0.13 * scale, 0.12 * scale, 0.13 * scale, colors.roof);
+    if (world === "mosswood") {
+      for (const side of [-1, 1]) {
+        frustum(x + side * 0.08 * scale, 0.56 * scale, z, 0.05 * scale, 0.05 * scale, 0.13 * scale, 0.01 * scale, 0.01 * scale, colors.roof);
+      }
+    }
+  };
+  const groundAt = (x, z) => sky ? 0
+    : (terrainHeight(worldIndex, object.x + x * object.size, object.z + z * object.size) - baseHeight) / (object.size * 0.32);
+  const tent = (x, z, scale) => {
+    const y = groundAt(x, z);
+    const w = 0.23 * scale;
+    const d = 0.22 * scale;
+    const h = 0.38 * scale;
+    face(colors.roof[1], [[x - w, y, z - d], [x, y + h, z - d], [x, y + h, z + d], [x - w, y, z + d]]);
+    face(colors.roof[2], [[x, y + h, z - d], [x + w, y, z - d], [x + w, y, z + d], [x, y + h, z + d]]);
+    face(colors.wall[0], [[x - w, y, z - d], [x + w, y, z - d], [x, y + h, z - d]]);
+    face(colors.detail, [[x - w * 0.2, y, z - d - 0.003], [x + w * 0.2, y, z - d - 0.003], [x, y + h * 0.42, z - d - 0.003]]);
+  };
+
+  switch (object.kind) {
+    case "civilian-district": {
+      if (sky) island();
+      const damaged = world === "mosswood" || object.ruined;
+      for (const [x, z, scale] of [[-0.58, -0.08, 0.85], [-0.15, 0.16, 0.72], [0.3, -0.08, 0.9], [0.65, 0.2, 0.65]]) {
+        if (world === "arctic-realm" && x < 0) tent(x, z, scale);
+        else house(x, z, scale, damaged && x !== -0.15, groundAt(x, z));
+      }
+      if (world === "mosswood") {
+        const y = groundAt(0, 0.55);
+        block(0, y, 0.55, 0.24, 0.2, 0.5, colors.wall);
+        face("#f19a4a", [[-0.07, y + 0.08, 0.445], [0.07, y + 0.08, 0.445],
+          [0.07, y + 0.23, 0.445], [-0.07, y + 0.23, 0.445]]);
+      } else if (world === "aqua-land") {
+        for (const [x, z] of [[-0.8, 0.36], [0.75, -0.37]]) {
+          frustum(x, groundAt(x, z), z, 0.13, 0.13, 0.4, 0.04, 0.04, ["#b9787e", "#dca092", "#f0c4aa"]);
+        }
+      } else if (world === "wildwood") {
+        const y = groundAt(0.7, -0.38);
+        frustum(0.7, y, -0.38, 0.22, 0.18, 0.48, 0.13, 0.12, colors.wall);
+        frustum(0.7, y + 0.48, -0.38, 0.58, 0.48, 0.2, 0.4, 0.35, colors.roof);
+      } else if (world === "arctic-realm") {
+        const y = groundAt(0, 0.55);
+        block(0, y, 0.55, 0.62, 0.14, 0.08, colors.wall);
+        block(-0.2, y + 0.08, 0.55, 0.08, 0.1, 0.25, colors.roof);
+      } else if (world === "desert-kingdom") {
+        const y = groundAt(0, 0.52);
+        block(0, y, 0.52, 0.38, 0.35, 0.12, colors.wall);
+        face("#82b9ad", [[-0.12, y + 0.13, 0.42], [0.12, y + 0.13, 0.42],
+          [0.12, y + 0.13, 0.62], [-0.12, y + 0.13, 0.62]]);
+      } else if (world === "jungle-world") {
+        const y = groundAt(-0.72, 0.42);
+        block(-0.72, y, 0.42, 0.15, 0.15, 0.55, colors.wall);
+        frustum(-0.72, y + 0.55, 0.42, 0.65, 0.5, 0.2, 0.4, 0.35, colors.roof);
+      } else {
+        block(0, 0.05, 0.56, 1.2, 0.14, 0.08, colors.wall);
+        for (const x of [-0.48, 0.48]) block(x, 0.13, 0.56, 0.05, 0.06, 0.2, colors.roof);
+      }
+      break;
+    }
+    case "civilization-site": {
+      if (sky) island();
+      const y = groundAt(0, 0);
+      if (world === "mosswood") {
+        const furnaceY = groundAt(-0.42, 0);
+        const vatY = groundAt(0.35, 0);
+        block(-0.42, furnaceY, 0, 0.48, 0.42, 0.3, colors.wall);
+        block(-0.42, furnaceY + 0.3, 0, 0.17, 0.17, 0.6, colors.wall);
+        face("#ee8a3d", [[-0.55, furnaceY + 0.08, -0.22], [-0.29, furnaceY + 0.08, -0.22],
+          [-0.29, furnaceY + 0.2, -0.22], [-0.55, furnaceY + 0.2, -0.22]]);
+        block(0.35, vatY, 0, 0.65, 0.36, 0.12, colors.roof);
+        face("#f3a043", [[0.08, vatY + 0.13, -0.12], [0.62, vatY + 0.13, -0.12],
+          [0.62, vatY + 0.13, 0.12], [0.08, vatY + 0.13, 0.12]]);
+        house(0.55, 0.42, 0.6, true, groundAt(0.55, 0.42));
+      } else if (world === "aqua-land") {
+        block(0, y + 0.08, 0, 1.35, 0.28, 0.08, colors.wall);
+        for (const x of [-0.52, 0, 0.52]) block(x, groundAt(x, 0), 0, 0.1, 0.18, 0.18, colors.wall);
+        frustum(0.24, groundAt(0.24, -0.42), -0.42, 0.75, 0.25, 0.15, 0.55, 0.18, colors.roof);
+        block(-0.55, groundAt(-0.55, 0.3), 0.3, 0.1, 0.1, 0.4, colors.wall);
+      } else if (world === "wildwood") {
+        for (let i = 0; i < 6; i += 1) {
+          const angle = i * Math.PI / 3;
+          const x = Math.cos(angle) * 0.5;
+          const z = Math.sin(angle) * 0.34;
+          frustum(x, groundAt(x, z), z, 0.12, 0.12, 0.38, 0.08, 0.08, colors.wall);
+        }
+        tent(0.74, 0.35, 0.75);
+      } else if (world === "arctic-realm") {
+        tent(-0.55, 0, 1);
+        tent(0.05, 0.18, 0.8);
+        block(0.55, groundAt(0.55, -0.25), -0.25, 0.55, 0.16, 0.08, colors.roof);
+        block(0.55, groundAt(0.55, -0.25) + 0.08, -0.25, 0.14, 0.13, 0.1, colors.wall);
+        block(0.58, groundAt(0.58, 0.38), 0.38, 0.08, 0.08, 0.55, colors.wall);
+      } else if (world === "desert-kingdom") {
+        tent(-0.53, 0, 1);
+        tent(0.05, 0.22, 0.8);
+        block(0.56, groundAt(0.56, -0.15), -0.15, 0.35, 0.32, 0.16, colors.wall);
+        for (const x of [0.4, 0.72]) block(x, groundAt(x, -0.15) + 0.12, -0.15, 0.06, 0.08, 0.35, colors.wall);
+        block(0.56, groundAt(0.56, -0.15) + 0.46, -0.15, 0.42, 0.2, 0.06, colors.roof);
+      } else if (world === "jungle-world") {
+        block(0, y, 0, 1.25, 0.75, 0.12, colors.wall);
+        block(0, y + 0.12, 0.12, 0.82, 0.45, 0.12, colors.wall);
+        for (const x of [-0.28, 0.28]) block(x, y + 0.24, 0.12, 0.12, 0.13, 0.4, colors.wall);
+        block(0, y + 0.64, 0.12, 0.7, 0.2, 0.08, colors.roof);
+        house(-0.7, -0.38, 0.55, true, groundAt(-0.7, -0.38));
+      } else {
+        block(0, 0.08, -0.18, 1.3, 0.3, 0.08, colors.wall);
+        for (const x of [-0.5, 0.5]) block(x, 0.16, -0.18, 0.08, 0.08, 0.35, colors.roof);
+        frustum(0, 0.35, 0.28, 0.85, 0.28, 0.14, 0.65, 0.22, colors.wall);
+        block(0, 0.48, 0.28, 0.05, 0.05, 0.35, colors.roof);
+        face(colors.detail, [[0, 0.8, 0.26], [0.32, 0.52, 0.26], [0, 0.52, 0.26]]);
+      }
+      break;
+    }
+    case "village":
+      if (sky) island();
+      face(colors.road, [[-0.8, 0.01, -0.4], [0.7, 0.01, -0.44], [0.65, 0.01, -0.28], [-0.75, 0.01, -0.25]]);
+      house(-0.49, -0.03, 0.95, world === "mosswood");
+      house(0, 0.2, 0.78);
+      house(0.48, -0.04, 0.9, world === "mosswood");
+      if (world === "aqua-land") {
+        frustum(0, 0.05, 0.52, 0.15, 0.15, 0.45, 0.06, 0.06, ["#b9787e", "#dca092", "#f0c4aa"]);
+        frustum(-0.72, 0, 0.48, 0.13, 0.13, 0.35, 0.05, 0.05, ["#bc878e", "#e7ae9c", "#f1cfb1"]);
+      } else if (world === "jungle-world") {
+        block(-0.7, 0, 0.46, 0.16, 0.17, 0.55, colors.wall);
+        frustum(-0.7, 0.55, 0.46, 0.55, 0.48, 0.22, 0.4, 0.35, colors.roof);
+      } else {
+        block(0.04, 0, 0.55, 0.12, 0.12, 0.5, colors.wall);
+        frustum(0.04, 0.5, 0.55, 0.22, 0.22, 0.16, 0.02, 0.02, colors.roof);
+      }
+      break;
+    case "historic-ruins":
+      if (sky) island();
+      block(0, 0, 0, 1.2, 0.66, 0.09, colors.wall);
+      for (const x of [-0.44, 0, 0.44]) {
+        block(x, 0.09, 0.04, 0.12, 0.15, x === 0.44 ? 0.29 : 0.52, colors.wall);
+      }
+      block(-0.2, 0.61, 0.04, 0.72, 0.18, 0.1, colors.roof);
+      statue(0.58, -0.38, 0.8);
+      block(-0.7, 0, -0.32, 0.25, 0.2, 0.1, colors.wall);
+      break;
+    case "monument":
+      if (sky) island();
+      block(0, 0, 0, 0.9, 0.65, 0.08, colors.wall);
+      statue(0, 0, 1);
+      for (const x of [-0.38, 0.38]) {
+        block(x, 0.08, 0.18, 0.1, 0.12, x < 0 ? 0.35 : 0.22, colors.wall);
+      }
+      break;
+    case "bridge-ruin":
+      if (sky) {
+        for (const x of [-0.7, 0.7]) {
+          frustum(x, -0.3, 0, 0.08, 0.08, 0.3, 0.55, 0.5, ["#819fb1", "#b4ccd2", "#e9f4ec"]);
+        }
+      }
+      for (const x of [-0.55, 0.55]) {
+        block(x, 0, 0, 0.16, 0.36, 0.3, colors.wall);
+        block(x, 0.3, 0, 0.63, 0.4, 0.08, colors.roof);
+      }
+      if (world !== "mosswood") block(0, 0.3, 0, 0.5, 0.4, 0.08, colors.roof);
+      for (const z of [-0.22, 0.22]) {
+        const sections = world === "mosswood" ? [[-0.84, -0.23], [0.23, 0.84]] : [[-0.84, 0.84]];
+        for (const [left, right] of sections) {
+          face(colors.detail, [[left, 0.45, z], [right, 0.45, z], [right, 0.48, z], [left, 0.48, z]]);
+        }
+      }
+      break;
+    case "watch-post":
+      if (sky) island();
+      block(0, 0, 0, 0.43, 0.4, 0.64, colors.wall);
+      frustum(0, 0.64, 0, 0.55, 0.5, 0.24, 0.08, 0.08, colors.roof);
+      face(colors.detail, [[-0.09, 0.35, -0.205], [0.09, 0.35, -0.205],
+        [0.09, 0.49, -0.205], [-0.09, 0.49, -0.205]]);
+      statue(0.58, -0.12, 0.7);
+      break;
+    case "worksite":
+      if (sky) island();
+      if (world === "arctic-realm" || world === "aqua-land") {
+        frustum(0, 0, 0, 1.2, 0.42, 0.24, 0.85, 0.32, colors.wall);
+        block(-0.05, 0.22, 0, 0.05, 0.05, world === "aqua-land" ? 0.3 : 0.6, colors.roof);
+        if (world === "arctic-realm") {
+          face(colors.detail, [[0, 0.77, -0.01], [0.42, 0.32, -0.01], [0, 0.32, -0.01]]);
+        } else {
+          block(0.4, 0.05, -0.12, 0.12, 0.12, 0.12, colors.roof);
+        }
+      } else if (world === "desert-kingdom") {
+        for (const x of [-0.6, 0, 0.6]) block(x, 0, 0, 0.16, 0.25, 0.52, colors.wall);
+        block(0, 0.52, 0, 1.4, 0.28, 0.12, colors.roof);
+        house(0, -0.44, 0.7);
+      } else {
+        house(-0.4, 0, 0.8, world === "mosswood");
+        block(0.35, 0, 0, 0.09, 0.09, 0.85, colors.wall);
+        block(0.07, 0.65, 0, 0.65, 0.1, 0.08, colors.roof);
+        face(colors.detail, [[0.05, 0.64, -0.06], [0.11, 0.64, -0.06], [0.11, 0.2, -0.06], [0.05, 0.2, -0.06]]);
+        if (world === "wildwood") {
+          face("#669c9a", [[-0.1, 0.01, -0.55], [0.75, 0.01, -0.55], [0.75, 0.01, -0.18], [-0.1, 0.01, -0.18]]);
+          const wheel = [];
+          for (let i = 0; i < 8; i += 1) {
+            const angle = i * Math.PI / 4;
+            wheel.push([0.3 + Math.cos(angle) * 0.24, 0.3 + Math.sin(angle) * 0.24, -0.08]);
+          }
+          face(colors.roof[1], wheel);
+          face(colors.detail, [[0.27, 0.08, -0.09], [0.33, 0.08, -0.09], [0.33, 0.52, -0.09], [0.27, 0.52, -0.09]]);
+          face(colors.detail, [[0.08, 0.27, -0.09], [0.52, 0.27, -0.09], [0.52, 0.33, -0.09], [0.08, 0.33, -0.09]]);
+        }
+        block(0.3, 0, -0.28, 0.55, 0.22, 0.12, colors.roof);
+      }
+      break;
+    case "civilization-road":
+      for (let i = 1; i < object.points.length; i += 1) {
+        const [startX, startZ, startY] = object.points[i - 1];
+        const [endX, endZ, endY] = object.points[i];
+        const length = Math.hypot(endX - startX, endZ - startZ);
+        const nx = -(endZ - startZ) / length;
+        const nz = (endX - startX) / length;
+        const pieces = Math.ceil(length / 8);
+        const roadPoint = (t, side) => {
+          const x = startX + (endX - startX) * t + nx * side;
+          const z = startZ + (endZ - startZ) * t + nz * side;
+          const y = sky ? -2 + (startY + (endY - startY) * t) * 0.32 + 0.05
+            : terrainHeight(worldIndex, x, z) + 0.2;
+          return { x, y, z };
+        };
+        for (let piece = 0; piece < pieces; piece += 1) {
+          const from = piece / pieces;
+          const to = (piece + (sky ? 1 : 0.88)) / pieces;
+          faces.push({ color: colors.road, points: [roadPoint(from, -1), roadPoint(from, 1),
+            roadPoint(to, 1), roadPoint(to, -1)] });
+        }
+      }
+      break;
+    case "sky-bank":
+      face("#accbd5", [[-1.1, -0.12, -0.25], [-0.83, -0.19, -0.62], [-0.3, -0.15, -0.76], [0.22, -0.17, -0.7], [0.8, -0.13, -0.48], [1.05, -0.1, 0], [0.63, -0.1, 0.42], [-0.45, -0.1, 0.52]]);
+      face("#e6f4f0", [[-1.1, 0, -0.25], [-0.83, 0, -0.62], [-0.3, 0.06, -0.76], [0.22, 0.04, -0.7], [0.8, 0.03, -0.48], [1.05, 0, 0], [0.63, 0.04, 0.42], [-0.45, 0.03, 0.52]]);
+      break;
+    case "volcano":
+      frustum(0, 0, 0, 1.8, 1.4, 0.85, 0.43, 0.35, ["#5d352c", "#784233", "#342c2b"]);
+      face("#eb713b", [[-0.12, 0.84, -0.2], [0.04, 0.84, -0.2], [0.25, 0.02, -0.72], [0.13, 0.02, -0.72]]);
+      face("#ffb44d", [[-0.07, 0.84, -0.21], [-0.02, 0.84, -0.21], [0.19, 0.02, -0.73], [0.15, 0.02, -0.73]]);
+      break;
+    case "tower":
+      frustum(0, 0, 0, 0.65, 0.65, 0.9, 0.48, 0.48, ["#493433", "#69483e", "#8a5944"]);
+      for (const x of [-0.2, 0.2]) block(x, 0.9, 0, 0.14, 0.48, 0.18, ["#493433", "#69483e", "#8a5944"]);
+      face("#d46c39", [[-0.1, 0.25, -0.33], [0.1, 0.25, -0.33], [0.1, 0.53, -0.29], [-0.1, 0.53, -0.29]]);
+      break;
+    case "burnt-tree":
+      frustum(0, 0, 0, 0.2, 0.18, 1, 0.08, 0.08, ["#302724", "#52372c", "#805041"]);
+      frustum(-0.2, 0.53, 0, 0.48, 0.09, 0.13, 0.25, 0.06, ["#302724", "#52372c", "#805041"]);
+      frustum(0.18, 0.7, 0, 0.44, 0.09, 0.12, 0.2, 0.06, ["#302724", "#52372c", "#805041"]);
+      break;
+    case "sea-temple":
+      temple(["#397b7a", "#579390", "#89b7a4"], ["#386c72", "#5a9a94", "#9ac5b2"]);
+      break;
+    case "shipwreck":
+      frustum(0, 0, 0, 1.2, 0.45, 0.3, 0.9, 0.35, ["#5c5b4b", "#837660", "#a69570"]);
+      block(-0.12, 0.3, 0, 0.06, 0.06, 0.6, ["#5c5b4b", "#837660", "#a69570"]);
+      face("#85a9a0", [[-0.09, 0.8, 0], [0.42, 0.46, 0], [-0.09, 0.4, 0]]);
+      break;
+    case "reef":
+      frustum(0, 0, 0, 1.1, 0.75, 0.22, 0.75, 0.55, ["#285f62", "#397c78", "#5d9b8b"]);
+      for (const [x, z, h] of [[-0.3, -0.1, 0.53], [0, 0.1, 0.75], [0.3, -0.08, 0.47]]) {
+        frustum(x, 0.2, z, 0.15, 0.15, h, 0.07, 0.07, ["#b56e75", "#df9a8b", "#f4c2a1"]);
+        frustum(x + 0.12, 0.35, z, 0.2, 0.09, h * 0.35, 0.08, 0.07, ["#b56e75", "#df9a8b", "#f4c2a1"]);
+      }
+      break;
+    case "great-tree":
+      tree(false);
+      break;
+    case "jungle-tree":
+      tree(true);
+      break;
+    case "wood-ruin":
+      temple(["#526b55", "#71866a", "#a0ae83"], ["#486d4b", "#688b5c", "#91aa77"]);
+      break;
+    case "glacier":
+      frustum(0, 0, 0, 1.5, 1.1, 0.8, 0.25, 0.25, ["#7cb3c7", "#b3dae2", "#e7f7f3"]);
+      face("#e8fafa", [[-0.13, 0.8, -0.13], [0.12, 0.8, -0.13], [0.29, 0.48, -0.3], [0, 0.56, -0.27], [-0.27, 0.46, -0.32]]);
+      break;
+    case "ice-castle":
+      block(0, 0, 0, 1.1, 0.75, 0.45, ["#79a8bd", "#b5dce2", "#e5f7f3"]);
+      for (const x of [-0.42, 0.42]) {
+        block(x, 0.42, 0, 0.25, 0.32, 0.5, ["#80afc3", "#c5e7eb", "#e7fbf9"]);
+        frustum(x, 0.92, 0, 0.32, 0.38, 0.35, 0.02, 0.02, ["#8cc6d8", "#d9f6f7", "#f2ffff"]);
+      }
+      block(0, 0.45, 0, 0.38, 0.4, 0.4, ["#7eafc6", "#b9e2e8", "#f2ffff"]);
+      break;
+    case "pyramid":
+      frustum(0, 0, 0, 1.5, 1.35, 1.05, 0.02, 0.02, ["#bf8c56", "#e0b576", "#f2d89d"]);
+      break;
+    case "desert-ruin":
+      temple(["#b17f50", "#d4a36a", "#e9c78b"], ["#ba8654", "#d9b278", "#efd199"]);
+      break;
+    case "dune":
+      frustum(0, 0, 0, 1.8, 1.2, 0.38, 0.35, 0.3, ["#bc814c", "#d5a467", "#e9c185"]);
+      break;
+    case "jungle-temple":
+      for (let i = 0; i < 3; i += 1) {
+        block(0, i * 0.22, 0, 1.35 - i * 0.3, 1.1 - i * 0.25, 0.22, ["#6e7350", "#96936a", "#b5aa79"]);
+      }
+      block(0, 0.66, 0, 0.35, 0.32, 0.3, ["#6e7350", "#96936a", "#c0aa6f"]);
+      face("#d8b962", [[-0.08, 0.05, -0.56], [0.08, 0.05, -0.56], [0.08, 0.58, -0.18], [-0.08, 0.58, -0.18]]);
+      break;
+    case "waterfall":
+      frustum(0, 0, 0, 1.35, 0.85, 0.95, 1.0, 0.62, ["#345344", "#4b6f56", "#77976c"]);
+      face("#a7e9d4", [[-0.17, 0.94, -0.32], [0.16, 0.94, -0.32], [0.26, 0.02, -0.44], [-0.23, 0.02, -0.44]]);
+      face("#d0f9e6", [[-0.08, 0.94, -0.32], [-0.03, 0.94, -0.32], [0.02, 0.02, -0.44], [-0.07, 0.02, -0.44]]);
+      break;
+    case "sky-temple":
+    case "sky-island":
+      frustum(0, -0.6, 0, 0.08, 0.08, 0.6, 1.55, 1.0, ["#7999b0", "#a3bdc7", "#e2f1e9"]);
+      frustum(0, 0, 0, 1.55, 1, 0.12, 1.35, 0.88, ["#a6c8ce", "#c9e2dc", "#f3fbec"]);
+      if (object.kind === "sky-temple") {
+        temple(["#c4cbd0", "#e4e6d9", "#fff5d5"], ["#cdb276", "#e6ce91", "#fff0bc"]);
+      } else {
+        for (const [index, color] of ["#f3a5ab", "#f6d395", "#b9e5bf", "#a1d6e8"].entries()) {
+          const x = 0.12 + index * 0.07;
+          face(color, [[x, -0.05, -0.49], [x + 0.07, -0.05, -0.49], [x + 0.13, -0.85, -0.53], [x + 0.06, -0.85, -0.53]]);
+        }
+      }
+      break;
+    case "airship":
+      frustum(0, 0, 0, 0.9, 0.3, 0.18, 1.2, 0.38, ["#6e6759", "#9b8260", "#d4b17b"]);
+      block(-0.3, 0.18, 0, 0.04, 0.04, 0.28, ["#6e6759", "#9b8260", "#d4b17b"]);
+      block(0.3, 0.18, 0, 0.04, 0.04, 0.28, ["#6e6759", "#9b8260", "#d4b17b"]);
+      frustum(0, 0.42, 0, 1.0, 0.38, 0.2, 1.2, 0.48, ["#cfb982", "#ead8a5", "#fff0c4"]);
+      frustum(0, 0.62, 0, 1.2, 0.48, 0.2, 0.65, 0.25, ["#cfb982", "#ead8a5", "#fff0c4"]);
+      break;
+  }
+  return faces;
+}
+
+const terrainColors = {
+  mosswood: ["#3c2927", "#604034", "#80523c", "#a46a45"],
+  "aqua-land": ["#204d58", "#326e70", "#4b8a84", "#6ca69a"],
+  wildwood: ["#244431", "#355c3e", "#4b7550", "#698b61"],
+  "arctic-realm": ["#719cb0", "#9ac4d0", "#c5e1e4", "#e4f3ef"],
+  "desert-kingdom": ["#a76e43", "#c18a56", "#d9a86e", "#ecc78b"],
+  "jungle-world": ["#214734", "#305d3e", "#47754a", "#638c5a"],
+  "sky-kingdom": ["#7899ad", "#a0c0c9", "#c9e2dd", "#ecf6e8"],
+};
+
+function terrainChannelX(world, z) {
+  if (world === "mosswood") return -38 + 3 * Math.sin(z * 0.045);
+  if (world === "jungle-world" || world === "desert-kingdom") return 38 + 3 * Math.sin(z * 0.045 + 1);
+  return null;
+}
+
+function terrainHeight(worldIndex, x, z) {
+  const distance = Math.abs(x - trailCenter(z, worldIndex));
+  const slope = Math.max(0, Math.min(1, (distance - 4) / 15));
+  const blend = slope * slope * (3 - 2 * slope);
+  const world = worldConfigs[worldIndex].id;
+  const rolling = Math.sin(x * 0.075 + z * 0.045) + 0.55 * Math.cos(x * 0.11 - z * 0.075);
+  let relief = rolling * 1.8;
+  if (world === "mosswood") {
+    const crater = Math.hypot((x + 42) / 17, (z - 64) / 22);
+    relief += 2.2 * Math.exp(-((crater - 1) ** 2) * 5) - 2.5 * Math.exp(-(crater ** 2) * 3);
+  } else if (world === "aqua-land") {
+    relief = Math.round(rolling * 1.4) * 1.3;
+  } else if (world === "arctic-realm") {
+    relief = Math.abs(rolling) * 2.5 - 1.6;
+  } else if (world === "desert-kingdom") {
+    relief = 2.5 * Math.sin(x * 0.13 + z * 0.045) + 0.6 * Math.sin(z * 0.11);
+  } else if (world === "jungle-world") {
+    relief = Math.round(rolling * 1.5) * 1.4;
+  } else if (world === "sky-kingdom") {
+    relief = rolling * 0.65;
+  }
+  const channel = terrainChannelX(world, z);
+  if (channel !== null) relief -= 2.4 * Math.exp(-(((x - channel) / 5) ** 2));
+  return blend * ((world === "sky-kingdom" ? -2.5 : -4) + relief);
+}
+
+function sceneryMeshGroup(faces) {
+  const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  for (const { points } of faces) {
+    for (const point of points) {
+      bounds.minX = Math.min(bounds.minX, point.x);
+      bounds.maxX = Math.max(bounds.maxX, point.x);
+      bounds.minY = Math.min(bounds.minY, point.y);
+      bounds.maxY = Math.max(bounds.maxY, point.y);
+      bounds.minZ = Math.min(bounds.minZ, point.z);
+      bounds.maxZ = Math.max(bounds.maxZ, point.z);
+    }
+  }
+  return { faces, bounds };
+}
+
+function buildTerrainGroups(worldIndex) {
+  const world = worldConfigs[worldIndex].id;
+  const colors = terrainColors[world];
+  const sky = world === "sky-kingdom";
+  const widths = sky ? [4, 8, 14, 21] : [4, 9, 15, 24, 38, 60, 90];
+  const ranges = sky ? [[-12, 12], [16, 36], [40, 60]] : [[-48, 160]];
+  const groups = [];
+  const point = (side, width, z) => {
+    const x = trailCenter(z, worldIndex) + side * width;
+    return { x, y: terrainHeight(worldIndex, x, z), z };
+  };
+  const widthsAt = (side, z) => {
+    const channel = terrainChannelX(world, z);
+    if (channel === null || Math.sign(channel) !== side) return widths;
+    const distance = Math.abs(channel - trailCenter(z, worldIndex));
+    return [4, 9, 15, distance - 3, distance, distance + 3, 65, 90];
+  };
+  for (const [start, end] of ranges) {
+    for (let z = start; z < end; z += 24) {
+      for (const side of [-1, 1]) {
+        const faces = [];
+        for (let near = z; near < Math.min(z + 24, end); near += 8) {
+          const far = Math.min(near + 8, end);
+          const nearWidths = widthsAt(side, near);
+          const farWidths = widthsAt(side, far);
+          for (let band = 0; band < nearWidths.length - 1; band += 1) {
+            const a = point(side, nearWidths[band], near);
+            const b = point(side, nearWidths[band + 1], near);
+            const c = point(side, farWidths[band + 1], far);
+            const d = point(side, farWidths[band], far);
+            const slope = (b.y + c.y - a.y - d.y) / 2;
+            const shade = slope > 0.6 ? 3 : slope > -0.5 ? 2 : slope > -1.5 ? 1 : 0;
+            let color = colors[shade];
+            if (nearWidths.length !== widths.length && (band === 3 || band === 4)) {
+              if (world === "mosswood") color = band === 3 ? "#d75d2e" : "#f1943e";
+              if (world === "jungle-world") color = band === 3 ? "#559b92" : "#83c2ad";
+              if (world === "desert-kingdom") color = colors[0];
+            }
+            faces.push({ color, points: [a, b, c, d], terrain: true });
+          }
+          if (sky) {
+            const a = point(side, widths[widths.length - 1], near);
+            const b = point(side, widths[widths.length - 1], far);
+            const underside = (p) => ({
+              x: trailCenter(p.z, worldIndex) + (p.x - trailCenter(p.z, worldIndex)) * 0.45,
+              y: p.y - 6,
+              z: p.z,
+            });
+            faces.push({ color: colors[0], points: [a, b, underside(b), underside(a)], terrain: true });
+          }
+        }
+        if (sky) {
+          for (const edge of [start, end]) {
+            if (edge < z || edge > z + 24 || (edge === z + 24 && edge !== end)) continue;
+            const inner = point(side, 0, edge);
+            const outer = point(side, widths[widths.length - 1], edge);
+            const lowerInner = { ...inner, y: inner.y - 6 };
+            const lowerOuter = {
+              x: inner.x + (outer.x - inner.x) * 0.45,
+              y: outer.y - 6,
+              z: edge,
+            };
+            faces.push({ color: colors[0], points: [inner, outer, lowerOuter, lowerInner], terrain: true });
+          }
+        }
+        groups.push(sceneryMeshGroup(faces));
+      }
+    }
+  }
+  return groups;
+}
+
+const worldSceneryMeshes = Object.fromEntries(
+  Object.entries(worldScenery).map(([world, objects]) => {
+    const worldIndex = worldConfigs.findIndex((config) => config.id === world);
+    return [world, [...objects.map((object) => sceneryMeshGroup(buildSceneryMesh(object, world))),
+      ...buildTerrainGroups(worldIndex)]];
+  }),
+);
+
+function sceneryGroupVisible({ bounds }) {
+  const corners = [];
+  for (const x of [bounds.minX, bounds.maxX]) {
+    for (const z of [bounds.minZ, bounds.maxZ]) {
+      const depth = worldSceneryDepth(x, z);
+      for (const y of [bounds.minY, bounds.maxY]) corners.push({ x, y, z, depth });
+    }
+  }
+  if (corners.every((corner) => corner.depth < 4)) return false;
+  // A near-plane crossing can project beyond the box's corner projections.
+  if (corners.some((corner) => corner.depth < 4)) return true;
+  const projected = corners.map((corner) => projectWorldScenery(corner.x, corner.y, corner.z));
+  return !(projected.every((point) => point.x < 0) || projected.every((point) => point.x > mapWidth)
+    || projected.every((point) => point.y < 0) || projected.every((point) => point.y > mapHeight));
+}
+
+function clipSceneryFace(points) {
+  const clipped = [];
+  const near = 4;
+  let previous = points[points.length - 1];
+  let previousDepth = worldSceneryDepth(previous.x, previous.z);
+  for (const point of points) {
+    const depth = worldSceneryDepth(point.x, point.z);
+    if ((depth >= near) !== (previousDepth >= near)) {
+      const t = (near - previousDepth) / (depth - previousDepth);
+      clipped.push({
+        x: previous.x + (point.x - previous.x) * t,
+        y: previous.y + (point.y - previous.y) * t,
+        z: previous.z + (point.z - previous.z) * t,
+      });
+    }
+    if (depth >= near) clipped.push(point);
+    previous = point;
+    previousDepth = depth;
+  }
+  return clipped;
+}
+
+function drawWorldScenery(world, theme) {
+  if (world !== "sky-kingdom") drawSceneryGround(theme);
+  const faces = worldSceneryMeshes[world]
+    .filter(sceneryGroupVisible)
+    .flatMap((group) => group.faces)
+    .map((face) => {
+      const points = clipSceneryFace(face.points);
+      if (points.length < 3) return null;
+      const depth = points.reduce((sum, point) => sum + worldSceneryDepth(point.x, point.z), 0) / points.length;
+      return { color: face.color, points, depth, terrain: face.terrain };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.depth - a.depth);
+  mapContext.save();
+  for (const face of faces) {
+    const points = face.points.map((point) => projectWorldScenery(point.x, point.y, point.z));
+    if (points.every((point) => point.x < 0) || points.every((point) => point.x > mapWidth)
+      || points.every((point) => point.y < 0) || points.every((point) => point.y > mapHeight)) continue;
+    if (face.terrain) {
+      mapContext.lineWidth = 0.8;
+      polygon(points, face.color, face.color);
+    } else {
+      polygon(points, face.color);
+    }
+  }
   mapContext.restore();
 }
 
@@ -3433,28 +4310,17 @@ function drawAquaMap() {
   mapContext.fillStyle = sky;
   mapContext.fillRect(0, 0, mapWidth, mapHeight);
 
-  mapContext.save();
-  mapContext.globalAlpha = 0.4;
-  mapContext.fillStyle = theme.hill;
-  mapContext.beginPath();
-  mapContext.moveTo(0, mapHeight * 0.4);
-  mapContext.quadraticCurveTo(mapWidth * 0.22, mapHeight * 0.28, mapWidth * 0.48, mapHeight * 0.39);
-  mapContext.quadraticCurveTo(mapWidth * 0.76, mapHeight * 0.27, mapWidth, mapHeight * 0.37);
-  mapContext.lineTo(mapWidth, mapHeight * 0.55);
-  mapContext.lineTo(0, mapHeight * 0.55);
-  mapContext.closePath();
-  mapContext.fill();
-  mapContext.restore();
-
+  drawWorldAtmosphere("aqua-land");
+  drawWorldScenery("aqua-land", theme);
   drawAquaGround(theme);
   drawAquaAtmosphere(theme);
   const objects = [
     ...floorObjects(),
     ...aquaMapDecorations,
-    ...trailLandmarks(),
+    ...worldAccents(),
   ]
     .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
-    .sort((a, b) => b.z - a.z);
+    .sort((a, b) => mapCameraDepth(b.x, b.z) - mapCameraDepth(a.x, a.z));
   objects.forEach((object) => {
     if (object.type === "stop" || object.type === "rift") {
       drawVisibleObjective(object, theme, () => {
@@ -3464,7 +4330,7 @@ function drawAquaMap() {
       return;
     }
     if (object.type === "landmark") {
-      drawTrailLandmark(object, theme);
+      drawWorldAccent(object);
       return;
     }
     if (object.type === "decoration") {
@@ -3484,19 +4350,8 @@ function drawMosswoodMap() {
   mapContext.fillStyle = sky;
   mapContext.fillRect(0, 0, mapWidth, mapHeight);
 
-  mapContext.fillStyle = theme.hill;
-  mapContext.beginPath();
-  mapContext.moveTo(0, mapHeight * 0.36);
-  mapContext.quadraticCurveTo(mapWidth * 0.22, mapHeight * 0.25, mapWidth * 0.44, mapHeight * 0.35);
-  mapContext.quadraticCurveTo(mapWidth * 0.72, mapHeight * 0.22, mapWidth, mapHeight * 0.33);
-  mapContext.lineTo(mapWidth, mapHeight * 0.51);
-  mapContext.lineTo(0, mapHeight * 0.51);
-  mapContext.closePath();
-  mapContext.fill();
-
+  drawWorldScenery("mosswood", theme);
   drawGround(theme);
-  drawDistantFireGlow();
-  drawBurntForestSilhouettes();
   mapContext.save();
   mapContext.fillStyle = "rgba(255, 164, 83, .4)";
   for (let ember = 0; ember < 18; ember += 1) {
@@ -3505,9 +4360,9 @@ function drawMosswoodMap() {
     mapContext.fillRect(x, y, Math.max(1, mapWidth * 0.0015), Math.max(1, mapWidth * 0.0015));
   }
   mapContext.restore();
-  const objects = [...floorObjects(), ...mosswoodMapDecorations, ...trailLandmarks()]
+  const objects = [...floorObjects(), ...mosswoodMapDecorations, ...worldAccents()]
     .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
-    .sort((a, b) => b.z - a.z);
+    .sort((a, b) => mapCameraDepth(b.x, b.z) - mapCameraDepth(a.x, a.z));
   objects.forEach((object) => {
     if (object.type === "stop" || object.type === "rift") {
       drawVisibleObjective(object, theme, () => {
@@ -3517,7 +4372,7 @@ function drawMosswoodMap() {
       return;
     }
     mapContext.save();
-    if (object.type === "landmark") drawTrailLandmark(object, theme);
+    if (object.type === "landmark") drawWorldAccent(object);
     else if (object.type === "decoration") drawMosswoodDecoration(object);
     else if (object.type === "tree") drawTree(object, theme);
     else if (object.type === "rock") drawRock(object, theme);
@@ -3536,7 +4391,11 @@ const newWorldScenes = {
       ["#193b2e", "#355c3a", "#1a3225", "#698b4c", "#96ef81"],
       ["#102d25", "#295a37", "#10271c", "#517c42", "#b4ff91"],
     ],
-    decorations: ["tree", "mushroom", "ruin", "roots", "circle"],
+    decorations: [
+      ["tree", -18, 5], ["mushroom", -16, 8], ["circle", 21, 12],
+      ["roots", 23, 18], ["ruin", -21, 23], ["tree", -24, 30],
+      ["mushroom", 19, 34], ["circle", -18, 40], ["roots", 24, 45],
+    ],
   },
   "arctic-realm": {
     palettes: [
@@ -3546,7 +4405,11 @@ const newWorldScenes = {
       ["#426580", "#719fb7", "#25495d", "#8db7c7", "#c4efff"],
       ["#263d61", "#577d9c", "#1a3650", "#7da6c1", "#b4f4ff"],
     ],
-    decorations: ["glacier", "lake", "statue", "ruin", "cave"],
+    decorations: [
+      ["lake", 20, 6], ["glacier", -23, 10], ["cave", -25, 16],
+      ["statue", 19, 21], ["ruin", 24, 27], ["glacier", -22, 32],
+      ["lake", -19, 39], ["cave", 26, 44],
+    ],
   },
   "desert-kingdom": {
     palettes: [
@@ -3556,7 +4419,11 @@ const newWorldScenes = {
       ["#bb8146", "#9f6339", "#70452f", "#d4aa70", "#ffdb80"],
       ["#c38038", "#96502b", "#673623", "#d9a25c", "#ffe59b"],
     ],
-    decorations: ["palm", "pyramid", "ruin", "statue", "dune", "oasis"],
+    decorations: [
+      ["oasis", 20, 5], ["palm", 23, 9], ["dune", -22, 14],
+      ["statue", 20, 20], ["ruin", 24, 25], ["dune", -25, 31],
+      ["palm", -18, 37], ["pyramid", 25, 43],
+    ],
   },
   "jungle-world": {
     palettes: [
@@ -3566,7 +4433,11 @@ const newWorldScenes = {
       ["#31563a", "#557349", "#183528", "#66583a", "#e3b94d"],
       ["#172c26", "#324a32", "#0b1c19", "#51452e", "#ffd45f"],
     ],
-    decorations: ["giant-tree", "hanging-vine", "waterfall", "ruin", "stone-statue", "gold-relic"],
+    decorations: [
+      ["giant-tree", -23, 6], ["hanging-vine", -18, 10], ["stone-statue", 22, 15],
+      ["ruin", 26, 20], ["waterfall", -25, 25], ["gold-relic", 19, 31],
+      ["giant-tree", 26, 36], ["ruin", -24, 42],
+    ],
   },
   "sky-kingdom": {
     palettes: [
@@ -3576,7 +4447,11 @@ const newWorldScenes = {
       ["#e8c986", "#f7e6bf", "#bcb2a6", "#fff3d3", "#ffe286"],
       ["#293f69", "#657a9d", "#33435e", "#d0e7f1", "#ffe99b"],
     ],
-    decorations: ["sky-temple", "floating-ruin", "rainbow-fall", "lightning-tower", "cloud-garden", "sky-arch"],
+    decorations: [
+      ["cloud-garden", 20, 5], ["floating-ruin", -24, 10], ["rainbow-fall", -27, 16],
+      ["lightning-tower", 23, 21], ["sky-arch", 27, 27], ["cloud-garden", -22, 32],
+      ["floating-ruin", 24, 38], ["rainbow-fall", -28, 44],
+    ],
   },
 };
 
@@ -3599,7 +4474,11 @@ function drawNewWorldDecoration(object, scene, theme) {
     if (kind === "rainbow-fall") {
       for (const [index, color] of ["#ff9da8", "#ffcf87", "#fff2a1", "#b9efca", "#a8ddff"].entries()) {
         mapContext.fillStyle = color; mapContext.globalAlpha = 0.65;
-        mapContext.fillRect(-0.3 + index * 0.12, -0.18, 0.13, 1.15);
+        const x = -0.3 + index * 0.12;
+        mapContext.beginPath(); mapContext.moveTo(x, -0.18);
+        mapContext.bezierCurveTo(x + 0.12, 0.2, x - 0.08, 0.64, x + 0.05, 0.97);
+        mapContext.bezierCurveTo(x + 0.04, 0.6, x + 0.22, 0.18, x + 0.13, -0.18);
+        mapContext.fill();
       }
     } else if (kind === "lightning-tower") {
       mapContext.fillStyle = "#8798b0"; mapContext.fillRect(-0.16, -1.6, 0.32, 1.45);
@@ -3723,7 +4602,11 @@ function drawNewWorldDecoration(object, scene, theme) {
       mapContext.lineTo(0.57, -1.8); mapContext.lineTo(0.72, 0); mapContext.closePath(); mapContext.fill();
       const water = mapContext.createLinearGradient(0, -1.7, 0, -0.08);
       water.addColorStop(0, "rgba(151,238,211,.88)"); water.addColorStop(1, "rgba(71,181,160,.12)");
-      mapContext.fillStyle = water; mapContext.fillRect(-0.19, -1.7, 0.38, 1.62);
+      mapContext.fillStyle = water; mapContext.beginPath(); mapContext.moveTo(-0.19, -1.7);
+      mapContext.bezierCurveTo(-0.23, -1.2, -0.1, -0.6, -0.3, -0.08);
+      mapContext.quadraticCurveTo(0, 0.02, 0.3, -0.08);
+      mapContext.bezierCurveTo(0.1, -0.6, 0.23, -1.2, 0.19, -1.7);
+      mapContext.fill();
       mapContext.fillStyle = "#77cfb0"; mapContext.beginPath(); mapContext.ellipse(0, -0.05, 0.72, 0.13, 0, 0, Math.PI * 2); mapContext.fill();
     } else if (kind === "stone-statue") {
       mapContext.fillStyle = "#777765";
@@ -4036,38 +4919,6 @@ function drawNewWorldRift(object, theme) {
 function drawJungleAtmosphere(theme) {
   const time = reducedMotion.matches ? 0 : performance.now() * 0.00024;
   mapContext.save();
-  mapContext.globalAlpha = 0.56;
-  mapContext.fillStyle = "#123c31";
-  for (let tree = 0; tree < 7; tree += 1) {
-    const x = mapWidth * (tree / 6);
-    const width = mapWidth * (tree % 2 ? 0.055 : 0.075);
-    mapContext.fillRect(x - width / 2, mapHeight * 0.12, width, mapHeight * 0.43);
-    mapContext.beginPath();
-    mapContext.ellipse(x, mapHeight * 0.15, width * 2.8, mapHeight * 0.11, 0, Math.PI, 0);
-    mapContext.fill();
-  }
-  mapContext.globalAlpha = 0.72;
-  for (const [x, width] of [[mapWidth * 0.17, mapWidth * 0.035], [mapWidth * 0.79, mapWidth * 0.045]]) {
-    const flow = mapContext.createLinearGradient(0, mapHeight * 0.21, 0, mapHeight * 0.56);
-    flow.addColorStop(0, "rgba(151,238,211,.08)");
-    flow.addColorStop(0.45, "rgba(130,229,199,.58)");
-    flow.addColorStop(1, "rgba(68,163,139,.02)");
-    mapContext.fillStyle = flow;
-    mapContext.fillRect(x - width / 2, mapHeight * 0.2, width, mapHeight * 0.36);
-  }
-  mapContext.strokeStyle = "#87ad50";
-  mapContext.lineWidth = Math.max(2, mapWidth * 0.004);
-  for (let vine = 0; vine < 5; vine += 1) {
-    const x = mapWidth * (0.08 + vine * 0.21);
-    const sway = Math.sin(time + vine) * mapWidth * 0.008;
-    mapContext.beginPath();
-    mapContext.moveTo(x, 0);
-    mapContext.bezierCurveTo(x + sway, mapHeight * 0.17, x - sway, mapHeight * 0.24, x + sway * 0.5, mapHeight * (0.3 + (vine % 2) * 0.08));
-    mapContext.stroke();
-  }
-  mapContext.restore();
-
-  mapContext.save();
   const glow = mapContext.createRadialGradient(mapWidth * 0.48, mapHeight * 0.35, 0, mapWidth * 0.48, mapHeight * 0.35, mapWidth * 0.48);
   glow.addColorStop(0, "rgba(219,202,105,.2)");
   glow.addColorStop(1, "rgba(219,202,105,0)");
@@ -4086,7 +4937,7 @@ function drawJungleAtmosphere(theme) {
 function drawJungleGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), terrainColors[currentWorld().id][1]);
   for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
     polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.018),
       Math.floor(z / 2.5) % 2 ? "#52734c" : "#466844");
@@ -4106,35 +4957,11 @@ function drawJungleGround(theme) {
   drawTrailEdges(nearZ, farZ);
 }
 
-function drawSkyAtmosphere(theme) {
-  const time = reducedMotion.matches ? 0 : performance.now() * 0.00005;
+function drawSkyAtmosphere() {
   mapContext.save();
   const sun = mapContext.createRadialGradient(mapWidth * 0.74, mapHeight * 0.14, 0, mapWidth * 0.74, mapHeight * 0.14, mapWidth * 0.3);
   sun.addColorStop(0, "rgba(255,250,203,.9)"); sun.addColorStop(1, "rgba(255,239,188,0)");
   mapContext.fillStyle = sun; mapContext.fillRect(0, 0, mapWidth, mapHeight * 0.7);
-  for (let i = 0; i < 6; i += 1) {
-    const x = mapWidth * ((i * 0.22 + 0.07 + time * 0.03) % 1.25 - 0.1);
-    const y = mapHeight * (0.18 + (i % 3) * 0.1);
-    const w = mapWidth * (0.09 + (i % 2) * 0.025);
-    mapContext.fillStyle = "#688eaa"; mapContext.globalAlpha = 0.65;
-    mapContext.beginPath(); mapContext.moveTo(x - w, y); mapContext.lineTo(x + w, y); mapContext.lineTo(x + w * 0.35, y + w * 0.6); mapContext.lineTo(x, y + w * 0.85); mapContext.lineTo(x - w * 0.45, y + w * 0.5); mapContext.closePath(); mapContext.fill();
-    mapContext.fillStyle = "#f4f9e9"; mapContext.globalAlpha = 0.85;
-    mapContext.beginPath(); mapContext.ellipse(x, y, w, w * 0.2, 0, 0, Math.PI * 2); mapContext.fill();
-    mapContext.fillStyle = "#f5e5bb"; mapContext.fillRect(x - w * 0.4, y - w * 0.45, w * 0.1, w * 0.4); mapContext.fillRect(x + w * 0.3, y - w * 0.45, w * 0.1, w * 0.4);
-    mapContext.fillStyle = "#e8c87c"; mapContext.beginPath(); mapContext.moveTo(x - w * 0.52, y - w * 0.45); mapContext.lineTo(x, y - w * 0.8); mapContext.lineTo(x + w * 0.52, y - w * 0.45); mapContext.closePath(); mapContext.fill();
-    if (i === 1 || i === 4) {
-      for (const [band, color] of ["#ffb0b2", "#ffe4a3", "#c4f6e2", "#a9eaff"].entries()) {
-        mapContext.fillStyle = color; mapContext.globalAlpha = 0.35;
-        mapContext.fillRect(x - w * 0.25 + band * w * 0.12, y + w * 0.1, w * 0.13, mapHeight * 0.35);
-      }
-    }
-  }
-  mapContext.globalAlpha = 0.55;
-  mapContext.fillStyle = "#496d87";
-  for (const [x, y] of [[0.18, 0.13], [0.84, 0.28]]) {
-    mapContext.beginPath(); mapContext.ellipse(mapWidth * x, mapHeight * y, mapWidth * 0.035, mapHeight * 0.012, 0, 0, Math.PI * 2); mapContext.fill();
-    mapContext.fillRect(mapWidth * (x - 0.012), mapHeight * (y + 0.014), mapWidth * 0.024, mapHeight * 0.008);
-  }
   mapContext.restore();
 }
 
@@ -4158,24 +4985,25 @@ function drawNewWorldMap() {
   const sky = mapContext.createLinearGradient(0, 0, 0, mapHeight);
   sky.addColorStop(0, theme.sky); sky.addColorStop(0.45, theme.hill); sky.addColorStop(1, theme.ground);
   mapContext.fillStyle = sky; mapContext.fillRect(0, 0, mapWidth, mapHeight);
+  drawWorldAtmosphere(sceneId);
   if (sceneId === "jungle-world") drawJungleAtmosphere(theme);
-  if (sceneId === "sky-kingdom") drawSkyAtmosphere(theme);
+  if (sceneId === "sky-kingdom") drawSkyAtmosphere();
   if (sceneId === "arctic-realm") {
     mapContext.save(); mapContext.globalAlpha = 0.25; mapContext.strokeStyle = "#97ffe3"; mapContext.lineWidth = mapHeight * 0.06;
     mapContext.beginPath(); mapContext.moveTo(0, mapHeight * 0.16);
     mapContext.bezierCurveTo(mapWidth * 0.3, mapHeight * 0.02, mapWidth * 0.6, mapHeight * 0.3, mapWidth, mapHeight * 0.1);
     mapContext.stroke(); mapContext.restore();
   }
+  drawWorldScenery(sceneId, theme);
   if (sceneId === "jungle-world") drawJungleGround(theme);
   else if (sceneId === "sky-kingdom") drawSkyGround(theme);
   else drawAquaGround(theme);
-  const decorations = [];
-  for (let i = 0; i < 28; i += 1) {
-    decorations.push({ type: "decoration", kind: scene.decorations[i % scene.decorations.length], x: i % 2 ? 2.9 : -2.9, z: expandTrailZ(2.4 + i * 0.7) });
-  }
-  const objects = [...floorObjects(), ...decorations, ...trailLandmarks()]
+  const decorations = scene.decorations
+    .map(([kind, x, z]) => ({ type: "decoration", kind, x: x - trailCenter(z), z }))
+    .filter((object) => mapCameraDepth(object.x, object.z) > 8);
+  const objects = [...floorObjects(), ...decorations, ...worldAccents()]
     .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
-    .sort((a, b) => b.z - a.z);
+    .sort((a, b) => mapCameraDepth(b.x, b.z) - mapCameraDepth(a.x, a.z));
   for (const object of objects) {
     if (object.type === "stop" || object.type === "rift") {
       drawVisibleObjective(object, theme, () => {
@@ -4183,7 +5011,7 @@ function drawNewWorldMap() {
         else drawNewWorldRift(object, theme);
       });
     } else if (object.type === "landmark") {
-      drawTrailLandmark(object, theme);
+      drawWorldAccent(object);
     } else {
       drawNewWorldDecoration(object, sceneId, theme);
     }
@@ -4396,14 +5224,56 @@ function animate(element, className, duration = 300) {
 function showImpact(element, kind) {
   const burst = document.createElement("span");
   burst.className = `combat-impact ${kind}`;
-  for (let spark = 0; spark < 6; spark += 1) {
+  const sparkCount = kind === "critical" ? 12 : 6;
+  for (let spark = 0; spark < sparkCount; spark += 1) {
     const piece = document.createElement("span");
     piece.className = "impact-spark";
-    piece.style.setProperty("--spark-angle", `${spark * 60}deg`);
+    piece.style.setProperty("--spark-angle", `${spark * 360 / sparkCount}deg`);
     burst.appendChild(piece);
   }
   element.appendChild(burst);
   gameSetTimeout(() => burst.remove(), 520);
+}
+
+function showSlashTrail(critical = false) {
+  const start = arenaElementPoint(els.playerHitbox);
+  const end = arenaElementPoint(els.enemy, 0.5, 0.44);
+  const slash = document.createElement("span");
+  slash.className = `slash-trail${critical ? " critical" : ""}`;
+  slash.setAttribute("aria-hidden", "true");
+  slash.style.left = `${end.x}px`;
+  slash.style.top = `${end.y}px`;
+  slash.style.setProperty("--slash-angle", `${Math.atan2(end.y - start.y, end.x - start.x) - Math.PI / 3}rad`);
+  for (let streak = 0; streak < 3; streak += 1) slash.appendChild(document.createElement("i"));
+  els.arenaScene.appendChild(slash);
+  gameSetTimeout(() => slash.remove(), 360);
+}
+
+function showWhirlwindEffect(radius) {
+  const player = playerArenaPoint();
+  const effect = document.createElement("span");
+  effect.className = "whirlwind-effect";
+  effect.setAttribute("aria-hidden", "true");
+  effect.style.left = `${player.x}px`;
+  effect.style.top = `${player.y}px`;
+  effect.style.width = `${radius * 2}px`;
+  effect.style.height = `${radius * 2}px`;
+  for (let streak = 0; streak < 8; streak += 1) {
+    const wind = document.createElement("i");
+    wind.className = "wind-streak";
+    wind.style.setProperty("--wind-angle", `${streak * 45}deg`);
+    effect.appendChild(wind);
+  }
+  for (let dust = 0; dust < 10; dust += 1) {
+    const particle = document.createElement("i");
+    particle.className = "whirlwind-dust";
+    particle.style.setProperty("--dust-angle", `${dust * 36}deg`);
+    particle.style.setProperty("--dust-distance", `${30 + (dust % 3) * 14}px`);
+    particle.style.setProperty("--dust-delay", `${(dust % 4) * 24}ms`);
+    effect.appendChild(particle);
+  }
+  els.arenaScene.appendChild(effect);
+  gameSetTimeout(() => effect.remove(), 760);
 }
 
 function clearAquaticEffects() {
@@ -4421,7 +5291,7 @@ function flashArena(kind) {
   const flashes = [
     "impact-damage",
     "impact-critical",
-    "impact-guard",
+    "impact-whirlwind",
     "impact-lightning",
     "impact-poison",
     "impact-bite",
@@ -4430,9 +5300,13 @@ function flashArena(kind) {
   els.arena.classList.remove(...flashes);
   void els.arena.offsetWidth;
   els.arena.classList.add(kind);
+  const duration = kind === "impact-victory" ? 560
+    : kind === "impact-whirlwind" ? 520
+      : kind === "impact-lightning" || kind === "impact-critical" ? 460
+        : 280;
   gameSetTimeout(() => {
     if (sessionId === combatSession) els.arena.classList.remove(kind);
-  }, kind === "impact-victory" ? 560 : 280);
+  }, duration);
 }
 
 function shakeArena(intensity) {
@@ -4490,7 +5364,7 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
     burst.appendChild(piece);
   }
 
-  els.arena.appendChild(burst);
+  els.arenaScene.appendChild(burst);
   trackArenaPosition(burst, target);
   let ticks = 0;
   const poisonTick = () => {
@@ -4499,12 +5373,9 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
       return;
     }
 
-    const arenaRect = els.arena.getBoundingClientRect();
-    const playerRect = els.playerHitbox.getBoundingClientRect();
-    const playerCenterX = playerRect.left + playerRect.width / 2 - arenaRect.left;
-    const playerCenterY = playerRect.top + playerRect.height / 2 - arenaRect.top;
-    const dx = (playerCenterX - target.x) / 66;
-    const dy = (playerCenterY - target.y) / 56;
+    const player = playerArenaPoint();
+    const dx = (player.x - target.x) / 66;
+    const dy = (player.y - target.y) / 56;
 
     if (dx * dx + dy * dy <= 1) {
       state.playerHp = Math.max(0, state.playerHp - 5);
@@ -4528,17 +5399,8 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
 }
 
 function throwPoisonBottle(onBreak, sessionId = combatSession) {
-  const arenaRect = els.arena.getBoundingClientRect();
-  const enemyRect = els.enemy.getBoundingClientRect();
-  const playerRect = els.playerHitbox.getBoundingClientRect();
-  const start = {
-    x: enemyRect.left + enemyRect.width * 0.22 - arenaRect.left,
-    y: enemyRect.top + enemyRect.height * 0.4 - arenaRect.top,
-  };
-  const end = {
-    x: playerRect.left + playerRect.width / 2 - arenaRect.left,
-    y: playerRect.top + playerRect.height / 2 - arenaRect.top,
-  };
+  const start = arenaElementPoint(els.enemy, 0.22, 0.4);
+  const end = playerArenaPoint();
   const bottle = document.createElement("span");
   bottle.className = "poison-bottle";
   bottle.setAttribute("aria-hidden", "true");
@@ -4546,7 +5408,7 @@ function throwPoisonBottle(onBreak, sessionId = combatSession) {
   bottle.style.top = `${start.y}px`;
   bottle.style.setProperty("--flight-x", `${end.x - start.x}px`);
   bottle.style.setProperty("--flight-y", `${end.y - start.y}px`);
-  els.arena.appendChild(bottle);
+  els.arenaScene.appendChild(bottle);
   trackArenaPosition(bottle, start, false, end);
   gameRequestAnimationFrame(() => {
     if (isActiveCombatSession(sessionId)) bottle.classList.add("flying");
@@ -4584,28 +5446,23 @@ function lightningPoints(start, end, segments = 12) {
 
 function strikeLightning() {
   const arenaRect = els.arena.getBoundingClientRect();
-  const playerRect = els.playerHitbox.getBoundingClientRect();
-  const enemyRect = els.enemy.getBoundingClientRect();
   if (!arenaRect.width || !arenaRect.height) return;
 
-  const playerCenter = playerRect.left + playerRect.width / 2;
-  const enemyCenter = enemyRect.left + enemyRect.width / 2;
+  const player = arenaElementPoint(els.playerHitbox);
+  const enemy = arenaElementPoint(els.enemy);
+  const playerCenter = player.x;
+  const enemyCenter = enemy.x;
   const direction = enemyCenter >= playerCenter ? 1 : -1;
-  const start = {
-    x: playerRect.left + playerRect.width * (direction > 0 ? 0.8 : 0.2) - arenaRect.left,
-    y: playerRect.top + playerRect.height * 0.42 - arenaRect.top,
-  };
-  const end = {
-    x: enemyRect.left + enemyRect.width * (direction > 0 ? 0.28 : 0.72) - arenaRect.left,
-    y: enemyRect.top + enemyRect.height * 0.4 - arenaRect.top,
-  };
+  const start = arenaElementPoint(els.playerHitbox, direction > 0 ? 0.8 : 0.2, 0.42);
+  const end = arenaElementPoint(els.enemy, direction > 0 ? 0.28 : 0.72, 0.4);
   const mainPoints = lightningPoints(start, end);
   const branchStart = mainPoints[Math.floor(mainPoints.length * 0.58)];
-  const branchEnd = {
-    x: enemyRect.left + enemyRect.width * (direction > 0 ? 0.58 : 0.42) - arenaRect.left,
-    y: enemyRect.top + enemyRect.height * 0.57 - arenaRect.top,
-  };
+  const branchEnd = arenaElementPoint(els.enemy, direction > 0 ? 0.58 : 0.42, 0.57);
   const branchPoints = lightningPoints(branchStart, branchEnd, 6);
+  const groundImpact = arenaElementPoint(els.enemy, 0.5, 1);
+  groundImpact.y -= 8;
+  const groundStart = mainPoints[Math.floor(mainPoints.length * 0.82)];
+  const groundPoints = lightningPoints(groundStart, groundImpact, 6);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "lightning-overlay");
   svg.setAttribute("aria-hidden", "true");
@@ -4624,8 +5481,36 @@ function strikeLightning() {
   };
   addBolt(mainPoints);
   addBolt(branchPoints);
-  els.arena.appendChild(svg);
-  gameSetTimeout(() => svg.remove(), 420);
+  addBolt(groundPoints);
+  els.arenaScene.appendChild(svg);
+
+  const ground = document.createElement("span");
+  ground.className = "lightning-ground-strike";
+  ground.setAttribute("aria-hidden", "true");
+  ground.style.left = `${groundImpact.x}px`;
+  ground.style.top = `${groundImpact.y}px`;
+  const groundSize = Math.max(96, Math.min(190, arenaRect.width * 0.24));
+  ground.style.width = `${groundSize}px`;
+  ground.style.height = `${groundSize * 0.48}px`;
+  for (let spark = 0; spark < 6; spark += 1) {
+    const piece = document.createElement("i");
+    piece.style.setProperty("--ground-angle", `${spark * 60}deg`);
+    ground.appendChild(piece);
+  }
+  els.arenaScene.appendChild(ground);
+
+  const storm = document.createElement("span");
+  storm.className = "lightning-storm-flash";
+  storm.setAttribute("aria-hidden", "true");
+  storm.style.setProperty("--storm-x", `${groundImpact.x / arenaRect.width * 100}%`);
+  storm.style.setProperty("--storm-y", `${groundImpact.y / arenaRect.height * 100}%`);
+  els.arenaScene.appendChild(storm);
+
+  gameSetTimeout(() => {
+    svg.remove();
+    ground.remove();
+    storm.remove();
+  }, 660);
 }
 
 function showFloatingText(text, color = "#fff") {
@@ -4638,7 +5523,7 @@ function showFloatingText(text, color = "#fff") {
 
 function setControlsDisabled(disabled) {
   els.attack.disabled = disabled;
-  els.block.disabled = disabled;
+  els.whirlwind.disabled = disabled || state.whirlwindCooldown > 0;
   els.ability.disabled = disabled || state.abilityCooldown > 0;
 }
 
@@ -4748,19 +5633,17 @@ function triggerYetiFrostRage(sessionId) {
 
 function resolveEnemyAttack(poisoned = false, bitten = false, damageMultiplier = 1, floatingTextOverride = "") {
   const enemyDamage = Math.max(4, Math.ceil(6 + state.enemyLevel * 1.5 - state.defense));
-  const scaledDamage = Math.ceil(enemyDamage * damageMultiplier);
-  const damage = state.blocking ? Math.ceil(scaledDamage * 0.25) : scaledDamage;
-  window.gameAudio.playEffect(state.blocking ? "guard" : "hit");
+  const damage = Math.ceil(enemyDamage * damageMultiplier);
+  window.gameAudio.playEffect("hit");
   state.playerHp = Math.max(0, state.playerHp - damage);
   animate(els.player, poisoned ? "poison-hit" : "hit", 340);
   if (!bitten) animate(els.enemy, "attack");
-  showImpact(els.player, state.blocking ? "guard" : poisoned ? "poison" : bitten ? "bite" : "damage");
-  flashArena(state.blocking ? "impact-guard" : poisoned ? "impact-poison" : bitten ? "impact-bite" : "impact-damage");
+  showImpact(els.player, poisoned ? "poison" : bitten ? "bite" : "damage");
+  flashArena(poisoned ? "impact-poison" : bitten ? "impact-bite" : "impact-damage");
   showFloatingText(
-    floatingTextOverride || (state.blocking ? `BLOCK ${damage}` : bitten ? `BITE ${damage}` : `-${damage}`),
-    floatingTextOverride ? "#ff684f" : state.blocking ? "#ffd873" : poisoned ? "#b9f66b" : bitten ? "#ffc04a" : "#ff4d67",
+    floatingTextOverride || (bitten ? `BITE ${damage}` : `-${damage}`),
+    floatingTextOverride ? "#ff684f" : poisoned ? "#b9f66b" : bitten ? "#ffc04a" : "#ff4d67",
   );
-  state.blocking = false;
   updateUI();
 
   if (state.playerHp <= 0) {
@@ -4778,7 +5661,7 @@ function showMissileExplosion(x, y) {
   explosion.setAttribute("aria-hidden", "true");
   explosion.style.left = `${x}px`;
   explosion.style.top = `${y}px`;
-  els.arena.appendChild(explosion);
+  els.arenaScene.appendChild(explosion);
   gameSetTimeout(() => explosion.remove(), 650);
 }
 
@@ -4820,12 +5703,7 @@ function rushCobra(onBite, sessionId = combatSession) {
 }
 
 function missileBarrage(sessionId = combatSession) {
-  const arenaRect = els.arena.getBoundingClientRect();
-  const playerRect = els.playerHitbox.getBoundingClientRect();
-  const target = {
-    x: playerRect.left + playerRect.width / 2 - arenaRect.left,
-    y: playerRect.top + playerRect.height / 2 - arenaRect.top,
-  };
+  const target = playerArenaPoint();
   const radius = 60;
   const warning = addArenaMarker("missile-warning", target.x, target.y, radius * 2, radius * 2, target);
   animate(els.enemy, "attack");
@@ -4835,11 +5713,8 @@ function missileBarrage(sessionId = combatSession) {
       warning.remove();
       return;
     }
-    const currentArenaRect = els.arena.getBoundingClientRect();
-    const currentPlayerRect = els.playerHitbox.getBoundingClientRect();
-    const playerCenterX = currentPlayerRect.left + currentPlayerRect.width / 2 - currentArenaRect.left;
-    const playerCenterY = currentPlayerRect.top + currentPlayerRect.height / 2 - currentArenaRect.top;
-    const directHit = Math.hypot(playerCenterX - target.x, playerCenterY - target.y) <= radius;
+    const player = playerArenaPoint();
+    const directHit = Math.hypot(player.x - target.x, player.y - target.y) <= radius;
     warning.remove();
     showMissileExplosion(target.x, target.y);
 
@@ -4847,7 +5722,6 @@ function missileBarrage(sessionId = combatSession) {
       resolveEnemyAttack(false, false, 1.5, "DIRECT HIT");
     } else {
       showFloatingText("MISSED", "#ffc857");
-      state.blocking = false;
       state.busy = false;
       setControlsDisabled(false);
     }
@@ -4855,11 +5729,16 @@ function missileBarrage(sessionId = combatSession) {
 }
 
 function playerArenaPoint() {
-  const arenaRect = els.arena.getBoundingClientRect();
-  const playerRect = els.playerHitbox.getBoundingClientRect();
+  return arenaElementPoint(els.playerHitbox);
+}
+
+function arenaElementPoint(element, xFraction = 0.5, yFraction = 0.5) {
+  const elementRect = element.getBoundingClientRect();
+  const sceneRect = els.arenaScene.getBoundingClientRect();
+  const scale = Math.max(0.001, sceneRect.width / Math.max(1, els.arena.clientWidth));
   return {
-    x: playerRect.left + playerRect.width / 2 - arenaRect.left,
-    y: playerRect.top + playerRect.height / 2 - arenaRect.top,
+    x: (elementRect.left + elementRect.width * xFraction - sceneRect.left) / scale,
+    y: (elementRect.top + elementRect.height * yFraction - sceneRect.top) / scale,
   };
 }
 
@@ -4871,14 +5750,13 @@ function addArenaMarker(className, x, y, width, height = width, point = { x, y }
   marker.style.top = `${y}px`;
   marker.style.width = `${width}px`;
   marker.style.height = `${height}px`;
-  els.arena.appendChild(marker);
+  els.arenaWarnings.appendChild(marker);
   trackArenaPosition(marker, point, fullWidth);
   return marker;
 }
 
 function finishEnemyResponse(sessionId, message = "DODGED") {
   if (!isActiveCombatSession(sessionId)) return;
-  state.blocking = false;
   state.busy = false;
   setControlsDisabled(false);
   if (message) showFloatingText(message, "#a9f3ff");
@@ -5059,10 +5937,9 @@ function squidInkCloud(sessionId) {
 
 function sharkCharge(sessionId, mosasaurus = false) {
   const arenaRect = els.arena.getBoundingClientRect();
-  const enemyRect = els.enemy.getBoundingClientRect();
-  const enemyHeight = enemyRect.height;
+  const enemyHeight = els.enemy.offsetHeight;
   const laneHeight = mosasaurus ? Math.max(76, enemyHeight * 0.58) : Math.max(54, enemyHeight * 0.36);
-  const laneY = mosasaurus ? arenaRect.height * 0.55 : enemyRect.top - arenaRect.top + enemyHeight / 2;
+  const laneY = mosasaurus ? arenaRect.height * 0.55 : arenaElementPoint(els.enemy).y;
   const indicator = addArenaMarker(
     mosasaurus ? "mosasaurus-charge-line" : "shark-charge-line",
     arenaRect.width / 2,
@@ -5241,31 +6118,36 @@ function enemyTurn() {
   }, windupDuration);
 }
 
+function rollStrikeDamage() {
+  let damage = state.attack + Math.floor(Math.random() * 7);
+  let critical = false;
+  if (Math.random() < state.critChance) {
+    damage = Math.round(damage * 1.75);
+    critical = true;
+  }
+  return { damage, critical };
+}
+
 function performAttack() {
   if (state.busy || state.gameOver) return;
   const sessionId = combatSession;
   state.busy = true;
   setControlsDisabled(true);
 
-  let damage = state.attack + Math.floor(Math.random() * 7);
-  let text = `-${damage}`;
-  let color = "#56e1ff";
-  let critical = false;
-  if (Math.random() < state.critChance) {
-    damage = Math.round(damage * 1.75);
-    text = `CRIT ${damage}`;
-    color = "#ffc857";
-    critical = true;
-  }
+  const { damage, critical } = rollStrikeDamage();
+  const text = critical ? `CRIT ${damage}` : `-${damage}`;
+  const color = critical ? "#ffc857" : "#56e1ff";
 
-  window.gameAudio.playEffect(critical ? "critical" : "hit");
+  window.gameAudio.playEffect("slash");
+  if (critical) window.gameAudio.playEffect("critical");
   state.enemyHp = Math.max(0, state.enemyHp - damage);
   animate(els.player, "attack");
-  animate(els.enemy, "hit", 340);
+  animate(els.enemy, critical ? "critical-hit" : "hit", critical ? 420 : 340);
+  showSlashTrail(critical);
   showImpact(els.enemy, critical ? "critical" : "hit");
   if (critical) {
     flashArena("impact-critical");
-    shakeArena("light");
+    shakeArena("heavy");
   }
   showFloatingText(text, color);
   updateUI();
@@ -5283,15 +6165,61 @@ function performAttack() {
   }
 }
 
-function block() {
-  if (state.busy || state.gameOver) return;
-  window.gameAudio.playEffect("guard");
+function useWhirlwind() {
+  if (state.busy || state.gameOver || state.whirlwindCooldown > 0) return;
+  const arenaRect = els.arena.getBoundingClientRect();
+  if (!arenaRect.width || !arenaRect.height) return;
+
+  const sessionId = combatSession;
+  const radius = Math.hypot(arenaRect.width, arenaRect.height) * 0.72;
+  const player = playerArenaPoint();
+  const enemy = arenaElementPoint(els.enemy);
+  const inRange = Math.hypot(enemy.x - player.x, enemy.y - player.y)
+    <= radius + Math.max(els.enemy.offsetWidth, els.enemy.offsetHeight) / 2;
+
   state.busy = true;
-  state.blocking = true;
+  state.whirlwindCooldown = 6;
   setControlsDisabled(true);
-  animate(els.player, "guard", 400);
-  showFloatingText("GUARD", "#ffd873");
-  enemyTurn();
+  window.gameAudio.playEffect("whirlwind");
+  window.gameAudio.playEffect("wind");
+  animate(els.player, "whirlwind", 680);
+  showWhirlwindEffect(radius);
+  flashArena("impact-whirlwind");
+  shakeArena("heavy");
+  els.whirlwindCooldown.textContent = state.whirlwindCooldown;
+  els.whirlwindCooldown.classList.add("active");
+
+  if (!inRange) {
+    showFloatingText("TOO FAR", "#8effe3");
+    enemyTurn();
+    return;
+  }
+
+  const { damage, critical } = rollStrikeDamage();
+  state.enemyHp = Math.max(0, state.enemyHp - damage);
+  animate(els.enemy, critical ? "critical-hit" : "hit", critical ? 420 : 340);
+  showImpact(els.enemy, critical ? "critical" : "whirlwind");
+  if (critical) {
+    flashArena("impact-critical");
+    shakeArena("heavy");
+  }
+  showFloatingText(
+    `WHIRLWIND${critical ? " CRIT" : ""} ${damage}`,
+    critical ? "#ffc857" : "#8effe3",
+  );
+  updateUI();
+  triggerScientistPhaseTwo(sessionId);
+  triggerMosasaurusPhaseTwo(sessionId);
+  triggerNewBossPhaseTwo(sessionId);
+  triggerYetiFrostRage(sessionId);
+
+  if (state.enemyHp <= 0) {
+    gameSetTimeout(() => {
+      if (isActiveCombatSession(sessionId)) winFight(sessionId);
+    }, 420);
+  } else {
+    enemyTurn();
+  }
 }
 
 function useAbility() {
@@ -5307,11 +6235,15 @@ function useAbility() {
   const damage = 24 + state.level * 3;
   state.enemyHp = Math.max(0, state.enemyHp - damage);
   state.abilityCooldown = 4;
-  animate(els.player, "cast-lightning", 380);
+  animate(els.player, "cast-lightning", 520);
   animate(els.enemy, "hit", 340);
   strikeLightning();
+  gameSetTimeout(() => {
+    if (sessionId === combatSession) window.gameAudio.playEffect("thunder");
+  }, 140);
   showImpact(els.enemy, "lightning");
   flashArena("impact-lightning");
+  shakeArena("medium");
   showFloatingText(`LIGHTNING ${damage}${healed > 0 ? ` +${Math.ceil(healed)}` : ""}`, "#9af4ff");
   updateUI();
   triggerScientistPhaseTwo(sessionId);
@@ -5332,14 +6264,26 @@ function useAbility() {
 }
 
 function cooldownTick() {
-  if (state.abilityCooldown <= 0) return;
-  state.abilityCooldown--;
-  if (state.abilityCooldown === 0) {
-    els.cooldown.classList.remove("active");
-  } else {
-    els.cooldown.textContent = state.abilityCooldown;
+  if (state.abilityCooldown > 0) {
+    state.abilityCooldown--;
+    if (state.abilityCooldown === 0) {
+      els.cooldown.classList.remove("active");
+    } else {
+      els.cooldown.textContent = state.abilityCooldown;
+    }
   }
-  if (!state.busy) els.ability.disabled = false;
+  if (state.whirlwindCooldown > 0) {
+    state.whirlwindCooldown--;
+    if (state.whirlwindCooldown === 0) {
+      els.whirlwindCooldown.classList.remove("active");
+    } else {
+      els.whirlwindCooldown.textContent = state.whirlwindCooldown;
+    }
+  }
+  if (!state.busy) {
+    els.ability.disabled = state.abilityCooldown > 0;
+    els.whirlwind.disabled = state.whirlwindCooldown > 0;
+  }
 }
 
 function winFight(sessionId = combatSession) {
@@ -5768,7 +6712,6 @@ function beginWorldTransition() {
   state.busy = true;
   state.introActive = true;
   state.transitionActive = true;
-  state.blocking = false;
   pressedKeys.clear();
   joystickPointer = null;
   mapInput.x = 0;
@@ -5934,17 +6877,17 @@ function startBossIntro() {
 }
 
 function clearBattleVisuals() {
-  els.player.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
-  els.playerHitbox.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
-  els.enemy.classList.remove("attack", "windup", "hit", "throw-poison", "cobra-rushing", "cobra-bite");
+  els.player.classList.remove("attack", "whirlwind", "hit", "poison-hit", "cast-lightning");
+  els.playerHitbox.classList.remove("attack", "whirlwind", "hit", "poison-hit", "cast-lightning");
+  els.enemy.classList.remove("attack", "windup", "hit", "critical-hit", "throw-poison", "cobra-rushing", "cobra-bite");
   els.enemy.parentElement.classList.remove("cobra-lunging");
   clearAquaticEffects();
-  els.arena.querySelectorAll(".combat-impact, .lightning-overlay, .poison-bottle, .poison-break, .missile-warning, .missile-explosion")
+  els.arena.querySelectorAll(".combat-impact, .lightning-overlay, .lightning-ground-strike, .lightning-storm-flash, .slash-trail, .whirlwind-effect, .poison-bottle, .poison-break, .missile-warning, .missile-explosion")
     .forEach((effect) => effect.remove());
   els.arena.classList.remove(
     "impact-damage",
     "impact-critical",
-    "impact-guard",
+    "impact-whirlwind",
     "impact-lightning",
     "impact-poison",
     "impact-bite",
@@ -5966,7 +6909,6 @@ function exitFight() {
   resetScientistPhase();
   state.busy = false;
   state.introActive = false;
-  state.blocking = false;
   pressedKeys.clear();
   fightJoystickPointer = null;
   fightInput.x = 0;
@@ -6088,6 +7030,8 @@ function confirmNewGameReset() {
   pendingNewGameProfile = {
     ...newProfile(),
     playerName: profile.playerName,
+    mapZoom: profile.mapZoom,
+    combatZoom: profile.combatZoom,
   };
   if (!saveProfile(pendingNewGameProfile)) return;
   completeNewGameReset();
@@ -6128,7 +7072,7 @@ function resetCampaignRun() {
   state.enemyMaxHp = enemyHealthForCurrentStop();
   state.enemyHp = state.enemyMaxHp;
   state.abilityCooldown = 0;
-  state.blocking = false;
+  state.whirlwindCooldown = 0;
   state.busy = false;
   state.introActive = false;
   state.gameOver = false;
@@ -6141,6 +7085,7 @@ function resetCampaignRun() {
   walkTime = 0;
   resetBattlefield();
   els.cooldown.classList.remove("active");
+  els.whirlwindCooldown.classList.remove("active");
   els.burnModal.classList.remove("open");
   els.burnModal.setAttribute("aria-hidden", "true");
   els.gameOverModal.classList.remove("open");
@@ -6182,7 +7127,7 @@ function resetFight() {
   state.enemyMaxHp = enemyHealthForCurrentStop();
   state.enemyHp = state.enemyMaxHp;
   state.abilityCooldown = 0;
-  state.blocking = false;
+  state.whirlwindCooldown = 0;
   state.busy = false;
   state.gameOver = false;
   state.campaignWon = false;
@@ -6192,6 +7137,7 @@ function resetFight() {
   mapPosition.z = 1.4;
   resetBattlefield();
   els.cooldown.classList.remove("active");
+  els.whirlwindCooldown.classList.remove("active");
   els.gameOverModal.classList.remove("open");
   els.gameOverModal.setAttribute("aria-hidden", "true");
   els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "sky-reveal", "final-world-complete");
@@ -6208,7 +7154,7 @@ function resetFight() {
 }
 
 els.attack.addEventListener("click", performAttack);
-els.block.addEventListener("click", block);
+els.whirlwind.addEventListener("click", useWhirlwind);
 els.ability.addEventListener("click", useAbility);
 els.exitFight.addEventListener("click", exitFight);
 els.continueButton.addEventListener("click", resetFight);
@@ -6426,6 +7372,9 @@ function replayIntroFromSettings() {
 cinematicSkip.addEventListener("click", finishCinematic);
 settingsButton.addEventListener("click", openSettings);
 settingsClose.addEventListener("click", closeSettings);
+document.querySelectorAll("[data-combat-zoom]").forEach((button) => {
+  button.addEventListener("click", () => setCombatZoom(button.dataset.combatZoom));
+});
 settingsWatchIntro.addEventListener("click", replayIntroFromSettings);
 settingsResetGame.addEventListener("click", () => showNewGameConfirmation("settings"));
 settingsSkipIntro.addEventListener("click", () => {
@@ -6823,6 +7772,121 @@ document.addEventListener("keydown", (event) => {
     controls[0].focus();
   }
 });
+els.mapZoomIn.addEventListener("click", () => setMapZoom(mapZoomLevel + mapZoomStep));
+els.mapZoomOut.addEventListener("click", () => setMapZoom(mapZoomLevel - mapZoomStep));
+els.mapCameraRecenter.addEventListener("click", recenterMapCamera);
+els.mapCanvas.addEventListener("keydown", (event) => {
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (!state.exploring || !["q", "e", "Home"].includes(key)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (key === "Home") recenterMapCamera();
+  else setMapCameraYaw(mapCameraYaw + (key === "e" ? 1 : -1) * Math.PI / 36);
+});
+
+function mapPinchDistance() {
+  const points = Array.from(mapCameraPointers.values());
+  if (points.length < 2) return 0;
+  return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+}
+
+function resetMapCameraPointers() {
+  const pointers = Array.from(mapCameraPointers.keys());
+  mapCameraPointers.clear();
+  pointers.forEach((pointer) => {
+    if (els.mapCanvas.hasPointerCapture(pointer)) els.mapCanvas.releasePointerCapture(pointer);
+  });
+  if (pinchZoomChanged) saveCameraPreferences();
+  pinchZoomChanged = false;
+  pinchStartDistance = 0;
+  mapLookPointerId = null;
+  lastMapTap = null;
+}
+
+function beginMapCameraPointer(event) {
+  if (!state.exploring || state.gameOver || state.transitionActive || state.introActive) return;
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  event.preventDefault();
+  mapCameraPointers.set(event.pointerId, {
+    x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
+    startTime: performance.now(), pointerType: event.pointerType, tapEligible: true, dragging: false,
+  });
+  els.mapCanvas.setPointerCapture(event.pointerId);
+  if (mapCameraPointers.size === 1) {
+    mapLookPointerId = event.pointerId;
+  } else {
+    mapLookPointerId = null;
+    lastMapTap = null;
+    mapCameraPointers.forEach((point) => { point.tapEligible = false; });
+    if (mapCameraPointers.size === 2) {
+      pinchStartDistance = mapPinchDistance();
+      pinchStartZoom = mapZoomLevel;
+      pinchZoomChanged = false;
+    }
+  }
+}
+
+function moveMapCameraPointer(event) {
+  const previous = mapCameraPointers.get(event.pointerId);
+  if (!previous) return;
+  const deltaX = event.clientX - previous.x;
+  previous.x = event.clientX;
+  previous.y = event.clientY;
+  if (mapCameraPointers.size >= 2 && pinchStartDistance > 0) {
+    const zoomChanged = setMapZoom(pinchStartZoom * mapPinchDistance() / pinchStartDistance, false);
+    pinchZoomChanged = pinchZoomChanged || zoomChanged;
+  } else if (mapLookPointerId === event.pointerId) {
+    if (!previous.dragging && Math.hypot(previous.x - previous.startX, previous.y - previous.startY) > 8) {
+      previous.dragging = true;
+      previous.tapEligible = false;
+      lastMapTap = null;
+      setMapCameraYaw(mapCameraYaw + (previous.x - previous.startX) * mapCameraDragSensitivity);
+    } else if (previous.dragging) {
+      setMapCameraYaw(mapCameraYaw + deltaX * mapCameraDragSensitivity);
+    }
+  }
+}
+
+function endMapCameraPointer(event) {
+  const point = mapCameraPointers.get(event.pointerId);
+  if (!point) return;
+  mapCameraPointers.delete(event.pointerId);
+  if (els.mapCanvas.hasPointerCapture(event.pointerId)) {
+    els.mapCanvas.releasePointerCapture(event.pointerId);
+  }
+  const now = performance.now();
+  if (event.type === "pointerup" && point.pointerType === "touch" && point.tapEligible
+    && now - point.startTime <= 300 && mapCameraPointers.size === 0) {
+    if (lastMapTap && now - lastMapTap.time <= 350
+      && Math.hypot(point.x - lastMapTap.x, point.y - lastMapTap.y) <= 32) {
+      recenterMapCamera();
+    } else {
+      lastMapTap = { x: point.x, y: point.y, time: now };
+    }
+  } else {
+    lastMapTap = null;
+  }
+  if (pinchZoomChanged) saveCameraPreferences();
+  pinchZoomChanged = false;
+  pinchStartDistance = 0;
+  mapLookPointerId = null;
+  if (mapCameraPointers.size >= 2) {
+    pinchStartDistance = mapPinchDistance();
+    pinchStartZoom = mapZoomLevel;
+  }
+}
+
+els.mapCanvas.addEventListener("pointerdown", beginMapCameraPointer);
+els.mapCanvas.addEventListener("pointermove", moveMapCameraPointer);
+els.mapCanvas.addEventListener("pointerup", endMapCameraPointer);
+els.mapCanvas.addEventListener("pointercancel", endMapCameraPointer);
+els.mapCanvas.addEventListener("lostpointercapture", endMapCameraPointer);
+els.mapCanvas.addEventListener("wheel", (event) => {
+  if (!state.exploring || state.gameOver) return;
+  event.preventDefault();
+  setMapZoom(mapZoomLevel * Math.exp(-event.deltaY * 0.001));
+}, { passive: false });
+
 els.joystick.addEventListener("pointerdown", (event) => {
   event.preventDefault();
   if (!state.exploring || state.gameOver || state.transitionActive || state.introActive || joystickPointer !== null) return;
@@ -6891,6 +7955,7 @@ window.addEventListener("keyup", (event) => {
 window.addEventListener("blur", () => {
   pressedKeys.clear();
   resetMapJoystick();
+  resetMapCameraPointers();
 });
 window.addEventListener("resize", () => {
   if (joystickPointer !== null && !els.joystick.hasPointerCapture(joystickPointer)) resetMapJoystick();
@@ -6909,6 +7974,7 @@ window.addEventListener("resize", () => {
         lastBattlePlayerPoint.y - previousPlayerPoint.y,
       );
     }
+    applyCombatZoom();
     els.gameShell.classList.remove("resizing");
   }
 });

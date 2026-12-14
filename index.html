@@ -10,7 +10,7 @@
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="styles.css?v=95" />
+    <link rel="stylesheet" href="styles.css?v=96" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -66,6 +66,7 @@
 
         <div class="arena-scene arena-actors" id="arenaScene">
         <div class="fighter player" id="player">
+          <div class="combat-artwork">
           <div class="fighter-glow"></div>
           <div class="aura-visual player-aura" aria-hidden="true"></div>
           <div class="player-art" aria-hidden="true"></div>
@@ -77,11 +78,13 @@
             <div class="leg leg-left"></div>
             <div class="leg leg-right"></div>
           </div>
+          </div>
         </div>
         <div class="fighter player player-hitbox" id="playerHitbox" aria-hidden="true"></div>
 
         <div class="enemy-wrap">
           <div class="fighter enemy" id="enemy">
+            <div class="combat-artwork">
             <div class="enemy-aura"></div>
             <div class="new-boss-art" aria-hidden="true"></div>
             <svg class="clown-king-art" viewBox="0 0 240 260" aria-hidden="true">
@@ -502,6 +505,7 @@
               <div class="arm arm-right"></div>
               <div class="leg leg-left"></div>
               <div class="leg leg-right"></div>
+            </div>
             </div>
           </div>
         </div>
@@ -1044,6 +1048,6 @@
     </template>
 
     <script src="audio.js?v=6"></script>
-    <script src="app.js?v=112"></script>
+    <script src="app.js?v=113"></script>
   </body>
 </html>

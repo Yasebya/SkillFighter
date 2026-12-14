@@ -748,6 +748,19 @@ html, body {
   z-index: 3;
   transition: transform 120ms ease;
 }
+.arena .fighter {
+  width: calc(116px * var(--combat-art-scale, 1));
+  height: calc(192px * var(--combat-art-scale, 1));
+}
+.combat-artwork {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 116px;
+  height: 192px;
+  transform: scale(var(--combat-art-scale, 1));
+  transform-origin: top left;
+}
 .game-shell.resizing .fighter { transition: none; }
 
 .fighter.player {
@@ -755,7 +768,6 @@ html, body {
   transform: scale(.78);
   transform-origin: center bottom;
 }
-/* Keep combat measurements unchanged while the rendered fighter stays anchored. */
 .player-hitbox { visibility: hidden; pointer-events: none; }
 .fighter.enemy {
   transform: scale(.94);
