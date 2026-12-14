@@ -10,7 +10,7 @@
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="styles.css?v=78" />
+    <link rel="stylesheet" href="styles.css?v=91" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -64,6 +64,7 @@
 
         <div class="fighter player" id="player">
           <div class="fighter-glow"></div>
+          <div class="aura-visual player-aura" aria-hidden="true"></div>
           <div class="player-art" aria-hidden="true"></div>
           <div class="fighter-body">
             <div class="head"><div class="visor"></div></div>
@@ -521,6 +522,7 @@
         </div>
         <div class="map-title"><span id="mapLocation">DEVIL'S PLAYGROUND</span><span id="regionName" class="region-name"></span><span class="floor-count" id="floorCount">ROBOT 1 / 4</span></div>
         <div class="map-hint" id="mapHint">ROBOT AHEAD <span>·</span> WASD / ARROWS</div>
+        <div class="map-hazard-hint" id="mapHazardHint">TREES BURN <span>·</span> RINGS MARK OBSTACLES <span>·</span> GROUND FIRE IS SAFE</div>
         <div class="rift-warning" id="riftWarning" aria-hidden="true" aria-live="polite">THE RIFT OPENS</div>
         <div class="joystick" id="joystick" role="button" tabindex="0" aria-label="Movement joystick">
           <span class="joystick-ring"></span>
@@ -580,7 +582,60 @@
         <strong class="menu-balance coin-balance" data-coin-balance>0 COINS</strong>
         <button class="continue-button" id="newGameButton" type="button">NEW GAME</button>
         <button class="secondary-button" id="menuCollectionButton" type="button">CHARACTER COLLECTION</button>
-        <button class="secondary-button reset-game-menu-button" id="resetGameButton" type="button">RESET GAME</button>
+      </div>
+    </div>
+
+    <div class="modal cinematic" id="gameIntro" role="dialog" aria-modal="true" aria-label="Animal Crush introduction" aria-hidden="true">
+      <div class="cinematic-atmosphere" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="cinematic-stage" id="cinematicStage">
+        <div class="cinematic-logo" id="cinematicLogo">
+          <span>AN ADVENTURE AWAITS</span>
+          <h1 id="cinematicTitle">ANIMAL CRUSH</h1>
+        </div>
+        <div class="cinematic-world" id="cinematicWorld" hidden>
+          <div class="cinematic-copy">
+            <span id="cinematicWorldNumber"></span>
+            <strong id="cinematicWorldName"></strong>
+            <p id="cinematicBossName"></p>
+          </div>
+          <div class="cinematic-boss-art" id="cinematicBossArt" aria-hidden="true"></div>
+        </div>
+        <div class="cinematic-final" id="cinematicFinal" hidden>
+          <p>Choose Your Animal</p>
+          <p>Defeat The Guardians</p>
+          <p>Unlock New Worlds</p>
+          <p>Become the Champion</p>
+        </div>
+        <div class="cinematic-logo" id="cinematicClosing" hidden>
+          <p class="cinematic-closing-title">Animal Crush</p>
+        </div>
+      </div>
+      <p class="cinematic-credit">Designed by Harris &amp; Hamish</p>
+      <button class="cinematic-sound" id="cinematicSound" type="button" hidden>TAP FOR SOUND</button>
+      <button class="cinematic-skip" id="cinematicSkip" type="button">TAP TO SKIP</button>
+    </div>
+
+    <div class="audio-controls" id="audioControls" aria-label="Audio controls">
+      <button id="settingsButton" type="button" aria-haspopup="dialog" aria-controls="settingsModal">SETTINGS</button>
+      <p class="audio-notice" id="audioNotice" role="status" hidden></p>
+    </div>
+
+    <div class="modal settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+      <div class="modal-card settings-card">
+        <h1 id="settingsTitle">SETTINGS</h1>
+        <div class="settings-sliders">
+          <label for="musicVolume">Music Volume <output id="musicVolumeValue">35%</output></label>
+          <input id="musicVolume" type="range" min="0" max="100" value="35" />
+          <label for="sfxVolume">Sound Effects Volume <output id="sfxVolumeValue">70%</output></label>
+          <input id="sfxVolume" type="range" min="0" max="100" value="70" />
+        </div>
+        <div class="settings-actions">
+          <button class="secondary-button" id="audioMute" type="button" aria-pressed="false">MUTE AUDIO: OFF</button>
+          <button class="secondary-button" id="settingsWatchIntro" type="button">WATCH INTRO</button>
+          <button class="secondary-button reset-game-button" id="settingsResetGame" type="button">RESET GAME</button>
+          <button class="secondary-button" id="settingsSkipIntro" type="button" hidden>TAP TO SKIP</button>
+          <button class="continue-button" id="settingsClose" type="button">CLOSE</button>
+        </div>
       </div>
     </div>
 
@@ -609,9 +664,6 @@
             <button class="secondary-button" id="characterBackButton" type="button">BACK</button>
           </div>
         </div>
-        <div class="character-selection-actions">
-          <button class="secondary-button reset-game-menu-button" id="characterResetGameButton" type="button">RESET GAME</button>
-        </div>
         <div class="character-options" id="characterOptions"></div>
       </div>
     </div>
@@ -629,7 +681,12 @@
           </div>
         </div>
         <p id="collectionMessage" aria-live="polite"></p>
-        <div id="collectionWorlds"></div>
+        <div class="collection-tabs" role="tablist" aria-label="Collection">
+          <button id="charactersTab" type="button" role="tab" aria-selected="true" aria-controls="collectionWorlds">CHARACTERS</button>
+          <button id="aurasTab" type="button" role="tab" aria-selected="false" aria-controls="collectionAuras" tabindex="-1">AURAS</button>
+        </div>
+        <div id="collectionWorlds" role="tabpanel" aria-labelledby="charactersTab"></div>
+        <div id="collectionAuras" role="tabpanel" aria-labelledby="aurasTab" hidden></div>
         <button class="secondary-button" id="collectionCloseButton" type="button">BACK</button>
       </div>
     </div>
@@ -649,6 +706,7 @@
           <p id="victoryWorldBonusRow" hidden>World bonus (included) <strong id="victoryWorldBonus">0</strong></p>
           <p>Current Coin Total <strong class="coin-balance" data-coin-balance>0 COINS</strong></p>
           <p id="victoryGift" hidden>Clown Fish joined your collection as a gift!</p>
+          <p id="victoryAura" aria-live="polite" hidden></p>
           <button class="continue-button" id="victoryCollectionButton" type="button">UNLOCK CHARACTER</button>
           <button class="secondary-button" id="victoryContinueButton" type="button">CONTINUE</button>
         </div>
@@ -718,6 +776,7 @@
         <p id="newGameConfirmWarning">Warning: this permanently resets your coins, character unlocks, selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards. Your selected character will reset to Gecko; your player name will be kept. This cannot be undone.</p>
         <button class="secondary-button" id="cancelNewGameButton" type="button">KEEP MY PROGRESS</button>
         <button class="continue-button danger-button" id="confirmNewGameButton" type="button">RESET GAME</button>
+        <button class="secondary-button" id="confirmationSkipIntro" type="button" hidden>TAP TO SKIP</button>
       </div>
     </div>
 
@@ -965,6 +1024,7 @@
       </svg>
     </template>
 
-    <script src="app.js?v=84"></script>
+    <script src="audio.js?v=4"></script>
+    <script src="app.js?v=99"></script>
   </body>
 </html>

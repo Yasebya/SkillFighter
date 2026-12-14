@@ -1,3 +1,78 @@
+let gameplayPaused = false;
+const gameTimers = new Set();
+let pausedAnimations = [];
+
+function scheduleGameTimer(timer) {
+  if (gameplayPaused) return;
+  timer.started = performance.now();
+  timer.nativeId = window.setTimeout(() => {
+    timer.nativeId = undefined;
+    if (!timer.interval) gameTimers.delete(timer);
+    timer.callback();
+    if (timer.interval && gameTimers.has(timer)) {
+      timer.remaining = timer.interval;
+      scheduleGameTimer(timer);
+    }
+  }, timer.remaining);
+}
+
+function gameSetTimeout(callback, delay) {
+  const timer = { callback, remaining: delay, interval: 0, nativeId: undefined, started: 0 };
+  gameTimers.add(timer);
+  scheduleGameTimer(timer);
+  return timer;
+}
+
+function gameSetInterval(callback, delay) {
+  const timer = { callback, remaining: delay, interval: delay, nativeId: undefined, started: 0 };
+  gameTimers.add(timer);
+  scheduleGameTimer(timer);
+  return timer;
+}
+
+function gameClearTimer(timer) {
+  if (!timer || !gameTimers.delete(timer)) return;
+  window.clearTimeout(timer.nativeId);
+}
+
+function gameRequestAnimationFrame(callback) {
+  requestAnimationFrame((time) => {
+    if (gameplayPaused) gameSetTimeout(() => gameRequestAnimationFrame(callback), 0);
+    else callback(time);
+  });
+}
+
+function pauseGameplay() {
+  if (gameplayPaused) return;
+  gameplayPaused = true;
+  const now = performance.now();
+  for (const timer of gameTimers) {
+    if (timer.nativeId === undefined) continue;
+    window.clearTimeout(timer.nativeId);
+    timer.nativeId = undefined;
+    timer.remaining = Math.max(0, timer.remaining - (now - timer.started));
+  }
+  const roots = [els.gameShell, ...document.querySelectorAll(".modal.open:not(.cinematic):not(.settings-modal)")];
+  pausedAnimations = roots.flatMap((root) => typeof root.getAnimations === "function" ? root.getAnimations({ subtree: true }) : [])
+    .filter((animation) => animation.playState === "running");
+  pausedAnimations.forEach((animation) => animation.pause());
+  document.body.classList.add("gameplay-paused");
+  pressedKeys.clear();
+  resetMapJoystick();
+  resetFightJoystick();
+}
+
+function resumeGameplay() {
+  if (!gameplayPaused) return;
+  document.body.classList.remove("gameplay-paused");
+  pausedAnimations.forEach((animation) => {
+    if (animation.playState === "paused") animation.play();
+  });
+  pausedAnimations = [];
+  gameplayPaused = false;
+  for (const timer of gameTimers) scheduleGameTimer(timer);
+}
+
 const state = {
   character: "gecko",
   characterName: "GECKO",
@@ -33,18 +108,20 @@ const state = {
 const enemyNames = [
   "ROBOT", "MAD SCIENTIST", "DEADLY COBRA", "SCORPION", "KING DEVIL",
   "CLOWN KING", "GIANT SQUID", "GREAT WHITE SHARK", "KRAKEN", "MOSASAURUS",
-  "GIANT OWL", "DEER KING", "ALPHA WOLF", "ANCIENT TREANT", "FOREST TITAN",
-  "EMPEROR PENGUIN", "GIANT SEAL", "SNOW FOX SPIRIT", "POLAR BEAR WARLORD", "ICE DRAGON",
+  "GIANT OWL", "DEER KING", "ALPHA WOLF", "WOODLAND GUARDIAN", "FOREST TITAN",
+  "EMPEROR PENGUIN", "GIANT SEAL", "SNOW FOX SPIRIT", "YETI", "ICE DRAGON",
   "GIANT CAMEL", "RATTLESNAKE", "SAND SCORPION", "PHARAOH GUARDIAN", "SAND WYRM",
   "MONKEY KING", "ANCIENT CROCODILE", "SHADOW PANTHER", "GORILLA TITAN", "ANCIENT SLOTH KING",
+  "AETHERWING", "TEMPEST HORN", "ZEPHYR SERPENT", "SOLAR PHOENIX", "TITAN OF THE STORM",
 ];
 const enemyStyles = [
   "robot", "mad-scientist", "deadly-cobra", "scorpion", "king-devil",
   "clown-king", "giant-squid", "great-white-shark", "kraken", "mosasaurus",
-  "giant-owl", "deer-king", "alpha-wolf", "ancient-treant", "forest-titan",
-  "emperor-penguin", "giant-seal", "snow-fox-spirit", "polar-bear-warlord", "ice-dragon",
+  "giant-owl", "deer-king", "alpha-wolf", "woodland-guardian", "forest-titan",
+  "emperor-penguin", "giant-seal", "snow-fox-spirit", "yeti", "ice-dragon",
   "giant-camel", "rattlesnake", "sand-scorpion", "pharaoh-guardian", "sand-wyrm",
   "monkey-king", "ancient-crocodile", "shadow-panther", "gorilla-titan", "ancient-sloth-king",
+  "aetherwing", "tempest-horn", "zephyr-serpent", "solar-phoenix", "titan-of-the-storm",
 ];
 const bossIntroCopy = [
   { title: "ROBOT GUARDIAN", subtitle: "" },
@@ -60,12 +137,12 @@ const bossIntroCopy = [
   { title: "GIANT OWL", subtitle: "Watcher of the Woods" },
   { title: "DEER KING", subtitle: "Lord of the Grove" },
   { title: "ALPHA WOLF", subtitle: "Pack Leader" },
-  { title: "ANCIENT TREANT", subtitle: "Guardian of Roots" },
+  { title: "WOODLAND GUARDIAN", subtitle: "Guardian of Roots" },
   { title: "FOREST TITAN", subtitle: "Ancient Heart of Wildwood" },
   { title: "EMPEROR PENGUIN", subtitle: "Ruler of the Frozen Coast" },
   { title: "GIANT SEAL", subtitle: "Master of the Bay" },
   { title: "SNOW FOX SPIRIT", subtitle: "Guardian of Winter" },
-  { title: "POLAR BEAR WARLORD", subtitle: "King of the North" },
+  { title: "YETI", subtitle: "Terror of the Frozen Wilds" },
   { title: "ICE DRAGON", subtitle: "Ancient Frostlord" },
   { title: "GIANT CAMEL", subtitle: "Beast of the Dunes" },
   { title: "RATTLESNAKE", subtitle: "Venom of the Sands" },
@@ -77,6 +154,11 @@ const bossIntroCopy = [
   { title: "SHADOW PANTHER", subtitle: "Hunter of the Darkness" },
   { title: "GORILLA TITAN", subtitle: "King of the Valley" },
   { title: "ANCIENT SLOTH KING", subtitle: "The Sleeping Guardian" },
+  { title: "AETHERWING", subtitle: "Guardian of the Clouds" },
+  { title: "TEMPEST HORN", subtitle: "Breaker of Mountains" },
+  { title: "ZEPHYR SERPENT", subtitle: "Ruler of the Endless Sky" },
+  { title: "SOLAR PHOENIX", subtitle: "The Eternal Flame" },
+  { title: "TITAN OF THE STORM", subtitle: "King of the Sky Kingdom" },
 ];
 const mapTheme = {
   name: "DEVIL'S PLAYGROUND",
@@ -108,15 +190,16 @@ const aquaGatePalettes = [
 ];
 const mapZoom = 2.3;
 const mapCameraHeight = 4;
-const stopPositions = [5.5, 9.5, 13.5, 17.5];
-const aquaStopPositions = [5.5, 9.5, 13.5, 17.5];
+const expandTrailZ = (z) => 1.4 + (z - 1.4) * 2.25;
+const stopPositions = [5.5, 9.5, 13.5, 17.5].map(expandTrailZ);
+const portalZ = expandTrailZ(21.5);
 const worldConfigs = [
   {
     id: "mosswood",
     name: "DEVIL'S PLAYGROUND",
     regions: ["DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND", "DEVIL'S PLAYGROUND"],
     stopPositions,
-    portalZ: 21.5,
+    portalZ,
     gateCount: 4,
     completionCoinBonus: 100,
   },
@@ -124,30 +207,35 @@ const worldConfigs = [
     id: "aqua-land",
     name: "AQUA LAND",
     regions: ["CORAL KINGDOM", "INK DEPTHS", "SHARK WATERS", "KRAKEN TEMPLE", "ABYSS TRENCH"],
-    stopPositions: aquaStopPositions,
-    portalZ: 21.5,
+    stopPositions,
+    portalZ,
     gateCount: 4,
     completionCoinBonus: 300,
   },
   {
     id: "wildwood", name: "WILDWOOD",
     regions: ["OWL WOODS", "DEER GROVE", "WOLF TERRITORY", "ANCIENT THICKET", "TITAN GLADE"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 600,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 600,
   },
   {
     id: "arctic-realm", name: "ARCTIC REALM",
     regions: ["PENGUIN COAST", "SEAL BAY", "FOX PASS", "FROZEN STRONGHOLD", "GLACIER PEAK"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 800,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 800,
   },
   {
     id: "desert-kingdom", name: "DESERT KINGDOM",
     regions: ["CAMEL CROSSING", "SERPENT DUNES", "SCORPION PIT", "PHARAOH TEMPLE", "GREAT DESERT"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 1000,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 1000,
   },
   {
     id: "jungle-world", name: "JUNGLE WORLD",
     regions: ["MONKEY CANOPY", "CROCODILE RIVER", "SHADOW JUNGLE", "GORILLA VALLEY", "LOST TEMPLE"],
-    stopPositions, portalZ: 21.5, gateCount: 4, completionCoinBonus: 2200,
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 2200,
+  },
+  {
+    id: "sky-kingdom", name: "SKY KINGDOM",
+    regions: ["CLOUD MEADOWS", "STORM HIGHLANDS", "CELESTIAL REEFS", "SUNSPIRE SANCTUARY", "CROWN OF HEAVEN"],
+    stopPositions, portalZ, gateCount: 4, completionCoinBonus: 2400,
   },
 ];
 
@@ -158,6 +246,7 @@ const rosterWorlds = [
   { id: "arctic-realm", name: "ARCTIC REALM", theme: "Frozen Arctic Kingdom", available: true, unlockFlag: "arcticUnlocked" },
   { id: "desert-kingdom", name: "DESERT KINGDOM", theme: "Ancient Desert Empire", available: true, unlockFlag: "desertUnlocked" },
   { id: "jungle-world", name: "JUNGLE WORLD", theme: "Ancient Jungle Civilization", available: true, unlockFlag: "jungleUnlocked" },
+  { id: "sky-kingdom", name: "SKY KINGDOM", theme: "Kingdom Above the Clouds", available: true, unlockFlag: "skyUnlocked" },
 ];
 const characters = [
   { id: "gecko", name: "GECKO", world: "mosswood", cost: 0, description: "A lively little adventurer." },
@@ -190,13 +279,82 @@ const characters = [
   { id: "crocodile", name: "CROCODILE", world: "jungle-world", cost: 1400, description: "A patient guardian of ancient waters." },
   { id: "panther", name: "PANTHER", world: "jungle-world", cost: 1450, description: "A quiet traveler of the shadow jungle." },
   { id: "gorilla", name: "GORILLA", world: "jungle-world", cost: 1500, description: "A mighty protector of the valley." },
+  { id: "hawk", name: "HAWK", world: "sky-kingdom", cost: 1600, description: "A keen-eyed cloud explorer." },
+  { id: "falcon", name: "FALCON", world: "sky-kingdom", cost: 1650, description: "A swift friend of the open sky." },
+  { id: "mountain-goat", name: "MOUNTAIN GOAT", world: "sky-kingdom", cost: 1700, description: "A sure-footed mountain climber." },
+  { id: "phoenix-chick", name: "PHOENIX CHICK", world: "sky-kingdom", cost: 1750, description: "A little spark of celestial sunshine." },
+  { id: "flying-squirrel", name: "FLYING SQUIRREL", world: "sky-kingdom", cost: 1800, description: "A playful glider among the clouds." },
 ];
 const characterById = new Map(characters.map((character) => [character.id, character]));
+const auras = [
+  { id: "inferno", name: "INFERNO AURA", boss: "KING DEVIL", milestone: "aquaUnlocked", color: "#ff914c", glow: "rgba(255, 104, 35, .35)" },
+  { id: "ocean", name: "OCEAN AURA", boss: "MOSASAURUS", milestone: "wildwoodUnlocked", color: "#77eaff", glow: "rgba(52, 189, 235, .35)" },
+  { id: "nature", name: "NATURE AURA", boss: "FOREST TITAN", milestone: "arcticUnlocked", color: "#a7ed76", glow: "rgba(103, 205, 79, .35)" },
+  { id: "frost", name: "FROST AURA", boss: "ICE DRAGON", milestone: "desertUnlocked", color: "#c5f6ff", glow: "rgba(142, 223, 255, .35)" },
+  { id: "desert", name: "DESERT AURA", boss: "SAND WYRM", milestone: "jungleUnlocked", color: "#ffd27a", glow: "rgba(232, 174, 77, .35)" },
+  { id: "jungle", name: "JUNGLE AURA", boss: "ANCIENT SLOTH KING", milestone: "skyUnlocked", color: "#7ce6a0", glow: "rgba(49, 175, 101, .35)" },
+  { id: "storm", name: "STORM AURA", boss: "TITAN OF THE STORM", color: "#d9e8ff", glow: "rgba(131, 167, 255, .35)" },
+];
+const auraById = new Map(auras.map((aura) => [aura.id, aura]));
+const auraArtwork = {
+  inferno: {
+    body: `<path d="M54 209 Q37 177 63 143 Q57 116 82 88 Q77 128 99 129 Q86 78 133 40 Q123 80 149 101 Q167 73 160 30 Q202 64 200 102 Q220 87 221 52 Q267 91 250 137 Q276 120 270 94 Q305 150 280 209Z" fill="#f24d19" opacity=".8"/>
+      <path d="M73 213 Q62 185 92 156 Q91 131 111 117 Q109 148 126 152 Q116 114 147 91 Q145 120 169 135 Q187 119 182 94 Q221 127 211 155 Q230 148 234 125 Q262 160 249 213Z" fill="#ffb331"/>`,
+    particles: `<g fill="none" stroke="#ffd387" stroke-width="3" opacity=".8"><path d="M74 71 Q81 58 74 44 T74 17 M272 72 Q279 59 272 46 T272 19"/></g>
+      <g fill="#ffe994"><path d="M68 113 l4 -9 4 9 -4 5Z M256 67 l4 -9 4 9 -4 5Z M103 50 l3 -7 3 7 -3 4Z M239 123 l3 -7 3 7 -3 4Z"/><circle cx="90" cy="89" r="3"/><circle cx="258" cy="157" r="3"/><circle cx="218" cy="29" r="3"/></g>`,
+  },
+  ocean: {
+    body: `<path d="M28 181 Q28 100 88 81 Q67 102 73 119 Q94 95 120 108 Q95 113 99 140 Q117 123 136 131 L136 202Z M312 181 Q312 100 252 81 Q273 102 267 119 Q246 95 220 108 Q245 113 241 140 Q223 123 204 131 L204 202Z" fill="#41c9e8" opacity=".75"/>
+      <path d="M41 184 Q77 159 111 180 T180 180 T250 180 T311 176 M44 202 Q75 177 107 196 T174 196 T242 196 T300 192" fill="none" stroke="#bafcff" stroke-width="7" stroke-linecap="round"/>`,
+    particles: `<g fill="none" stroke="#c7ffff" stroke-width="3"><circle cx="73" cy="66" r="8"/><circle cx="101" cy="39" r="5"/><circle cx="260" cy="55" r="10"/><circle cx="238" cy="29" r="4"/><circle cx="277" cy="120" r="5"/></g>
+      <path d="M62 112 l3 -8 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3Z M267 95 l3 -7 3 7 7 3 -7 3 -3 7 -3 -7 -7 -3Z" fill="#e1ffff"/>`,
+  },
+  nature: {
+    body: `<path d="M40 204 Q54 141 104 119 Q86 155 73 199 M300 204 Q286 141 236 119 Q254 155 267 199" fill="#4a9d55" stroke="#8bdb79" stroke-width="4"/>
+      <path d="M48 185 Q78 161 100 161 M292 185 Q262 161 240 161 M58 211 Q91 185 120 210 M282 211 Q249 185 220 210" fill="none" stroke="#b2ef95" stroke-width="5" stroke-linecap="round"/>`,
+    particles: `<g fill="#aaf294" stroke="#2c7348" stroke-width="2"><path d="M67 87 Q67 62 106 62 Q104 84 67 87Z M238 75 Q238 47 280 47 Q278 72 238 75Z M67 144 Q67 123 97 123 Q95 142 67 144Z M252 150 Q252 128 284 128 Q282 148 252 150Z"/></g>
+      <g fill="#fff7a4"><circle cx="104" cy="104" r="5"/><circle cx="231" cy="88" r="5"/><circle cx="86" cy="146" r="4"/><circle cx="256" cy="155" r="4"/></g>
+      <path d="M115 38 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z M220 28 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#caff9d"/>`,
+  },
+  frost: {
+    body: `<path d="M45 206 L67 131 L83 160 L96 109 L112 205 M228 205 L245 96 L261 153 L275 119 L299 206Z" fill="#a2e8fa" fill-opacity=".85" stroke="#e1fbff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M63 197 L67 143 M82 193 L96 121 M246 195 L245 108 M274 195 L275 130" stroke="#f3ffff" stroke-width="3"/>
+      <path d="M26 209 Q52 193 80 207 T134 207 T189 207 T244 207 T314 204" fill="none" stroke="#e2ffff" stroke-width="13" stroke-linecap="round" opacity=".65"/>`,
+    particles: `<g fill="none" stroke="#e8ffff" stroke-width="3" stroke-linecap="round"><path d="M68 47 v24 M56 59 h24 M59 50 l18 18 M77 50 L59 68 M262 26 v28 M248 40 h28 M252 30 l20 20 M272 30 l-20 20 M108 24 v18 M99 33 h18 M282 82 v18 M273 91 h18"/></g>`,
+  },
+  desert: {
+    body: `<path d="M33 176 Q69 130 129 145 M208 126 Q272 99 307 130 M37 194 Q76 166 119 177 M217 176 Q274 145 307 163" fill="none" stroke="#f1c17b" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+      <path d="M29 211 Q77 184 125 203 T223 203 T311 196 M53 221 Q89 207 120 214 M223 216 Q264 203 295 208" fill="none" stroke="#ffe0a2" stroke-width="6" stroke-linecap="round"/>`,
+    particles: `<path d="M72 102 Q79 89 72 76 T72 50 M269 95 Q276 82 269 69 T269 43" fill="none" stroke="#ffe0a2" stroke-width="3" opacity=".75"/>
+      <g fill="#ffe4a3"><circle cx="69" cy="126" r="4"/><circle cx="100" cy="81" r="3"/><circle cx="258" cy="103" r="4"/><circle cx="285" cy="145" r="3"/><circle cx="228" cy="47" r="4"/><circle cx="118" cy="48" r="4"/></g>`,
+  },
+  jungle: {
+    body: `<path d="M54 215 Q20 174 59 147 Q93 123 62 95 Q39 73 57 43 M286 215 Q320 174 281 147 Q247 123 278 95 Q301 73 283 43" fill="none" stroke="#74c66a" stroke-width="9" stroke-linecap="round"/>
+      <g fill="#82df72" stroke="#367f46" stroke-width="2"><path d="M44 90 Q44 68 76 68 Q75 88 44 90Z M63 152 Q63 129 96 129 Q95 150 63 152Z M257 90 Q257 68 289 68 Q288 88 257 90Z M244 165 Q244 142 277 142 Q276 163 244 165Z"/></g>
+      <path d="M44 214 Q78 186 112 209 M296 214 Q262 186 228 209" fill="none" stroke="#b3d971" stroke-width="6" stroke-linecap="round"/>`,
+    particles: `<g fill="none" stroke="#f3df83" stroke-width="3"><path d="M92 48 L102 34 L112 48 L102 62Z M228 48 L238 34 L248 48 L238 62Z M92 79 L103 69 L114 79 M226 79 L237 69 L248 79"/></g>
+      <g fill="#fff4a8"><circle cx="83" cy="111" r="4"/><circle cx="260" cy="110" r="4"/><circle cx="216" cy="29" r="3"/><circle cx="108" cy="22" r="3"/></g>`,
+  },
+  storm: {
+    body: `<path d="M42 92 Q44 57 76 57 Q87 27 121 35 Q143 7 172 32 Q204 7 225 36 Q260 25 269 55 Q303 55 300 93Z" fill="#5c6e9a" stroke="#afc7f5" stroke-width="4"/>
+      <path d="M58 83 Q77 68 96 80 M245 80 Q262 67 281 81 M137 41 Q151 29 164 38" fill="none" stroke="#d4dfff" stroke-width="3" opacity=".8"/>
+      <path d="M34 211 L63 198 L82 207 L105 193 M235 193 L258 207 L277 198 L306 211" fill="none" stroke="#b3dbff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    particles: `<path d="M89 63 L60 111 L82 104 L53 156 M252 59 L278 100 L259 104 L288 152 M142 34 L125 67 L141 63 L127 89 M216 42 L200 75 L217 71 L207 96" fill="none" stroke="#fff3a0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M94 133 L64 156 L82 160 L62 188 M247 128 L275 150 L258 155 L279 185" fill="none" stroke="#d9f6ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#fffbd0"><path d="M55 102 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M285 102 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z"/><circle cx="110" cy="167" r="4"/><circle cx="230" cy="32" r="4"/></g>`,
+  },
+};
+function auraSvg(auraId, layer) {
+  const art = auraArtwork[auraId];
+  const content = layer ? art[layer] : `<g class="aura-body">${art.body}</g><g class="aura-particles">${art.particles}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="aura-art" viewBox="0 0 340 235" preserveAspectRatio="none" aria-hidden="true">${content}</svg>`;
+}
 const bossCoinRewards = [
   50, 75, 100, 125, 150, 125, 150, 175, 200, 250,
   350, 400, 450, 500, 600, 550, 600, 650, 700, 750,
   750, 850, 950, 1050, 1150,
   1000, 1100, 1200, 1300, 1600,
+  1200, 1300, 1400, 1500, 1800,
 ];
 const newBossArtwork = {
   "giant-owl": `
@@ -230,7 +388,7 @@ const newBossArtwork = {
     <path d="M83 85 L103 91 M157 85 L137 91" stroke="#233d3d" stroke-width="7" stroke-linecap="round"/>
     <circle cx="98" cy="93" r="4" fill="#f6ce5a"/><circle cx="142" cy="93" r="4" fill="#f6ce5a"/>
     <path d="M109 118 L131 118 L120 127Z" fill="#293d3b"/>`,
-  "ancient-treant": `
+  "woodland-guardian": `
     <g class="boss-motion" fill="#4d7650" stroke="#294c35" stroke-width="5">
       <circle cx="60" cy="63" r="35"/><circle cx="107" cy="42" r="39"/><circle cx="154" cy="45" r="38"/><circle cx="190" cy="71" r="33"/>
     </g>
@@ -271,15 +429,26 @@ const newBossArtwork = {
     <path d="M72 93 L105 111 L120 104 L135 111 L168 93 L150 130 L120 145 L90 130Z" fill="#fff"/>
     <path d="M88 91 L105 96 M152 91 L135 96" stroke="#456e80" stroke-width="5"/><path d="M115 119 L125 119 L120 125Z" fill="#4d7484"/>
     <path d="M120 48 L126 57 L120 66 L114 57Z" fill="#96eaff"/>`,
-  "polar-bear-warlord": `
-    <g class="boss-motion" fill="#8eb7c6" stroke="#527b91" stroke-width="6"><path d="M77 128 Q30 116 30 180 L61 201 L83 158Z"/><path d="M163 128 Q210 116 210 180 L179 201 L157 158Z"/></g>
-    <ellipse cx="120" cy="163" rx="67" ry="69" fill="#d7eceb" stroke="#7296a2" stroke-width="6"/>
-    <circle cx="82" cy="62" r="21" fill="#c5e1e1" stroke="#7296a2" stroke-width="5"/><circle cx="158" cy="62" r="21" fill="#c5e1e1" stroke="#7296a2" stroke-width="5"/>
-    <ellipse cx="120" cy="85" rx="54" ry="48" fill="#e4f2ee" stroke="#7296a2" stroke-width="6"/>
-    <path d="M72 75 L80 47 L160 47 L168 75 L147 66 L120 79 L93 66Z" fill="#547d91" stroke="#345b72" stroke-width="5"/>
-    <circle cx="101" cy="88" r="6" fill="#2b4850"/><circle cx="139" cy="88" r="6" fill="#2b4850"/>
-    <ellipse cx="120" cy="106" rx="24" ry="15" fill="#fff"/><path d="M112 100 L128 100 L120 109Z" fill="#304e56"/>
-    <path d="M74 151 L120 130 L166 151 L155 192 L120 212 L85 192Z" fill="#628b9f" stroke="#c5e8e9" stroke-width="5"/>`,
+  "yeti": `
+    <g class="yeti-shoulders" stroke="#527b90" stroke-width="5" stroke-linejoin="round">
+      <path d="M82 89 Q42 62 25 99 L15 135 L23 130 L13 164 L26 157 L20 185 L48 198 L76 166 L94 115Z" fill="#dceff2"/>
+      <path d="M158 89 Q198 62 215 99 L225 135 L217 130 L227 164 L214 157 L220 185 L192 198 L164 166 L146 115Z" fill="#dceff2"/>
+      <path d="M25 103 L42 75 L64 82 L77 103 L60 122 L39 119Z M215 103 L198 75 L176 82 L163 103 L180 122 L201 119Z" fill="#85baca" stroke="#c8f7ff"/>
+      <path d="M38 81 L32 48 L53 70 L64 43 L69 83 M202 81 L208 48 L187 70 L176 43 L171 83" fill="#b9f4ff" stroke="#76c4da"/>
+    </g>
+    <path d="M76 109 Q83 73 120 70 Q157 73 164 109 L179 170 L165 188 L172 225 L147 239 L137 224 L120 237 L103 224 L93 239 L68 225 L75 188 L61 170Z" fill="#eef9f8" stroke="#7297a5" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M77 135 L91 149 L84 163 L99 174 L91 185 M163 135 L149 149 L156 163 L141 174 L149 185 M106 168 L120 182 L134 168 M102 193 L120 209 L138 193" fill="none" stroke="#b3d4dd" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 157 Q19 160 16 180 L20 207 L33 216 L42 207 L51 216 L60 205 L72 204 L77 182 L61 161Z M212 157 Q221 160 224 180 L220 207 L207 216 L198 207 L189 216 L180 205 L168 204 L163 182 L179 161Z" fill="#8cb4c3" stroke="#4f798b" stroke-width="5"/>
+    <path d="M20 205 L25 222 L35 210 M40 210 L45 226 L53 210 M60 203 L64 218 L71 202 M220 205 L215 222 L205 210 M200 210 L195 226 L187 210 M180 203 L176 218 L169 202" fill="#efffff" stroke="#75acc0" stroke-width="3"/>
+    <path d="M80 79 L76 52 L90 60 L96 37 L109 47 L120 25 L131 47 L144 37 L150 60 L164 52 L160 79 L155 113 L138 130 L120 124 L102 130 L85 113Z" fill="#f3fbfa" stroke="#769aa7" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M88 79 Q120 64 152 79 L147 108 Q120 125 93 108Z" fill="#386177" stroke="#8eb9c7" stroke-width="4"/>
+    <path d="M89 81 L110 87 M151 81 L130 87" stroke="#b9e8ef" stroke-width="7" stroke-linecap="round"/>
+    <g class="yeti-eyes" fill="#7ef4ff"><path d="M94 87 L109 90 L105 96 L96 94Z M146 87 L131 90 L135 96 L144 94Z"/></g>
+    <path d="M102 106 Q120 113 138 106 L134 118 L106 118Z" fill="#183d51"/><path d="M108 108 L111 115 L114 109 M126 109 L129 115 L132 108" fill="#efffff"/>
+    <g class="yeti-crystals" fill="#b9f7ff" stroke="#6bbdd9" stroke-width="3"><path d="M91 143 L101 119 L110 145 L101 158Z M130 145 L140 119 L149 143 L139 158Z M109 159 L120 130 L131 159 L120 176Z"/><path d="M120 136 L120 169 M101 125 L101 152 M140 125 L140 152" fill="none" stroke="#fff"/></g>
+    <g class="yeti-rage-crystals" fill="#e0ffff" stroke="#73d9f4" stroke-width="3"><path d="M30 79 L21 31 L48 69 M210 79 L219 31 L192 69 M104 142 L120 103 L136 142 L120 161Z"/><path d="M120 109 L120 153" fill="none" stroke="#fff"/></g>
+    <g class="yeti-breath" fill="#d9ffff"><ellipse cx="120" cy="124" rx="13" ry="5" opacity=".8"/><ellipse cx="105" cy="134" rx="12" ry="6" opacity=".45"/><ellipse cx="133" cy="139" rx="16" ry="7" opacity=".35"/></g>
+    <g class="yeti-snow" fill="#efffff"><circle cx="14" cy="93" r="3"/><circle cx="224" cy="128" r="3"/><circle cx="62" cy="37" r="2"/><circle cx="187" cy="30" r="2.5"/><circle cx="44" cy="138" r="2"/><circle cx="200" cy="155" r="2"/></g>`,
   "ice-dragon": `
     <g class="boss-motion" fill="#709fbf" stroke="#a8e8f4" stroke-width="5">
       <path d="M94 131 Q55 53 7 39 L18 100 L11 145 L42 131 L51 166 L78 146Z"/><path d="M146 131 Q185 53 233 39 L222 100 L229 145 L198 131 L189 166 L162 146Z"/>
@@ -391,17 +560,78 @@ const newBossArtwork = {
     <path d="M72 170 L82 180 L72 190 M120 166 L130 177 L120 188 M166 170 L156 180 L166 190" fill="none" stroke="#f2d875" stroke-width="4"/>
     <path d="M52 72 Q84 91 63 119 Q48 140 76 159 M187 73 Q158 96 181 120 Q198 140 165 159" fill="none" stroke="#405b39" stroke-width="11" stroke-linecap="round"/>
     <path d="M64 103 Q43 95 43 79 Q61 81 70 95 M176 104 Q197 96 197 80 Q180 82 170 96 M75 145 Q55 145 50 131 Q67 128 78 139 M164 145 Q184 145 190 131 Q173 128 161 139" fill="#83a653" stroke="#405b39" stroke-width="4"/>`,
+  "aetherwing": `
+    <g class="boss-motion" fill="#d9f7ff" stroke="#5498b8" stroke-width="5" stroke-linejoin="round">
+      <path d="M94 111 Q48 41 5 38 L26 75 L10 82 L43 103 L22 111 L75 139Z M146 111 Q192 41 235 38 L214 75 L230 82 L197 103 L218 111 L165 139Z"/>
+      <path d="M18 45 L80 117 M222 45 L160 117" fill="none" stroke="#fff3a8" stroke-width="5"/>
+    </g>
+    <path d="M84 131 Q120 104 156 131 L152 199 L120 232 L88 199Z" fill="#8bbcd0" stroke="#46768c" stroke-width="6"/>
+    <path d="M81 76 Q120 37 159 76 L152 121 L120 146 L88 121Z" fill="#eafcff" stroke="#46768c" stroke-width="6"/>
+    <path d="M86 89 L108 96 M154 89 L132 96" stroke="#4c829b" stroke-width="8"/>
+    <path d="M91 96 L106 98 M149 96 L134 98" stroke="#fff58b" stroke-width="5"/>
+    <path d="M106 111 L134 111 L120 132Z" fill="#e6b951" stroke="#846735" stroke-width="4"/>
+    <path d="M101 193 L87 220 L102 215 M139 193 L153 220 L138 215" fill="none" stroke="#d4ae53" stroke-width="8" stroke-linecap="round"/>`,
+  "tempest-horn": `
+    <g class="boss-motion" fill="none" stroke="#ffe99c" stroke-width="17" stroke-linecap="round">
+      <path d="M74 90 Q20 91 25 48 Q29 18 59 26 Q43 38 53 53 Q61 64 79 58 M166 90 Q220 91 215 48 Q211 18 181 26 Q197 38 187 53 Q179 64 161 58"/>
+    </g>
+    <path d="M45 138 Q48 89 120 86 Q192 89 195 138 L180 218 L151 230 L143 196 L97 196 L89 230 L60 218Z" fill="#8397a8" stroke="#364f68" stroke-width="7"/>
+    <path d="M65 131 L84 105 L120 118 L156 105 L175 131 L160 174 L120 190 L80 174Z" fill="#496880" stroke="#c5eaff" stroke-width="5"/>
+    <path d="M81 72 Q120 47 159 72 L155 117 L120 145 L85 117Z" fill="#dce8e7" stroke="#4b667a" stroke-width="6"/>
+    <path d="M90 88 L108 94 M150 88 L132 94" stroke="#ffe57c" stroke-width="7"/>
+    <path d="M110 109 L130 109 L120 121Z" fill="#425268"/>
+    <path d="M120 133 L111 154 L123 151 L116 175" fill="none" stroke="#fff394" stroke-width="5"/>`,
+  "zephyr-serpent": `
+    <g class="boss-motion" fill="none" stroke-linecap="round">
+      <path d="M65 174 C-4 216 5 105 74 119 C137 131 166 221 221 173 C239 157 226 133 204 136" stroke="#4e8cab" stroke-width="33"/>
+      <path d="M65 174 C-4 216 5 105 74 119 C137 131 166 221 221 173 C239 157 226 133 204 136" stroke="#bceff2" stroke-width="22"/>
+      <path d="M20 184 Q59 226 104 197 M150 96 Q195 72 222 106" stroke="#ecffff" stroke-width="4"/>
+    </g>
+    <path d="M64 107 L48 69 L76 78 L90 43 L108 68 Q133 56 154 71 L177 48 L177 80 Q199 97 184 121 L159 140 L113 134 L87 146Z" fill="#bdebf0" stroke="#568ba0" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M104 92 L123 97 M166 89 L149 97" stroke="#50798b" stroke-width="7"/>
+    <circle cx="117" cy="99" r="5" fill="#fff49d"/><circle cx="153" cy="99" r="5" fill="#fff49d"/>
+    <path d="M120 117 Q139 126 158 115" fill="none" stroke="#426f84" stroke-width="5"/>
+    <path d="M42 129 Q21 108 28 88 M188 137 Q215 126 216 113" fill="none" stroke="#eaffff" stroke-width="4"/>`,
+  "solar-phoenix": `
+    <g class="boss-motion" fill="#f3a83b" stroke="#bd6930" stroke-width="5" stroke-linejoin="round">
+      <path d="M91 118 Q43 37 6 50 L31 77 L9 89 L45 101 L22 119 L78 146Z M149 118 Q197 37 234 50 L209 77 L231 89 L195 101 L218 119 L162 146Z"/>
+      <path d="M23 63 L80 125 M217 63 L160 125" fill="none" stroke="#fff0a1" stroke-width="7"/>
+    </g>
+    <path d="M87 128 Q120 104 153 128 L148 190 L120 234 L92 190Z" fill="#f5c055" stroke="#b86c32" stroke-width="6"/>
+    <path d="M85 81 Q120 47 155 81 L149 116 L120 141 L91 116Z" fill="#ffe393" stroke="#c58339" stroke-width="6"/>
+    <path d="M89 70 L96 37 L110 58 L121 22 L132 58 L146 37 L151 70" fill="#ffb747" stroke="#e47736" stroke-width="5"/>
+    <path d="M94 91 L109 96 M146 91 L131 96" stroke="#a9572d" stroke-width="6"/>
+    <path d="M108 108 L132 108 L120 127Z" fill="#cb6f30"/>
+    <path d="M104 190 L90 229 L112 210 L120 243 L128 210 L150 229 L136 190" fill="#ffcf62" stroke="#ec8b38" stroke-width="5"/>`,
+  "titan-of-the-storm": `
+    <g class="titan-vortex" fill="none" stroke="#8fdfff" stroke-width="5" opacity=".8">
+      <ellipse cx="120" cy="145" rx="111" ry="78" transform="rotate(-18 120 145)"/>
+      <ellipse cx="120" cy="145" rx="99" ry="101" transform="rotate(22 120 145)"/>
+    </g>
+    <g class="boss-motion" fill="#577a9b" stroke="#b6eaff" stroke-width="5" stroke-linejoin="round">
+      <path d="M81 97 L53 57 L18 76 L30 109 L11 132 L36 155 L25 184 L65 191 L86 153Z"/>
+      <path d="M159 97 L187 57 L222 76 L210 109 L229 132 L204 155 L215 184 L175 191 L154 153Z"/>
+      <path d="M33 95 L50 75 L67 99 L52 117Z M207 95 L190 75 L173 99 L188 117Z" fill="#d0b76a"/>
+    </g>
+    <path d="M75 110 Q62 135 76 157 Q63 177 84 190 Q67 207 89 217 Q105 235 120 231 Q135 235 151 217 Q173 207 156 190 Q177 177 164 157 Q178 135 165 110Z" fill="#607f9c" stroke="#b4e8fa" stroke-width="6"/>
+    <path d="M80 139 L100 123 L120 135 L140 123 L160 139 L149 174 L120 193 L91 174Z" fill="#435a78" stroke="#e3c36c" stroke-width="6"/>
+    <path d="M120 135 L108 157 L121 154 L113 180 L134 150 L121 152 L132 135Z" fill="#fff4a8"/>
+    <path d="M83 76 L72 44 L98 52 L120 19 L142 52 L168 44 L157 76 L154 109 L120 129 L86 109Z" fill="#4a6481" stroke="#d1eff8" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M90 77 L108 84 M150 77 L132 84" stroke="#e7c86e" stroke-width="8"/>
+    <path class="titan-eyes" d="M92 87 L109 90 L105 96 L94 94Z M148 87 L131 90 L135 96 L146 94Z" fill="#b5faff"/>
+    <path d="M101 109 L120 117 L139 109" fill="none" stroke="#a7e7f7" stroke-width="5"/>
+    <path d="M24 161 L15 182 L26 180 L19 204 M215 157 L225 179 L213 176 L221 204" fill="none" stroke="#fff49a" stroke-width="6"/>`,
 };
 const newBossAttacks = {
   "giant-owl": { first: { name: "FEATHER STORM", shape: "area", count: 3, radius: 39, delay: 780 } },
   "deer-king": { first: { name: "NATURE CHARGE", shape: "lane", delay: 800, size: 60 } },
   "alpha-wolf": { first: { name: "PREDATOR RUSH", shape: "lane", delay: 660, size: 54 } },
-  "ancient-treant": { first: { name: "ROOT SLAM", shape: "area", count: 2, radius: 54, delay: 850 } },
+  "woodland-guardian": { first: { name: "ROOT SLAM", shape: "area", count: 2, radius: 54, delay: 850 } },
   "forest-titan": { first: { name: "TITAN SLAM", shape: "area", count: 1, radius: 70, delay: 950 }, second: { name: "FOREST FURY", shape: "area", count: 3, radius: 48, delay: 760 } },
   "emperor-penguin": { first: { name: "ICE SLIDE", shape: "lane", delay: 780, size: 60 } },
   "giant-seal": { first: { name: "SNOW WAVE", shape: "lane", delay: 850, size: 76 } },
   "snow-fox-spirit": { first: { name: "SPIRIT DASH", shape: "area", count: 2, radius: 42, delay: 700 } },
-  "polar-bear-warlord": { first: { name: "GLACIER SMASH", shape: "area", count: 1, radius: 65, delay: 900 } },
+  "yeti": { first: { name: "GLACIER SMASH", shape: "area", count: 1, radius: 65, delay: 900 } },
   "ice-dragon": {
     first: { name: "FROST BREATH", effect: "frost-breath", shape: "lane", delay: 850, size: 90 },
     alternate: { name: "ICEFALL", effect: "icefall", shape: "area", count: 3, radius: 42, delay: 850 },
@@ -429,6 +659,14 @@ const newBossAttacks = {
     first: { name: "TITAN SLAM", warningName: "EARTH SHAKER", shape: "area", count: 1, radius: 78, delay: 1050 },
     second: { name: "JUNGLE FURY", shape: "area", count: 3, radius: 52, delay: 520 },
   },
+  "aetherwing": { first: { name: "THUNDER DIVE", shape: "lane", delay: 800, size: 60 } },
+  "tempest-horn": { first: { name: "STORM CHARGE", shape: "lane", delay: 850, size: 72 } },
+  "zephyr-serpent": { first: { name: "HURRICANE STRIKE", shape: "area", count: 3, radius: 45, delay: 820 } },
+  "solar-phoenix": { first: { name: "SOLAR FLARE", shape: "area", count: 2, radius: 55, delay: 900 } },
+  "titan-of-the-storm": {
+    first: { name: "STORM SMASH", shape: "area", count: 1, radius: 78, delay: 1050 },
+    second: { name: "SKYFALL TEMPEST", effect: "skyfall-tempest", shape: "area", count: 3, radius: 50, delay: 800 },
+  },
 };
 const aquaPhaseAttacks = {
   "giant-squid": { name: "TENTACLE STRIKE", effect: "tentacle-strike", shape: "area", count: 3, radius: 45, delay: 760 },
@@ -436,10 +674,10 @@ const aquaPhaseAttacks = {
 };
 const newBossVictories = {
   "giant-owl": "The woods fall quiet.", "deer-king": "The grove is at peace.",
-  "alpha-wolf": "The pack retreats.", "ancient-treant": "The roots settle.",
+  "alpha-wolf": "The pack retreats.", "woodland-guardian": "The roots settle.",
   "forest-titan": "Wildwood's heart is free.", "emperor-penguin": "The frozen coast is clear.",
   "giant-seal": "Calm returns to the bay.", "snow-fox-spirit": "The winter spirit rests.",
-  "polar-bear-warlord": "The stronghold is yours.", "ice-dragon": "The frost begins to thaw.",
+  "yeti": "The stronghold is yours.", "ice-dragon": "The frost begins to thaw.",
   "giant-camel": "The crossing is clear.", rattlesnake: "The dunes are safe.",
   "sand-scorpion": "The pit falls silent.", "pharaoh-guardian": "The temple yields its secrets.",
   "sand-wyrm": "The desert empire is at peace.",
@@ -448,6 +686,9 @@ const newBossVictories = {
   "shadow-panther": "The shadows grow quiet.",
   "gorilla-titan": "The valley stands in peace.",
   "ancient-sloth-king": "The Sleeping Guardian rests once more.",
+  "aetherwing": "The clouds are calm again.", "tempest-horn": "The highlands shine after the storm.",
+  "zephyr-serpent": "Gentle winds return to the reefs.", "solar-phoenix": "The sanctuary glows in peace.",
+  "titan-of-the-storm": "The heavens are free.",
 };
 function newBossSvg(style, context) {
   const gradient = `boss-shading-${style}-${context}`;
@@ -588,9 +829,39 @@ const futureHeroArt = {
     ears: '<circle cx="45" cy="62" r="13" fill="#51473e"/><circle cx="115" cy="62" r="13" fill="#51473e"/><path d="M45 115 L30 139 M115 115 L130 139" stroke="#51473e" stroke-width="10"/>',
     face: '<ellipse cx="80" cy="82" rx="27" ry="23" fill="#9b8a76"/><path d="M61 79 Q69 73 76 80 M99 79 Q91 73 84 80" fill="none" stroke="#2b2926" stroke-width="5"/><path d="M66 91 Q80 101 94 91" fill="none" stroke="#2b2926" stroke-width="4"/>',
   },
+  hawk: {
+    fur: "#b78352", shade: "#65473d", light: "#f5deaa",
+    back: '<path d="M48 112 Q7 98 12 145 L44 160 M112 112 Q153 98 148 145 L116 160" fill="#996a46"/>',
+    ears: '<path d="M48 48 L38 24 L64 39 M112 48 L122 24 L96 39" fill="#b78352"/>',
+    face: '<path d="M63 78 L97 78 L80 99Z" fill="#e6ad47"/><path d="M49 58 L70 63 M111 58 L90 63" fill="none" stroke-width="5"/>',
+  },
+  falcon: {
+    fur: "#8199b2", shade: "#405774", light: "#e8f2ed",
+    back: '<path d="M49 110 Q10 88 15 147 L45 160 M111 110 Q150 88 145 147 L115 160" fill="#627f9d"/>',
+    ears: '<path d="M50 46 L43 23 L64 38 M110 46 L117 23 L96 38" fill="#8199b2"/>',
+    face: '<path d="M57 72 L65 86 M103 72 L95 86" stroke="#405774" stroke-width="6"/><path d="M68 79 L92 79 L80 96Z" fill="#e6bf63"/>',
+  },
+  "mountain-goat": {
+    fur: "#ece9da", shade: "#8c918d", light: "#fffaf0",
+    back: '<path d="M55 150 Q25 142 30 166 L55 163Z" fill="#d7d9d0"/>',
+    ears: '<path d="M53 45 Q35 24 48 10 M107 45 Q125 24 112 10" fill="none" stroke="#867969" stroke-width="8"/><path d="M47 54 Q25 44 31 64 L49 71 M113 54 Q135 44 129 64 L111 71" fill="#ece9da"/>',
+    face: '<ellipse cx="80" cy="83" rx="21" ry="12" fill="#fffaf0"/><path d="M75 82 L85 82 L80 87Z M72 93 L80 104 L88 93" fill="#998b78"/>',
+  },
+  "phoenix-chick": {
+    fur: "#f2ac45", shade: "#bc6138", light: "#ffe6a1",
+    back: '<path d="M54 145 L25 182 L47 173 L48 196 L68 164 M106 145 L135 182 L113 173 L112 196 L92 164" fill="#ef7939"/>',
+    ears: '<path d="M53 49 L59 25 L70 39 L80 16 L90 39 L101 25 L107 49" fill="#f47e3b"/>',
+    face: '<ellipse cx="80" cy="76" rx="25" ry="20" fill="#ffe6a1"/><path d="M68 81 L92 81 L80 95Z" fill="#e28635"/>',
+  },
+  "flying-squirrel": {
+    fur: "#b69477", shade: "#745b54", light: "#f4dbbd",
+    back: '<path d="M48 118 Q15 103 12 161 L48 150 M112 118 Q145 103 148 161 L112 150" fill="#e6c6a9"/><path d="M50 151 Q5 143 16 180 Q28 199 58 175" fill="#b69477"/>',
+    ears: '<path d="M46 58 L40 27 L64 44 M114 58 L120 27 L96 44" fill="#b69477"/><path d="M47 49 L46 36 L56 45 M113 49 L114 36 L104 45" fill="#e7b5a3" stroke="none"/>',
+    face: '<ellipse cx="80" cy="84" rx="21" ry="11" fill="#f4dbbd"/><circle cx="80" cy="80" r="4" fill="#745b54"/>',
+  },
 };
 const profileStorageKey = "animal-crush-profile-v1";
-const treasureCoinRewards = [150, 200, 250, 300, 350, 400];
+const treasureCoinRewards = [150, 200, 250, 300, 350, 400, 450];
 const treasureChestKinds = ["coins", "skill", "mystery"];
 let profile = null;
 let pendingReward = null;
@@ -707,6 +978,38 @@ const futureHeroShapes = {
     left: "M49 103 Q21 103 15 134 L11 180 Q12 194 29 193 L39 160 L56 137Z",
     right: "M111 103 Q139 103 145 134 L149 180 Q148 194 131 193 L121 160 L104 137Z",
   },
+  hawk: {
+    body: "M54 100 Q80 90 106 100 Q115 126 109 160 L99 189 L93 198 L83 198 L80 183 L77 198 L67 198 L61 189 L51 160 Q45 126 54 100Z",
+    head: "M46 65 Q46 39 80 38 Q114 39 114 65 Q110 97 80 101 Q50 97 46 65Z",
+    detail: "M61 110 Q80 100 99 110 L101 158 Q80 174 59 158Z",
+    left: "M52 108 Q17 103 13 150 L29 165 L56 143Z",
+    right: "M108 108 Q143 103 147 150 L131 165 L104 143Z",
+  },
+  falcon: {
+    body: "M58 98 Q80 90 102 98 Q113 123 106 157 L99 189 L92 198 L84 198 L80 183 L76 198 L68 198 L61 189 L54 157 Q47 123 58 98Z",
+    head: "M49 64 Q49 38 80 38 Q111 38 111 64 Q109 96 80 101 Q51 96 49 64Z",
+    detail: "M63 109 Q80 101 97 109 L99 157 Q80 169 61 157Z",
+    left: "M54 108 Q19 100 17 147 L31 163 L58 142Z",
+    right: "M106 108 Q141 100 143 147 L129 163 L102 142Z",
+  },
+  "mountain-goat": {
+    body: "M52 103 Q80 91 108 103 Q116 127 110 154 L107 194 L96 198 L89 164 L84 196 L76 198 L71 164 L64 198 L53 194 L50 154 Q44 127 52 103Z",
+    head: "M47 65 Q48 39 80 39 Q112 39 113 65 L105 88 Q97 101 80 103 Q63 101 55 88Z",
+  },
+  "phoenix-chick": {
+    body: "M52 103 Q80 89 108 103 Q124 131 111 168 L101 189 L96 198 L85 198 L80 183 L75 198 L64 198 L59 189 L49 168 Q36 131 52 103Z",
+    head: "M44 67 Q44 37 80 37 Q116 37 116 67 Q113 99 80 103 Q47 99 44 67Z",
+    detail: "M60 116 Q80 104 100 116 Q106 142 98 164 Q80 175 62 164 Q54 142 60 116Z",
+    left: "M51 111 Q21 108 20 148 L34 164 L56 143Z",
+    right: "M109 111 Q139 108 140 148 L126 164 L104 143Z",
+  },
+  "flying-squirrel": {
+    body: "M53 104 Q80 94 107 104 Q119 125 110 159 L104 192 L91 198 L80 178 L69 198 L56 192 L50 159 Q41 125 53 104Z",
+    head: "M44 65 Q45 39 80 39 Q115 39 116 65 Q112 97 80 102 Q48 97 44 65Z",
+    detail: "M64 114 Q80 106 96 114 Q103 138 96 160 Q80 170 64 160 Q57 138 64 114Z",
+    left: "M51 110 Q30 105 18 153 L38 162 L57 140Z",
+    right: "M109 110 Q130 105 142 153 L122 162 L103 140Z",
+  },
 };
 
 function createFutureHeroTemplates() {
@@ -737,7 +1040,8 @@ function newProfile() {
   return {
     version: 1, playerName: "", coins: 0, owned: ["gecko"], selected: "gecko",
     aquaUnlocked: false, wildwoodUnlocked: false, arcticUnlocked: false,
-    desertUnlocked: false, jungleUnlocked: false, clownGiftClaimed: false,
+    desertUnlocked: false, jungleUnlocked: false, skyUnlocked: false, clownGiftClaimed: false,
+    unlockedAuras: [], selectedAura: null,
   };
 }
 
@@ -754,22 +1058,34 @@ function validProfile(value) {
     && (value.arcticUnlocked === undefined || typeof value.arcticUnlocked === "boolean")
     && (value.desertUnlocked === undefined || typeof value.desertUnlocked === "boolean")
     && (value.jungleUnlocked === undefined || typeof value.jungleUnlocked === "boolean")
+    && (value.skyUnlocked === undefined || typeof value.skyUnlocked === "boolean")
     && typeof value.clownGiftClaimed === "boolean"
-    && (!value.clownGiftClaimed || value.owned.includes("clown-fish"));
+    && (!value.clownGiftClaimed || value.owned.includes("clown-fish"))
+    && ((value.unlockedAuras === undefined && value.selectedAura === undefined)
+      || (Array.isArray(value.unlockedAuras)
+        && value.unlockedAuras.every((id) => auraById.has(id))
+        && new Set(value.unlockedAuras).size === value.unlockedAuras.length
+        && (value.selectedAura === null || value.unlockedAuras.includes(value.selectedAura))));
 }
 
 function showStorageError(message) {
   const notice = document.querySelector("#storageNotice");
-  const host = pendingReward && !pendingReward.saved
-    ? document.querySelector("#victoryModal") : document.querySelector(".modal.open");
+  const host = pendingNewGameProfile && document.querySelector("#newGameConfirmModal.open")
+    ? document.querySelector("#newGameConfirmModal")
+    : pendingReward && !pendingReward.saved
+      ? document.querySelector("#victoryModal")
+      : pendingTreasureChamber && pendingTreasureChamber.nextProfile && !pendingTreasureChamber.saved
+        ? document.querySelector("#treasureModal") : document.querySelector(".modal.open");
   if (host) host.append(notice);
   document.querySelector("#storageMessage").textContent = message;
   notice.hidden = false;
-  setTimeout(() => {
+  const focusRetry = () => {
     if (!notice.hidden && notice.offsetParent !== null) {
       document.querySelector("#storageRetry").focus({ preventScroll: true });
     }
-  }, 200);
+  };
+  if (gameplayPaused) focusRetry();
+  else gameSetTimeout(focusRetry, 200);
 }
 
 function loadProfile() {
@@ -782,6 +1098,11 @@ function loadProfile() {
       arcticUnlocked: loaded.arcticUnlocked === undefined ? false : loaded.arcticUnlocked,
       desertUnlocked: loaded.desertUnlocked === undefined ? false : loaded.desertUnlocked,
       jungleUnlocked: loaded.jungleUnlocked === undefined ? false : loaded.jungleUnlocked,
+      skyUnlocked: loaded.skyUnlocked === undefined ? false : loaded.skyUnlocked,
+      unlockedAuras: loaded.unlockedAuras === undefined
+        ? auras.filter((aura) => aura.milestone && loaded[aura.milestone]).map((aura) => aura.id)
+        : loaded.unlockedAuras,
+      selectedAura: loaded.selectedAura === undefined ? null : loaded.selectedAura,
     };
     document.querySelector("#storageNotice").hidden = true;
     return true;
@@ -902,11 +1223,11 @@ const aquaDecorations = [
   { kind: "bones", x: 2.55, z: 18.7, region: 4 },
   { kind: "abyss-ruin", x: -2.55, z: 19.8, region: 4 },
 ];
-const aquaMapDecorations = aquaDecorations.map((object) => ({ ...object, type: "decoration" }));
+const aquaMapDecorations = aquaDecorations.map((object) => ({ ...object, type: "decoration", z: expandTrailZ(object.z) }));
+const mosswoodMapDecorations = mosswoodDecorations.map((object) => ({ ...object, z: expandTrailZ(object.z) }));
 
 const els = {
   gameShell: document.querySelector(".game-shell"),
-  resetGameButton: document.querySelector("#resetGameButton"),
   mapView: document.querySelector("#mapView"),
   mapWorld: document.querySelector("#mapWorld"),
   mapCanvas: document.querySelector("#mapCanvas"),
@@ -993,8 +1314,12 @@ for (const id of Object.keys(futureHeroArt)) characterIdleSpeeds[id] = 1.5;
 const characterIdleSway = { giraffe: 0.025, tiger: 0.008, wolf: 0.014, bear: 0.005 };
 const aquaCharacters = new Set(["clown-fish", "dolphin", "sea-turtle", "octopus", "shark-pup"]);
 const futureMapSprites = new Map();
+const auraMapSprites = new Map();
 const pressedKeys = new Set();
 const mapPosition = { x: 0, z: 1.4 };
+const mapCamera = { x: 0, z: 1.4 };
+const burningTreeRadius = 0.62;
+const obstacleRadius = 0.48;
 const mapFacing = { x: 0, z: -1 };
 const battlePosition = {
   player: { x: 0.16, y: 0.56 },
@@ -1045,6 +1370,7 @@ function updateUI() {
     els.hudPortrait.replaceChildren(template.content.cloneNode(true));
   }
   els.player.dataset.character = state.character;
+  setAuraVisual(els.player.querySelector(".player-aura"), profile && profile.selectedAura);
   els.levelValue.textContent = state.level;
   els.roundLabel.textContent = isGateEncounter()
     ? `${enemyNames[currentBossIndex()]} ${state.worldEncounter + 1} / ${currentWorld().gateCount}`
@@ -1073,11 +1399,10 @@ function setExploring(exploring) {
   if (exploring) els.gameShell.classList.remove("fighting");
   updateMapHud();
   if (exploring) {
+    snapMapCamera();
     resizeMapCanvas();
   } else {
-    mapInput.x = 0;
-    mapInput.y = 0;
-    els.joystickThumb.style.transform = "translate(0, 0)";
+    resetMapJoystick();
   }
   fightInput.x = 0;
   fightInput.y = 0;
@@ -1116,6 +1441,12 @@ function updateMapHud() {
       ? "The Devil's Playground trail, four named enemies, and King Devil at the portal"
       : `${world.name} world path; current objective ${bossName}`,
   );
+  document.querySelector("#mapHazardHint").hidden = world.id !== "mosswood";
+}
+
+function snapMapCamera() {
+  mapCamera.x = mapPosition.x;
+  mapCamera.z = mapPosition.z;
 }
 
 function resizeMapCanvas() {
@@ -1135,14 +1466,50 @@ function resizeMapCanvas() {
   mapScale = mapHeight * mapZoom * (mapWidth / mapHeight >= 1.4 ? 0.9 : 1);
 }
 
+function trailCenter(z) {
+  const phase = state.worldIndex * 0.7;
+  return 4.5 * (Math.sin((z - 1.4) * 0.22 + phase) - Math.sin(phase));
+}
+
 function projectWorld(x, y, z) {
-  const depth = z - mapPosition.z + 18.5;
+  const depth = z - mapCamera.z + 18.5;
   const scale = mapScale / depth;
   return {
-    x: mapWidth / 2 + (x - mapPosition.x * 0.3) * scale,
+    x: mapWidth / 2 + (x + trailCenter(z) - trailCenter(mapCamera.z) - mapCamera.x * 0.3) * scale,
     y: mapHeight * 0.08 + mapScale * mapCameraHeight / depth - y * scale,
     scale,
   };
+}
+
+function trailBand(left, right, nearZ, farZ, height = 0) {
+  const points = [];
+  const segments = Math.ceil((farZ - nearZ) / 1.25);
+  for (let i = 0; i <= segments; i += 1) {
+    points.push(projectWorld(left, height, nearZ + (farZ - nearZ) * i / segments));
+  }
+  for (let i = segments; i >= 0; i -= 1) {
+    points.push(projectWorld(right, height, nearZ + (farZ - nearZ) * i / segments));
+  }
+  return points;
+}
+
+function drawTrailEdges(nearZ, farZ) {
+  mapContext.save();
+  mapContext.lineJoin = "round";
+  for (const [color, width] of [["rgba(15, 25, 30, .55)", 4], ["rgba(255, 247, 205, .8)", 2]]) {
+    mapContext.strokeStyle = color;
+    mapContext.lineWidth = width;
+    for (const side of [-1, 1]) {
+      mapContext.beginPath();
+      for (let z = nearZ; z < farZ + 1; z += 1) {
+        const point = projectWorld(side * 1.55, 0.03, Math.min(z, farZ));
+        if (z === nearZ) mapContext.moveTo(point.x, point.y);
+        else mapContext.lineTo(point.x, point.y);
+      }
+      mapContext.stroke();
+    }
+  }
+  mapContext.restore();
 }
 
 function polygon(points, color, stroke) {
@@ -1161,18 +1528,8 @@ function polygon(points, color, stroke) {
 }
 
 function drawGroundFire(nearZ, farZ) {
-  const leftEdge = [
-    projectWorld(-4, 0, nearZ),
-    projectWorld(-1.72, 0, nearZ),
-    projectWorld(-1.72, 0, farZ),
-    projectWorld(-4, 0, farZ),
-  ];
-  const rightEdge = [
-    projectWorld(1.72, 0, nearZ),
-    projectWorld(4, 0, nearZ),
-    projectWorld(4, 0, farZ),
-    projectWorld(1.72, 0, farZ),
-  ];
+  const leftEdge = trailBand(-4, -1.72, nearZ, farZ);
+  const rightEdge = trailBand(1.72, 4, nearZ, farZ);
 
   mapContext.save();
   mapContext.beginPath();
@@ -1233,22 +1590,14 @@ function drawGroundFire(nearZ, farZ) {
 function drawGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  const nearLeft = projectWorld(-4, 0, nearZ);
-  const nearRight = projectWorld(4, 0, nearZ);
-  const farRight = projectWorld(4, 0, farZ);
-  const farLeft = projectWorld(-4, 0, farZ);
-  polygon([nearLeft, nearRight, farRight, farLeft], theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
   drawGroundFire(nearZ, farZ);
 
-  const road = (z, width, color) => polygon([
-    projectWorld(-width, 0.015, z),
-    projectWorld(width, 0.015, z),
-    projectWorld(width, 0.015, z + 2.5),
-    projectWorld(-width, 0.015, z + 2.5),
-  ], color);
-  for (let z = nearZ; z < mapPosition.z + 22; z += 2.5) {
-    road(z, 1.55, Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}e8`);
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.015),
+      Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}e8`);
   }
+  drawTrailEdges(nearZ, farZ);
 
   for (let side = -1; side <= 1; side += 2) {
     for (let z = Math.max(0, mapPosition.z - 6); z < mapPosition.z + 29; z += 2.8) {
@@ -1272,7 +1621,7 @@ function floorObjects() {
       { type: "rift", x: 0, z: currentWorld().portalZ },
     ];
   }
-  return [
+  const obstacles = [
     { type: "tree", x: -2.35, z: 5.2 },
     { type: "tree", x: 2.6, z: 7.5 },
     { type: "tree", x: -2.8, z: 12.1 },
@@ -1282,13 +1631,29 @@ function floorObjects() {
     { type: "rock", x: -1.4, z: 9.5 },
     { type: "rock", x: 1.25, z: 13.6 },
     { type: "crate", x: -1.6, z: 16.4 },
+  ];
+  return [
+    ...obstacles.map((object) => ({ ...object, z: expandTrailZ(object.z) })),
     ...currentWorld().stopPositions.map((z, index) => ({ type: "stop", x: 0, z, number: index + 1 })),
     { type: "rift", x: 0, z: currentWorld().portalZ },
   ];
 }
 
+function drawObstacleZone(object, radius, fill, stroke) {
+  const points = [];
+  for (let i = 0; i < 32; i += 1) {
+    const angle = i * Math.PI * 2 / 32;
+    points.push(projectWorld(object.x + Math.cos(angle) * radius, 0.035, object.z + Math.sin(angle) * radius));
+  }
+  mapContext.save();
+  mapContext.lineWidth = 2;
+  polygon(points, fill, stroke);
+  mapContext.restore();
+}
+
 function drawTree(object, theme) {
   const { x, z } = object;
+  drawObstacleZone(object, burningTreeRadius, "rgba(255, 70, 32, .25)", "#ffe093");
   const left = projectWorld(x - 0.22, 0, z);
   const right = projectWorld(x + 0.22, 0, z);
   const topLeft = projectWorld(x - 0.16, 0.9, z);
@@ -1383,6 +1748,7 @@ function drawTree(object, theme) {
 
 function drawRock(object, theme) {
   const { x, z } = object;
+  drawObstacleZone(object, obstacleRadius, "rgba(174, 231, 234, .12)", "#bceff2");
   const p1 = projectWorld(x - 0.38, 0, z);
   const p2 = projectWorld(x + 0.34, 0, z);
   const p3 = projectWorld(x + 0.24, 0.52, z);
@@ -1398,6 +1764,7 @@ function drawRock(object, theme) {
 
 function drawCrate(object) {
   const { x, z } = object;
+  drawObstacleZone(object, obstacleRadius, "rgba(174, 231, 234, .12)", "#bceff2");
   const frontLeft = projectWorld(x - 0.35, 0, z);
   const frontRight = projectWorld(x + 0.35, 0, z);
   const backRight = projectWorld(x + 0.35, 0, z + 0.4);
@@ -1485,21 +1852,11 @@ function drawAquaAtmosphere(theme) {
 function drawAquaGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon([
-    projectWorld(-4, 0, nearZ),
-    projectWorld(4, 0, nearZ),
-    projectWorld(4, 0, farZ),
-    projectWorld(-4, 0, farZ),
-  ], theme.ground);
+  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
 
-  for (let z = nearZ; z < farZ; z += 2.5) {
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
     const color = Math.floor(z / 2.5) % 2 ? theme.path : `${theme.path}c8`;
-    polygon([
-      projectWorld(-1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z + 2.5),
-      projectWorld(-1.55, 0.018, z + 2.5),
-    ], color);
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.018), color);
   }
 
   mapContext.save();
@@ -1514,6 +1871,7 @@ function drawAquaGround(theme) {
     mapContext.stroke();
   }
   mapContext.restore();
+  drawTrailEdges(nearZ, farZ);
 }
 
 function drawAquaDecoration(object, theme) {
@@ -2400,6 +2758,7 @@ function drawCreature() {
   mapContext.fillStyle = "rgba(10, 25, 30, .34)";
   mapContext.fill();
 
+  drawMapAura(cx, footY, size);
   if (futureHeroArt[state.character]) {
     drawFutureCreature(cx, footY, size, idleTime);
     return;
@@ -2523,6 +2882,38 @@ function drawCreature() {
     }
   }
 
+  mapContext.restore();
+}
+
+function drawMapAura(x, footY, size) {
+  const aura = profile && auraById.get(profile.selectedAura);
+  if (!aura) return;
+  let sprites = auraMapSprites.get(aura.id);
+  if (!sprites) {
+    sprites = {};
+    for (const layer of ["body", "particles"]) {
+      const sprite = new Image();
+      sprite.onerror = () => console.error(`Could not render ${aura.id} aura ${layer}.`);
+      sprite.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(auraSvg(aura.id, layer))}`;
+      sprites[layer] = sprite;
+    }
+    auraMapSprites.set(aura.id, sprites);
+  }
+  const time = reducedMotion.matches ? 0 : performance.now() / 1000;
+  mapContext.save();
+  mapContext.translate(x, footY - size * 0.8);
+  const glow = mapContext.createRadialGradient(0, 0, size * 0.2, 0, 0, size * 1.15);
+  glow.addColorStop(0, aura.glow);
+  glow.addColorStop(1, "transparent");
+  mapContext.fillStyle = glow;
+  mapContext.fillRect(-size * 1.2, -size * 1.2, size * 2.4, size * 2.4);
+  for (const layer of ["body", "particles"]) {
+    const sprite = sprites[layer];
+    if (!sprite.complete || !sprite.naturalWidth) continue;
+    const drift = reducedMotion.matches ? 0 : Math.sin(time * (layer === "body" ? 1.5 : 2)) * size * 0.035;
+    mapContext.globalAlpha = layer === "particles" && !reducedMotion.matches ? 0.8 + 0.2 * Math.sin(time * 1.3) : 1;
+    mapContext.drawImage(sprite, -size * 1.55, -size * 1.55 + drift, size * 3.1, size * 2.8);
+  }
   mapContext.restore();
 }
 
@@ -2864,17 +3255,7 @@ function objectiveOpacity(object) {
   } else {
     return 1;
   }
-
-  const distance = object.z - mapPosition.z;
-  if (distance <= 0) return 0;
-
-  const isNextGate = object.type === "stop" && object.number === state.worldEncounter + 2;
-  const fadeStart = isNextGate ? 7 : 4;
-  const fadeEnd = isNextGate ? 18 : 20;
-  const maxOpacity = isNextGate ? 0.58 : object.type === "rift" ? 0.18 : 0.34;
-  const progress = Math.max(0, Math.min(1, (distance - fadeStart) / (fadeEnd - fadeStart)));
-  const smoothFade = progress * progress * (3 - 2 * progress);
-  return maxOpacity * (1 - smoothFade);
+  return 0;
 }
 
 function updateRiftApproach() {
@@ -2885,6 +3266,112 @@ function updateRiftApproach() {
     && riftDistance <= 7;
   els.mapView.classList.toggle("rift-approach", approaching);
   els.riftWarning.setAttribute("aria-hidden", String(!approaching));
+}
+
+function trailLandmarks() {
+  return [...currentWorld().stopPositions, currentWorld().portalZ].map((targetZ) => {
+    const z = targetZ - 4.8;
+    const side = trailCenter(targetZ) < trailCenter(z) ? -1 : 1;
+    return { type: "landmark", x: side * 2.45, z, side };
+  });
+}
+
+function drawTrailLandmark(object, theme) {
+  const point = projectWorld(object.x, 0, object.z);
+  const world = currentWorld().id;
+  const opacity = Math.max(0, Math.min(1, (object.z - mapPosition.z + 0.3) / 2.3));
+  if (opacity === 0) return;
+  mapContext.save();
+  mapContext.globalAlpha = opacity;
+  mapContext.translate(point.x, point.y);
+  mapContext.scale(point.scale * object.side, point.scale);
+  mapContext.lineJoin = "round";
+  mapContext.lineWidth = 0.06;
+  if (world === "sky-kingdom") {
+    mapContext.fillStyle = "#b5d4de";
+    mapContext.beginPath(); mapContext.ellipse(0, -0.5, 1.65, 0.52, 0, 0, Math.PI * 2); mapContext.fill();
+    mapContext.fillStyle = "#f4fbf6";
+    for (const [x, y, radius] of [[-1, -0.8, 0.6], [-0.3, -1.2, 0.85], [0.55, -1.1, 0.75], [1.15, -0.7, 0.5]]) {
+      mapContext.beginPath(); mapContext.arc(x, y, radius, 0, Math.PI * 2); mapContext.fill();
+    }
+    mapContext.fillStyle = "#e0c47b";
+    mapContext.fillRect(-0.75, -1.8, 0.14, 1); mapContext.fillRect(0.61, -1.8, 0.14, 1);
+    mapContext.fillRect(-0.88, -1.9, 1.76, 0.13);
+    mapContext.restore();
+    return;
+  }
+  mapContext.fillStyle = world === "aqua-land" ? "#174a57"
+    : world === "arctic-realm" ? "#92c7d7"
+      : world === "desert-kingdom" ? "#ad7549"
+        : world === "mosswood" ? "#4b2920" : "#254936";
+  mapContext.strokeStyle = theme.hill;
+  mapContext.beginPath();
+  mapContext.moveTo(-2, 0);
+  if (world === "desert-kingdom") {
+    mapContext.quadraticCurveTo(-1.3, -0.5, -0.9, -1.5);
+    mapContext.quadraticCurveTo(0.1, -2.8, 1, -2.2);
+    mapContext.quadraticCurveTo(1.8, -1.7, 2.4, -2.5);
+  } else if (world === "aqua-land") {
+    mapContext.quadraticCurveTo(-1.7, -1.2, -1.1, -1.3);
+    mapContext.quadraticCurveTo(-1.15, -2.3, -0.3, -2.1);
+    mapContext.quadraticCurveTo(0.2, -3, 0.9, -2.35);
+    mapContext.quadraticCurveTo(1.5, -3.1, 2.4, -2.4);
+  } else {
+    mapContext.lineTo(-1.65, -1.05);
+    mapContext.lineTo(-1.25, -1.45);
+    mapContext.lineTo(-0.9, -2.35);
+    mapContext.lineTo(-0.35, -1.95);
+    mapContext.lineTo(0.15, -3.1);
+    mapContext.lineTo(0.8, -2.45);
+    mapContext.lineTo(1.35, -3.25);
+    mapContext.lineTo(2.4, -2.45);
+  }
+  mapContext.lineTo(2.4, 0);
+  mapContext.closePath();
+  mapContext.fill();
+  mapContext.stroke();
+  if (world === "wildwood" || world === "jungle-world" || world === "mosswood") {
+    mapContext.fillStyle = world === "mosswood" ? "#70351f" : world === "wildwood" ? "#397149" : "#306746";
+    for (const [x, y, radius] of [[-1.25, -1.55, 0.48], [-0.6, -2.25, 0.6], [0.2, -2.75, 0.7], [1.1, -2.75, 0.75]]) {
+      mapContext.beginPath();
+      mapContext.arc(x, y, radius, 0, Math.PI * 2);
+      mapContext.fill();
+    }
+  } else if (world === "aqua-land") {
+    mapContext.strokeStyle = "#ec9c82";
+    mapContext.lineWidth = 0.12;
+    for (const x of [-1.1, -0.1, 1]) {
+      mapContext.beginPath();
+      mapContext.moveTo(x, -0.3);
+      mapContext.lineTo(x, -1.45);
+      mapContext.moveTo(x, -0.8);
+      mapContext.lineTo(x - 0.3, -1.15);
+      mapContext.moveTo(x, -1.05);
+      mapContext.lineTo(x + 0.3, -1.4);
+      mapContext.stroke();
+    }
+  } else {
+    mapContext.strokeStyle = world === "arctic-realm" ? "#e4ffff" : "#e4b578";
+    mapContext.lineWidth = 0.1;
+    for (const x of [-1.25, -0.5, 0.4, 1.2]) {
+      mapContext.beginPath();
+      mapContext.moveTo(x, -0.15);
+      mapContext.lineTo(x + 0.3, -1.2 - (x + 1.25) * 0.35);
+      mapContext.stroke();
+    }
+  }
+  mapContext.restore();
+}
+
+function drawVisibleObjective(object, theme, draw) {
+  const opacity = objectiveOpacity(object);
+  if (opacity === 0) return;
+  mapContext.save();
+  mapContext.globalAlpha = opacity;
+  if ((object.type === "stop" && object.number === state.worldEncounter + 1)
+    || (object.type === "rift" && isWorldFinalBoss())) drawObjectiveBeacon(object, theme);
+  draw();
+  mapContext.restore();
 }
 
 function drawBurntForestSilhouettes() {
@@ -2964,16 +3451,20 @@ function drawAquaMap() {
   const objects = [
     ...floorObjects(),
     ...aquaMapDecorations,
+    ...trailLandmarks(),
   ]
-    .filter((object) => object.z >= mapPosition.z - 7)
+    .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
     .sort((a, b) => b.z - a.z);
   objects.forEach((object) => {
     if (object.type === "stop" || object.type === "rift") {
-      mapContext.save();
-      mapContext.globalAlpha = objectiveOpacity(object);
-      if (object.type === "stop") drawAquaStop(object);
-      else drawAquaRift(object, theme);
-      mapContext.restore();
+      drawVisibleObjective(object, theme, () => {
+        if (object.type === "stop") drawAquaStop(object);
+        else drawAquaRift(object, theme);
+      });
+      return;
+    }
+    if (object.type === "landmark") {
+      drawTrailLandmark(object, theme);
       return;
     }
     if (object.type === "decoration") {
@@ -2981,10 +3472,6 @@ function drawAquaMap() {
       return;
     }
   });
-  const objective = isGateEncounter()
-    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
-    : { type: "rift", x: 0, z: currentWorld().portalZ };
-  drawObjectiveBeacon(objective, theme);
   drawCreature();
 }
 
@@ -3018,24 +3505,25 @@ function drawMosswoodMap() {
     mapContext.fillRect(x, y, Math.max(1, mapWidth * 0.0015), Math.max(1, mapWidth * 0.0015));
   }
   mapContext.restore();
-  const objects = [...floorObjects(), ...mosswoodDecorations.map((object) => ({ ...object, type: "decoration" }))]
-    .filter((object) => object.z >= mapPosition.z - 7)
+  const objects = [...floorObjects(), ...mosswoodMapDecorations, ...trailLandmarks()]
+    .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
     .sort((a, b) => b.z - a.z);
   objects.forEach((object) => {
+    if (object.type === "stop" || object.type === "rift") {
+      drawVisibleObjective(object, theme, () => {
+        if (object.type === "stop") drawStop(object);
+        else drawRift(object, theme);
+      });
+      return;
+    }
     mapContext.save();
-    mapContext.globalAlpha = objectiveOpacity(object);
-    if (object.type === "stop") drawStop(object);
-    else if (object.type === "rift") drawRift(object, theme);
+    if (object.type === "landmark") drawTrailLandmark(object, theme);
     else if (object.type === "decoration") drawMosswoodDecoration(object);
     else if (object.type === "tree") drawTree(object, theme);
     else if (object.type === "rock") drawRock(object, theme);
     else if (object.type === "crate") drawCrate(object);
     mapContext.restore();
   });
-  const objective = isGateEncounter()
-    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
-    : { type: "rift", x: 0, z: currentWorld().portalZ };
-  drawObjectiveBeacon(objective, theme);
   drawCreature();
 }
 
@@ -3080,6 +3568,16 @@ const newWorldScenes = {
     ],
     decorations: ["giant-tree", "hanging-vine", "waterfall", "ruin", "stone-statue", "gold-relic"],
   },
+  "sky-kingdom": {
+    palettes: [
+      ["#74cceb", "#d9eff6", "#92bad2", "#edfaff", "#fff3b6"],
+      ["#567fa7", "#a9c5d5", "#4b6786", "#dbeef2", "#f7e794"],
+      ["#6cb7ce", "#c5e8eb", "#6797ac", "#e7f7f5", "#bcf6ff"],
+      ["#e8c986", "#f7e6bf", "#bcb2a6", "#fff3d3", "#ffe286"],
+      ["#293f69", "#657a9d", "#33435e", "#d0e7f1", "#ffe99b"],
+    ],
+    decorations: ["sky-temple", "floating-ruin", "rainbow-fall", "lightning-tower", "cloud-garden", "sky-arch"],
+  },
 };
 
 function drawNewWorldDecoration(object, scene, theme) {
@@ -3093,7 +3591,40 @@ function drawNewWorldDecoration(object, scene, theme) {
   mapContext.lineCap = "round";
   mapContext.lineWidth = 0.045;
   mapContext.strokeStyle = theme.accent;
-  if (scene === "wildwood") {
+  if (scene === "sky-kingdom") {
+    mapContext.fillStyle = "#819bb2";
+    mapContext.beginPath(); mapContext.ellipse(0, -0.02, 0.75, 0.17, 0, 0, Math.PI * 2); mapContext.fill();
+    mapContext.fillStyle = "#e7f5ed";
+    mapContext.beginPath(); mapContext.ellipse(0, -0.15, 0.75, 0.19, 0, 0, Math.PI * 2); mapContext.fill();
+    if (kind === "rainbow-fall") {
+      for (const [index, color] of ["#ff9da8", "#ffcf87", "#fff2a1", "#b9efca", "#a8ddff"].entries()) {
+        mapContext.fillStyle = color; mapContext.globalAlpha = 0.65;
+        mapContext.fillRect(-0.3 + index * 0.12, -0.18, 0.13, 1.15);
+      }
+    } else if (kind === "lightning-tower") {
+      mapContext.fillStyle = "#8798b0"; mapContext.fillRect(-0.16, -1.6, 0.32, 1.45);
+      mapContext.fillStyle = "#e1c77a";
+      mapContext.beginPath(); mapContext.moveTo(0, -2); mapContext.lineTo(0.25, -1.6); mapContext.lineTo(0, -1.35); mapContext.lineTo(-0.25, -1.6); mapContext.closePath(); mapContext.fill();
+      mapContext.strokeStyle = "#fff2a8"; mapContext.beginPath(); mapContext.moveTo(0.04, -1.9); mapContext.lineTo(-0.08, -1.55); mapContext.lineTo(0.08, -1.6); mapContext.lineTo(-0.03, -1.3); mapContext.stroke();
+    } else if (kind === "cloud-garden") {
+      mapContext.fillStyle = "#a9dcb6";
+      for (const x of [-0.38, 0, 0.38]) {
+        mapContext.beginPath(); mapContext.arc(x, -0.37, 0.2, 0, Math.PI * 2); mapContext.fill();
+        mapContext.fillStyle = "#fff5c3"; mapContext.beginPath(); mapContext.arc(x, -0.53, 0.055, 0, Math.PI * 2); mapContext.fill();
+        mapContext.fillStyle = "#a9dcb6";
+      }
+    } else {
+      mapContext.fillStyle = "#e6e1d0";
+      mapContext.fillRect(-0.47, -1.05, 0.16, 0.9); mapContext.fillRect(0.31, -1.05, 0.16, 0.9);
+      mapContext.fillStyle = "#e2c77f";
+      if (kind === "sky-temple") {
+        mapContext.beginPath(); mapContext.moveTo(-0.65, -1.05); mapContext.lineTo(0, -1.52); mapContext.lineTo(0.65, -1.05); mapContext.closePath(); mapContext.fill();
+      } else {
+        mapContext.fillRect(-0.55, -1.14, 1.1, 0.12);
+      }
+      mapContext.fillStyle = "#fff2b0"; mapContext.beginPath(); mapContext.arc(0, -0.75, 0.1, 0, Math.PI * 2); mapContext.fill();
+    }
+  } else if (scene === "wildwood") {
     if (kind === "tree" || kind === "roots") {
       mapContext.fillStyle = "#294330";
       mapContext.beginPath();
@@ -3279,7 +3810,21 @@ function drawNewWorldGate(object, scene, theme) {
   for (const side of [-1, 1]) {
     const tip = p(side * 0.95, top + 0.45);
     const crest = p(side * 0.3, top + 0.1);
-    if (scene === "jungle-world" && object.number === 1) {
+    if (scene === "sky-kingdom" && object.number === 1) {
+      polygon([crest, p(side * 1.35, top + 0.7), p(side * 1.05, top + 0.1), p(side * 0.6, top - 0.15)], "#f0fbff", "#9acde5");
+      mapContext.strokeStyle = "#fff5bc";
+      mapContext.beginPath(); mapContext.moveTo(crest.x, crest.y); mapContext.quadraticCurveTo(tip.x, tip.y, p(side * 1.3, top + 0.25).x, p(side * 1.3, top + 0.25).y); mapContext.stroke();
+    } else if (scene === "sky-kingdom" && object.number === 2) {
+      mapContext.strokeStyle = "#ffe99b"; mapContext.lineWidth = Math.max(4, scale * 0.14);
+      mapContext.beginPath(); mapContext.moveTo(crest.x, crest.y); mapContext.quadraticCurveTo(tip.x, tip.y, p(side * 0.75, top + 0.9).x, p(side * 0.75, top + 0.9).y); mapContext.stroke();
+      polygon([p(side * 0.8, 0.6), p(side * 1.02, 1.05), p(side * 1.2, 0.6), p(side * 1.02, 0.3)], "#b9f5ff", "#fff5b3");
+    } else if (scene === "sky-kingdom" && object.number === 3) {
+      mapContext.strokeStyle = "#c4f8ff"; mapContext.lineWidth = Math.max(4, scale * 0.12);
+      mapContext.beginPath(); mapContext.moveTo(p(side * 0.88, 0).x, p(side * 0.88, 0).y);
+      mapContext.bezierCurveTo(p(side * 1.25, 0.55).x, p(side * 1.25, 0.55).y, p(side * 0.43, 0.95).x, p(side * 0.43, 0.95).y, tip.x, tip.y); mapContext.stroke();
+    } else if (scene === "sky-kingdom" && object.number === 4) {
+      polygon([p(side * 0.5, 0.15), p(side * 1.1, 0.35), p(side * 0.87, 0.8), p(side * 0.95, 1.3), p(side * 0.52, 0.95)], "#ffd477", "#fff6bf");
+    } else if (scene === "jungle-world" && object.number === 1) {
       mapContext.strokeStyle = "#65834a";
       mapContext.lineWidth = Math.max(4, scale * 0.13);
       mapContext.beginPath(); mapContext.moveTo(crest.x, crest.y);
@@ -3359,6 +3904,25 @@ function drawNewWorldGate(object, scene, theme) {
     mapContext.beginPath(); mapContext.arc(mark.x, mark.y, Math.max(1.5, scale * 0.04), 0, Math.PI * 2);
     mapContext.fillStyle = theme.accent; mapContext.fill();
   }
+  if (scene === "sky-kingdom" && object.number === 1) {
+    for (const side of [-1, 1]) {
+      const cloud = p(side * 0.72, 0.25);
+      mapContext.fillStyle = "#f4ffff";
+      for (const offset of [-0.12, 0, 0.12]) {
+        mapContext.beginPath(); mapContext.arc(cloud.x + scale * offset, cloud.y, Math.max(2, scale * 0.13), 0, Math.PI * 2); mapContext.fill();
+      }
+    }
+  }
+  if (scene === "sky-kingdom" && object.number === 4) {
+    const sun = p(0, top + 0.48);
+    mapContext.fillStyle = "#fff4b1"; mapContext.strokeStyle = "#fff4b1";
+    mapContext.beginPath(); mapContext.arc(sun.x, sun.y, Math.max(3, scale * 0.14), 0, Math.PI * 2); mapContext.fill();
+    for (let ray = 0; ray < 8; ray += 1) {
+      const angle = ray * Math.PI / 4;
+      mapContext.beginPath(); mapContext.moveTo(sun.x + Math.cos(angle) * scale * 0.2, sun.y + Math.sin(angle) * scale * 0.2);
+      mapContext.lineTo(sun.x + Math.cos(angle) * scale * 0.3, sun.y + Math.sin(angle) * scale * 0.3); mapContext.stroke();
+    }
+  }
   if (scene === "wildwood" && object.number === 3) {
     const moon = p(0, top + 0.45);
     mapContext.fillStyle = "#e7f7d0"; mapContext.beginPath();
@@ -3379,9 +3943,9 @@ function drawNewWorldGate(object, scene, theme) {
 function drawNewWorldRift(object, theme) {
   const base = projectWorld(object.x, 0, object.z);
   const open = isWorldFinalBoss();
-  const jungleFinal = currentWorld().id === "jungle-world";
-  const height = base.scale * (open ? (jungleFinal ? 9.4 : 7.5) : 3.2);
-  const width = base.scale * (open ? (jungleFinal ? 5.2 : 3.7) : 1.4);
+  const world = currentWorld().id;
+  const height = base.scale * (open ? (world === "sky-kingdom" ? 11 : world === "jungle-world" ? 9.4 : 7.5) : 3.2);
+  const width = base.scale * (open ? (world === "sky-kingdom" ? 6 : world === "jungle-world" ? 5.2 : 3.7) : 1.4);
   const centerY = base.y - height / 2;
   mapContext.save();
   mapContext.shadowColor = theme.accent;
@@ -3392,8 +3956,18 @@ function drawNewWorldRift(object, theme) {
   mapContext.beginPath(); mapContext.ellipse(base.x, centerY, width, height / 2, 0, 0, Math.PI * 2);
   mapContext.fill(); mapContext.stroke();
   mapContext.shadowBlur = 0;
-  const world = currentWorld().id;
-  if (world === "jungle-world" && open) {
+  if (world === "sky-kingdom" && open) {
+    for (let ring = 0; ring < 3; ring += 1) {
+      mapContext.strokeStyle = ring === 1 ? "#fff3a8" : "#b7f4ff";
+      mapContext.lineWidth = Math.max(2, base.scale * 0.1);
+      mapContext.beginPath(); mapContext.ellipse(base.x, centerY, width * (0.32 + ring * 0.18), height * (0.16 + ring * 0.1), -0.3, 0, Math.PI * 2); mapContext.stroke();
+    }
+    for (const side of [-1, 1]) {
+      polygon([{ x: base.x + side * width * 0.8, y: base.y }, { x: base.x + side * width * 1.12, y: base.y - height * 0.14 }, { x: base.x + side * width, y: centerY - height * 0.3 }, { x: base.x + side * width * 0.72, y: centerY - height * 0.2 }], "#b9c9d2", "#fff1a3");
+      mapContext.strokeStyle = "#fff4a8"; mapContext.lineWidth = Math.max(2, base.scale * 0.09);
+      mapContext.beginPath(); mapContext.moveTo(base.x + side * width * 0.8, centerY - height * 0.4); mapContext.lineTo(base.x + side * width * 0.55, centerY); mapContext.lineTo(base.x + side * width * 0.72, centerY); mapContext.lineTo(base.x + side * width * 0.4, centerY + height * 0.35); mapContext.stroke();
+    }
+  } else if (world === "jungle-world" && open) {
     mapContext.strokeStyle = "#d6b649";
     mapContext.lineWidth = Math.max(5, base.scale * 0.22);
     mapContext.beginPath();
@@ -3512,19 +4086,10 @@ function drawJungleAtmosphere(theme) {
 function drawJungleGround(theme) {
   const nearZ = mapPosition.z - 8;
   const farZ = mapPosition.z + 30;
-  polygon([
-    projectWorld(-4, 0, nearZ),
-    projectWorld(4, 0, nearZ),
-    projectWorld(4, 0, farZ),
-    projectWorld(-4, 0, farZ),
-  ], theme.ground);
-  for (let z = nearZ; z < farZ; z += 2.5) {
-    polygon([
-      projectWorld(-1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z),
-      projectWorld(1.55, 0.018, z + 2.5),
-      projectWorld(-1.55, 0.018, z + 2.5),
-    ], Math.floor(z / 2.5) % 2 ? "#52734c" : "#466844");
+  polygon(trailBand(-4, 4, nearZ, farZ), theme.ground);
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.018),
+      Math.floor(z / 2.5) % 2 ? "#52734c" : "#466844");
   }
   mapContext.save();
   mapContext.globalAlpha = 0.32;
@@ -3538,6 +4103,51 @@ function drawJungleGround(theme) {
     mapContext.quadraticCurveTo(mapWidth / 2, (start.y + end.y) / 2, end.x, end.y); mapContext.stroke();
   }
   mapContext.restore();
+  drawTrailEdges(nearZ, farZ);
+}
+
+function drawSkyAtmosphere(theme) {
+  const time = reducedMotion.matches ? 0 : performance.now() * 0.00005;
+  mapContext.save();
+  const sun = mapContext.createRadialGradient(mapWidth * 0.74, mapHeight * 0.14, 0, mapWidth * 0.74, mapHeight * 0.14, mapWidth * 0.3);
+  sun.addColorStop(0, "rgba(255,250,203,.9)"); sun.addColorStop(1, "rgba(255,239,188,0)");
+  mapContext.fillStyle = sun; mapContext.fillRect(0, 0, mapWidth, mapHeight * 0.7);
+  for (let i = 0; i < 6; i += 1) {
+    const x = mapWidth * ((i * 0.22 + 0.07 + time * 0.03) % 1.25 - 0.1);
+    const y = mapHeight * (0.18 + (i % 3) * 0.1);
+    const w = mapWidth * (0.09 + (i % 2) * 0.025);
+    mapContext.fillStyle = "#688eaa"; mapContext.globalAlpha = 0.65;
+    mapContext.beginPath(); mapContext.moveTo(x - w, y); mapContext.lineTo(x + w, y); mapContext.lineTo(x + w * 0.35, y + w * 0.6); mapContext.lineTo(x, y + w * 0.85); mapContext.lineTo(x - w * 0.45, y + w * 0.5); mapContext.closePath(); mapContext.fill();
+    mapContext.fillStyle = "#f4f9e9"; mapContext.globalAlpha = 0.85;
+    mapContext.beginPath(); mapContext.ellipse(x, y, w, w * 0.2, 0, 0, Math.PI * 2); mapContext.fill();
+    mapContext.fillStyle = "#f5e5bb"; mapContext.fillRect(x - w * 0.4, y - w * 0.45, w * 0.1, w * 0.4); mapContext.fillRect(x + w * 0.3, y - w * 0.45, w * 0.1, w * 0.4);
+    mapContext.fillStyle = "#e8c87c"; mapContext.beginPath(); mapContext.moveTo(x - w * 0.52, y - w * 0.45); mapContext.lineTo(x, y - w * 0.8); mapContext.lineTo(x + w * 0.52, y - w * 0.45); mapContext.closePath(); mapContext.fill();
+    if (i === 1 || i === 4) {
+      for (const [band, color] of ["#ffb0b2", "#ffe4a3", "#c4f6e2", "#a9eaff"].entries()) {
+        mapContext.fillStyle = color; mapContext.globalAlpha = 0.35;
+        mapContext.fillRect(x - w * 0.25 + band * w * 0.12, y + w * 0.1, w * 0.13, mapHeight * 0.35);
+      }
+    }
+  }
+  mapContext.globalAlpha = 0.55;
+  mapContext.fillStyle = "#496d87";
+  for (const [x, y] of [[0.18, 0.13], [0.84, 0.28]]) {
+    mapContext.beginPath(); mapContext.ellipse(mapWidth * x, mapHeight * y, mapWidth * 0.035, mapHeight * 0.012, 0, 0, Math.PI * 2); mapContext.fill();
+    mapContext.fillRect(mapWidth * (x - 0.012), mapHeight * (y + 0.014), mapWidth * 0.024, mapHeight * 0.008);
+  }
+  mapContext.restore();
+}
+
+function drawSkyGround(theme) {
+  const nearZ = mapPosition.z - 8;
+  const farZ = mapPosition.z + 30;
+  polygon(trailBand(-2.05, 2.05, nearZ, farZ), "#b0d7e2");
+  polygon(trailBand(-1.75, 1.75, nearZ, farZ, 0.01), "#e8f7f4");
+  for (let z = Math.floor(nearZ / 1.25) * 1.25; z < farZ; z += 1.25) {
+    polygon(trailBand(-1.55, 1.55, z, z + 1.25, 0.018),
+      Math.floor(z / 2.5) % 2 ? theme.path : "#d4ebed");
+  }
+  drawTrailEdges(nearZ, farZ);
 }
 
 function drawNewWorldMap() {
@@ -3549,6 +4159,7 @@ function drawNewWorldMap() {
   sky.addColorStop(0, theme.sky); sky.addColorStop(0.45, theme.hill); sky.addColorStop(1, theme.ground);
   mapContext.fillStyle = sky; mapContext.fillRect(0, 0, mapWidth, mapHeight);
   if (sceneId === "jungle-world") drawJungleAtmosphere(theme);
+  if (sceneId === "sky-kingdom") drawSkyAtmosphere(theme);
   if (sceneId === "arctic-realm") {
     mapContext.save(); mapContext.globalAlpha = 0.25; mapContext.strokeStyle = "#97ffe3"; mapContext.lineWidth = mapHeight * 0.06;
     mapContext.beginPath(); mapContext.moveTo(0, mapHeight * 0.16);
@@ -3556,21 +4167,26 @@ function drawNewWorldMap() {
     mapContext.stroke(); mapContext.restore();
   }
   if (sceneId === "jungle-world") drawJungleGround(theme);
+  else if (sceneId === "sky-kingdom") drawSkyGround(theme);
   else drawAquaGround(theme);
   const decorations = [];
-  for (let i = 0; i < 14; i += 1) {
-    decorations.push({ type: "decoration", kind: scene.decorations[i % scene.decorations.length], x: i % 2 ? 2.9 : -2.9, z: 2.4 + i * 1.4 });
+  for (let i = 0; i < 28; i += 1) {
+    decorations.push({ type: "decoration", kind: scene.decorations[i % scene.decorations.length], x: i % 2 ? 2.9 : -2.9, z: expandTrailZ(2.4 + i * 0.7) });
   }
-  const objects = [...floorObjects(), ...decorations]
-    .filter((object) => object.z >= mapPosition.z - 7)
+  const objects = [...floorObjects(), ...decorations, ...trailLandmarks()]
+    .filter((object) => object.z >= mapPosition.z - 7 && object.z <= mapPosition.z + 35)
     .sort((a, b) => b.z - a.z);
   for (const object of objects) {
-    mapContext.save();
-    if (object.type !== "decoration") mapContext.globalAlpha = objectiveOpacity(object);
-    if (object.type === "stop") drawNewWorldGate(object, sceneId, theme);
-    else if (object.type === "rift") drawNewWorldRift(object, theme);
-    else drawNewWorldDecoration(object, sceneId, theme);
-    mapContext.restore();
+    if (object.type === "stop" || object.type === "rift") {
+      drawVisibleObjective(object, theme, () => {
+        if (object.type === "stop") drawNewWorldGate(object, sceneId, theme);
+        else drawNewWorldRift(object, theme);
+      });
+    } else if (object.type === "landmark") {
+      drawTrailLandmark(object, theme);
+    } else {
+      drawNewWorldDecoration(object, sceneId, theme);
+    }
   }
   const time = reducedMotion.matches ? 0 : performance.now() * 0.00015;
   mapContext.save(); mapContext.fillStyle = theme.accent; mapContext.globalAlpha = 0.65;
@@ -3581,10 +4197,6 @@ function drawNewWorldMap() {
     mapContext.beginPath(); mapContext.arc(x, y, sceneId === "wildwood" ? 2 : 1.5, 0, Math.PI * 2); mapContext.fill();
   }
   mapContext.restore();
-  const objective = isGateEncounter()
-    ? { type: "stop", x: 0, z: currentWorld().stopPositions[state.worldEncounter], number: state.worldEncounter + 1 }
-    : { type: "rift", x: 0, z: currentWorld().portalZ };
-  drawObjectiveBeacon(objective, theme);
   drawCreature();
 }
 
@@ -3651,7 +4263,30 @@ function updateBattlefieldMovement(elapsed) {
   positionBattleActors();
 }
 
+function mapObstacleAlong(fromX, fromZ, toX, toZ, objects) {
+  const dx = toX - fromX;
+  const dz = toZ - fromZ;
+  const distanceSquared = dx * dx + dz * dz;
+  return objects.some((object) => {
+    if (object.type !== "tree" && object.type !== "rock" && object.type !== "crate") return false;
+    const radius = object.type === "tree" ? burningTreeRadius : obstacleRadius;
+    const projection = distanceSquared
+      ? Math.max(0, Math.min(1, ((object.x - fromX) * dx + (object.z - fromZ) * dz) / distanceSquared))
+      : 0;
+    return Math.hypot(fromX + projection * dx - object.x, fromZ + projection * dz - object.z) < radius;
+  });
+}
+
+function mapObstacleAt(x, z, objects) {
+  return mapObstacleAlong(x, z, x, z, objects);
+}
+
 function updateMapMovement(timestamp) {
+  if (gameplayPaused) {
+    lastMapFrame = timestamp;
+    requestAnimationFrame(updateMapMovement);
+    return;
+  }
   const elapsed = lastMapFrame ? Math.min((timestamp - lastMapFrame) / 1000, 0.05) : 0;
   lastMapFrame = timestamp;
   if (state.exploring && !state.gameOver && !state.transitionActive && !state.introActive) {
@@ -3669,22 +4304,33 @@ function updateMapMovement(timestamp) {
       mapFacing.x = moveX;
       mapFacing.z = moveZ;
       const step = 4.2 * elapsed;
-      const nextX = Math.max(-2.8, Math.min(2.8, mapPosition.x + moveX * step));
-      const nextZ = Math.max(0.7, Math.min(22.5, mapPosition.z + moveZ * step));
+      let nextX = Math.max(-2.8, Math.min(2.8, mapPosition.x + moveX * step));
+      const nextZ = Math.max(0.7, Math.min(currentWorld().portalZ + 1, mapPosition.z + moveZ * step));
       const objects = floorObjects();
+      if (moveZ > 0 && Math.abs(moveX) <= moveZ * 0.04 && !mapObstacleAt(nextX, nextZ, objects)) {
+        const drift = Math.min(Math.abs(nextX), (nextZ - mapPosition.z) * 0.2);
+        const assistedX = nextX - Math.sign(nextX) * drift;
+        if (!mapObstacleAlong(mapPosition.x, mapPosition.z, assistedX, nextZ, objects)) {
+          nextX = assistedX;
+        }
+      }
       const hitBurningTree = objects.some((object) => object.type === "tree"
-        && Math.hypot(nextX - object.x, nextZ - object.z) < 0.62);
+        && Math.hypot(nextX - object.x, nextZ - object.z) < burningTreeRadius);
       if (hitBurningTree) {
         burnCharacter();
-      }
-      const collision = objects.some((object) => {
-        if (object.type === "rift" || object.type === "stop") return false;
-        const radius = object.type === "tree" ? 0.62 : 0.48;
-        return Math.hypot(nextX - object.x, nextZ - object.z) < radius;
-      });
-      if (!hitBurningTree && !collision) {
+      } else if (!mapObstacleAt(nextX, nextZ, objects)) {
         mapPosition.x = nextX;
         mapPosition.z = nextZ;
+      } else {
+        const candidates = Math.abs(moveZ) >= Math.abs(moveX)
+          ? [{ x: mapPosition.x, z: nextZ }, { x: nextX, z: mapPosition.z }]
+          : [{ x: nextX, z: mapPosition.z }, { x: mapPosition.x, z: nextZ }];
+        const slide = candidates.find((candidate) =>
+          !mapObstacleAt(candidate.x, candidate.z, objects));
+        if (slide) {
+          mapPosition.x = slide.x;
+          mapPosition.z = slide.z;
+        }
       }
       walkTime += elapsed;
       const nextStop = isGateEncounter()
@@ -3697,6 +4343,11 @@ function updateMapMovement(timestamp) {
       walkTime = 0;
     }
   }
+  if (state.exploring) {
+    const follow = reducedMotion.matches ? 1 : 1 - Math.exp(-12 * elapsed);
+    mapCamera.x += (mapPosition.x - mapCamera.x) * follow;
+    mapCamera.z += (mapPosition.z - mapCamera.z) * follow;
+  }
   updateBattlefieldMovement(elapsed);
   drawMap();
   requestAnimationFrame(updateMapMovement);
@@ -3704,7 +4355,8 @@ function updateMapMovement(timestamp) {
 
 function updateJoystick(event, joystick, thumb, input) {
   const bounds = joystick.getBoundingClientRect();
-  const radius = bounds.width * 0.34;
+  const exploration = input === mapInput;
+  const radius = bounds.width * (exploration ? 0.42 : 0.34);
   const dx = event.clientX - (bounds.left + bounds.width / 2);
   const dy = event.clientY - (bounds.top + bounds.height / 2);
   const distance = Math.hypot(dx, dy);
@@ -3713,6 +4365,14 @@ function updateJoystick(event, joystick, thumb, input) {
   const y = dy * scale;
   input.x = x / radius;
   input.y = y / radius;
+  if (exploration) {
+    const magnitude = Math.hypot(input.x, input.y);
+    const adjusted = Math.max(0, (magnitude - 0.08) / 0.92);
+    const strength = adjusted * (0.65 + 0.35 * adjusted);
+    const factor = magnitude ? strength / magnitude : 0;
+    input.x *= factor;
+    input.y *= factor;
+  }
   thumb.style.transform = `translate(${x}px, ${y}px)`;
 }
 
@@ -3725,7 +4385,7 @@ function animate(element, className, duration = 300) {
   if (hitbox) void hitbox.offsetWidth;
   element.classList.add(className);
   if (hitbox) hitbox.classList.add(className);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId === combatSession) {
       element.classList.remove(className);
       if (hitbox) hitbox.classList.remove(className);
@@ -3743,7 +4403,7 @@ function showImpact(element, kind) {
     burst.appendChild(piece);
   }
   element.appendChild(burst);
-  setTimeout(() => burst.remove(), 520);
+  gameSetTimeout(() => burst.remove(), 520);
 }
 
 function clearAquaticEffects() {
@@ -3770,7 +4430,7 @@ function flashArena(kind) {
   els.arena.classList.remove(...flashes);
   void els.arena.offsetWidth;
   els.arena.classList.add(kind);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId === combatSession) els.arena.classList.remove(kind);
   }, kind === "impact-victory" ? 560 : 280);
 }
@@ -3782,7 +4442,7 @@ function shakeArena(intensity) {
   els.arena.classList.remove(...classes);
   void els.arena.offsetWidth;
   els.arena.classList.add(className);
-  setTimeout(() => els.arena.classList.remove(className), durations[intensity]);
+  gameSetTimeout(() => els.arena.classList.remove(className), durations[intensity]);
 }
 
 const arenaPositions = new WeakMap();
@@ -3862,9 +4522,9 @@ function showPoisonBreak(x, y, sessionId = combatSession) {
 
     ticks += 1;
     if (ticks >= cloudDurationSeconds) burst.remove();
-    else setTimeout(poisonTick, 1000);
+    else gameSetTimeout(poisonTick, 1000);
   };
-  setTimeout(poisonTick, 1000);
+  gameSetTimeout(poisonTick, 1000);
 }
 
 function throwPoisonBottle(onBreak, sessionId = combatSession) {
@@ -3888,11 +4548,11 @@ function throwPoisonBottle(onBreak, sessionId = combatSession) {
   bottle.style.setProperty("--flight-y", `${end.y - start.y}px`);
   els.arena.appendChild(bottle);
   trackArenaPosition(bottle, start, false, end);
-  requestAnimationFrame(() => {
+  gameRequestAnimationFrame(() => {
     if (isActiveCombatSession(sessionId)) bottle.classList.add("flying");
   });
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     bottle.remove();
     if (!isActiveCombatSession(sessionId)) return;
     showPoisonBreak(end.x, end.y, sessionId);
@@ -3965,7 +4625,7 @@ function strikeLightning() {
   addBolt(mainPoints);
   addBolt(branchPoints);
   els.arena.appendChild(svg);
-  setTimeout(() => svg.remove(), 420);
+  gameSetTimeout(() => svg.remove(), 420);
 }
 
 function showFloatingText(text, color = "#fff") {
@@ -3994,6 +4654,9 @@ function resetScientistPhase() {
   els.enemy.classList.remove("scientist-phase-two");
   els.enemy.classList.remove("mosasaurus-phase-two");
   els.enemy.classList.remove("new-boss-phase-two");
+  els.enemy.classList.remove("yeti-frost-rage");
+  els.arena.classList.remove("yeti-frost-rage");
+  els.arena.classList.remove("storm-awakens");
   els.scientistPhaseAlert.classList.remove("visible");
   els.scientistPhaseAlert.setAttribute("aria-hidden", "true");
   els.bossPhaseAlert.classList.remove("visible");
@@ -4013,7 +4676,7 @@ function triggerScientistPhaseTwo(sessionId) {
   els.enemy.classList.add("scientist-phase-two");
   els.scientistPhaseAlert.classList.add("visible");
   els.scientistPhaseAlert.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.scientistPhaseAlert.classList.remove("visible");
     els.scientistPhaseAlert.setAttribute("aria-hidden", "true");
@@ -4034,7 +4697,7 @@ function triggerMosasaurusPhaseTwo(sessionId) {
   els.bossPhaseAlert.textContent = "ABYSSAL PHASE II";
   els.bossPhaseAlert.classList.add("visible");
   els.bossPhaseAlert.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.bossPhaseAlert.classList.remove("visible");
     els.bossPhaseAlert.setAttribute("aria-hidden", "true");
@@ -4049,16 +4712,34 @@ function triggerNewBossPhaseTwo(sessionId) {
   state.newBossPhaseTwo = true;
   newBossAttackCount = 0;
   els.enemy.classList.add("new-boss-phase-two");
+  if (style === "titan-of-the-storm") els.arena.classList.add("storm-awakens");
   const phaseNames = {
     "giant-squid": "TENTACLE STRIKE PHASE",
     "great-white-shark": "FEEDING FRENZY",
     "ice-dragon": "FROST STORM",
     "ancient-sloth-king": "JUNGLE FURY",
+    "titan-of-the-storm": "THE STORM AWAKENS",
   };
   els.bossPhaseAlert.textContent = phaseNames[style] || `${currentWorld().name} PHASE II`;
   els.bossPhaseAlert.classList.add("visible");
   els.bossPhaseAlert.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
+    if (sessionId !== combatSession) return;
+    els.bossPhaseAlert.classList.remove("visible");
+    els.bossPhaseAlert.setAttribute("aria-hidden", "true");
+  }, 1600);
+}
+
+function triggerYetiFrostRage(sessionId) {
+  if (!isActiveCombatSession(sessionId) || currentBossStyle() !== "yeti"
+      || els.enemy.classList.contains("yeti-frost-rage")
+      || state.enemyHp <= 0 || state.enemyHp >= state.enemyMaxHp / 2) return;
+  els.enemy.classList.add("yeti-frost-rage");
+  els.arena.classList.add("yeti-frost-rage");
+  els.bossPhaseAlert.textContent = "FROST RAGE";
+  els.bossPhaseAlert.classList.add("visible");
+  els.bossPhaseAlert.setAttribute("aria-hidden", "false");
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.bossPhaseAlert.classList.remove("visible");
     els.bossPhaseAlert.setAttribute("aria-hidden", "true");
@@ -4069,6 +4750,7 @@ function resolveEnemyAttack(poisoned = false, bitten = false, damageMultiplier =
   const enemyDamage = Math.max(4, Math.ceil(6 + state.enemyLevel * 1.5 - state.defense));
   const scaledDamage = Math.ceil(enemyDamage * damageMultiplier);
   const damage = state.blocking ? Math.ceil(scaledDamage * 0.25) : scaledDamage;
+  window.gameAudio.playEffect(state.blocking ? "guard" : "hit");
   state.playerHp = Math.max(0, state.playerHp - damage);
   animate(els.player, poisoned ? "poison-hit" : "hit", 340);
   if (!bitten) animate(els.enemy, "attack");
@@ -4097,7 +4779,7 @@ function showMissileExplosion(x, y) {
   explosion.style.left = `${x}px`;
   explosion.style.top = `${y}px`;
   els.arena.appendChild(explosion);
-  setTimeout(() => explosion.remove(), 650);
+  gameSetTimeout(() => explosion.remove(), 650);
 }
 
 function rushCobra(onBite, sessionId = combatSession) {
@@ -4108,24 +4790,24 @@ function rushCobra(onBite, sessionId = combatSession) {
   els.enemy.parentElement.classList.add("cobra-lunging");
   els.enemy.classList.add("cobra-rushing");
 
-  requestAnimationFrame(() => {
+  gameRequestAnimationFrame(() => {
     if (!isActiveCombatSession(sessionId)) return;
     els.enemy.style.left = `${targetLeft}px`;
     els.enemy.style.top = `${targetTop}px`;
   });
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     animate(els.enemy, "cobra-bite", 360);
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (isActiveCombatSession(sessionId)) onBite();
     }, 150);
   }, 300);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     els.enemy.style.left = `${startLeft}px`;
     els.enemy.style.top = `${startTop}px`;
   }, 680);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.enemy.classList.remove("cobra-rushing");
     els.enemy.parentElement.classList.remove("cobra-lunging");
@@ -4148,7 +4830,7 @@ function missileBarrage(sessionId = combatSession) {
   const warning = addArenaMarker("missile-warning", target.x, target.y, radius * 2, radius * 2, target);
   animate(els.enemy, "attack");
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       warning.remove();
       return;
@@ -4232,9 +4914,9 @@ function spawnVenomPool(sessionId, point, radius) {
     }
     ticks += 1;
     if (ticks >= 3) pool.remove();
-    else setTimeout(tick, 1000);
+    else gameSetTimeout(tick, 1000);
   };
-  setTimeout(tick, 1000);
+  gameSetTimeout(tick, 1000);
 }
 
 function performNewBossAttack(sessionId, attack, onComplete = null) {
@@ -4265,7 +4947,7 @@ function performNewBossAttack(sessionId, attack, onComplete = null) {
     )));
   }
   showFloatingText(attack.warningName || attack.name, "#fff1bd");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId) || !markers[0].isConnected) {
       markers.forEach((marker) => marker.remove());
       return;
@@ -4274,7 +4956,7 @@ function performNewBossAttack(sessionId, attack, onComplete = null) {
     if (style === "rattlesnake") els.enemy.classList.remove("boss-rattling");
     markers.forEach((marker) => marker.classList.add("impact"));
     animate(els.enemy, "attack", 360);
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId) || !markers[0].isConnected) {
         markers.forEach((marker) => marker.remove());
         return;
@@ -4317,7 +4999,7 @@ function clownKingBubbleBurst(sessionId) {
     return marker;
   });
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       markers.forEach((marker) => marker.remove());
       return;
@@ -4327,23 +5009,23 @@ function clownKingBubbleBurst(sessionId) {
     const resolveResponse = (hit) => {
       if (responseResolved) return;
       responseResolved = true;
-      clearInterval(monitorId);
-      clearTimeout(expiryId);
+      gameClearTimer(monitorId);
+      gameClearTimer(expiryId);
       markers.forEach((marker) => marker.remove());
       if (hit) resolveEnemyAttack(false, false, 1, "BUBBLE BURST");
       else finishEnemyResponse(sessionId, "BUBBLE BURST DODGED");
     };
-    const monitorId = setInterval(() => {
+    const monitorId = gameSetInterval(() => {
       if (!isActiveCombatSession(sessionId)) {
         responseResolved = true;
-        clearInterval(monitorId);
-        clearTimeout(expiryId);
+        gameClearTimer(monitorId);
+        gameClearTimer(expiryId);
         markers.forEach((marker) => marker.remove());
         return;
       }
       if (playerInsideAnyTarget(targets)) resolveResponse(true);
     }, 70);
-    const expiryId = setTimeout(() => resolveResponse(false), 1700);
+    const expiryId = gameSetTimeout(() => resolveResponse(false), 1700);
   }, 720);
 }
 
@@ -4355,7 +5037,7 @@ function squidInkCloud(sessionId) {
   const patch = addArenaMarker("ink-patch", x, y, 190, 132);
   patch.classList.add("warning");
   animate(els.enemy, "throw-poison", 460);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       patch.remove();
       return;
@@ -4368,7 +5050,7 @@ function squidInkCloud(sessionId) {
     els.arena.classList.add("ink-clouded");
     if (hit) resolveEnemyAttack(false, false, 1, "INK CLOUD");
     else finishEnemyResponse(sessionId, "INK CLOUD DODGED");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       patch.remove();
       if (sessionId === combatSession) els.arena.classList.remove("ink-clouded");
     }, 2600);
@@ -4392,14 +5074,14 @@ function sharkCharge(sessionId, mosasaurus = false) {
   );
   animate(els.enemy, "attack", 420);
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       indicator.remove();
       return;
     }
     els.enemy.classList.add("shark-charging");
     els.enemy.style.left = `${-els.enemy.offsetWidth}px`;
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) {
         indicator.remove();
         return;
@@ -4429,13 +5111,13 @@ function krakenTentacleSlam(sessionId) {
   ];
   const markers = targets.map((target) =>
     addArenaMarker("kraken-slam-mark", target.x, target.y, target.radius * 2, target.radius * 2, target));
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       markers.forEach((marker) => marker.remove());
       return;
     }
     markers.forEach((marker) => marker.classList.add("impact"));
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       const hit = playerInsideAnyTarget(targets);
       markers.forEach((marker) => marker.remove());
@@ -4451,13 +5133,13 @@ function mosasaurusTailSweep(sessionId) {
   const laneHeight = Math.max(78, arenaRect.height * 0.19);
   const laneY = Math.max(laneHeight / 2, Math.min(arenaRect.height - laneHeight / 2, player.y));
   const marker = addArenaMarker("mosasaurus-sweep-mark", arenaRect.width / 2, laneY, arenaRect.width, laneHeight, { x: arenaRect.width / 2, y: laneY }, true);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) {
       marker.remove();
       return;
     }
     marker.classList.add("impact");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       const currentPlayer = playerArenaPoint();
       const hit = Math.abs(currentPlayer.y - arenaPositions.get(marker).point.y) <= laneHeight / 2 + els.player.offsetHeight * 0.2;
@@ -4474,7 +5156,7 @@ function enemyTurn() {
   const slothFury = currentBossStyle() === "ancient-sloth-king" && state.newBossPhaseTwo;
   const windupDuration = slothFury ? 220 : 430;
   animate(els.enemy, "windup", windupDuration);
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     if (enemyStyles[state.floor - 1] === "robot" && Math.random() < 0.4) {
       shakeArena("medium");
@@ -4513,7 +5195,7 @@ function enemyTurn() {
       shakeArena("medium");
       if (usePhaseAttack && aquaStyle === "great-white-shark") {
         performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle], () => {
-          setTimeout(() => {
+          gameSetTimeout(() => {
             if (isActiveCombatSession(sessionId)) performNewBossAttack(sessionId, aquaPhaseAttacks[aquaStyle]);
           }, 220);
         });
@@ -4576,6 +5258,7 @@ function performAttack() {
     critical = true;
   }
 
+  window.gameAudio.playEffect(critical ? "critical" : "hit");
   state.enemyHp = Math.max(0, state.enemyHp - damage);
   animate(els.player, "attack");
   animate(els.enemy, "hit", 340);
@@ -4589,9 +5272,10 @@ function performAttack() {
   triggerScientistPhaseTwo(sessionId);
   triggerMosasaurusPhaseTwo(sessionId);
   triggerNewBossPhaseTwo(sessionId);
+  triggerYetiFrostRage(sessionId);
 
   if (state.enemyHp <= 0) {
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (isActiveCombatSession(sessionId)) winFight(sessionId);
     }, 420);
   } else {
@@ -4601,6 +5285,7 @@ function performAttack() {
 
 function block() {
   if (state.busy || state.gameOver) return;
+  window.gameAudio.playEffect("guard");
   state.busy = true;
   state.blocking = true;
   setControlsDisabled(true);
@@ -4611,6 +5296,7 @@ function block() {
 
 function useAbility() {
   if (state.busy || state.gameOver || state.abilityCooldown > 0) return;
+  window.gameAudio.playEffect("lightning");
   const sessionId = combatSession;
   state.busy = true;
   setControlsDisabled(true);
@@ -4631,12 +5317,13 @@ function useAbility() {
   triggerScientistPhaseTwo(sessionId);
   triggerMosasaurusPhaseTwo(sessionId);
   triggerNewBossPhaseTwo(sessionId);
+  triggerYetiFrostRage(sessionId);
 
   els.cooldown.textContent = state.abilityCooldown;
   els.cooldown.classList.add("active");
 
   if (state.enemyHp <= 0) {
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (isActiveCombatSession(sessionId)) winFight(sessionId);
     }, 420);
   } else {
@@ -4657,6 +5344,7 @@ function cooldownTick() {
 
 function winFight(sessionId = combatSession) {
   if (!isActiveCombatSession(sessionId) || rewardedCombatSession === sessionId) return;
+  window.gameAudio.playEffect("victory");
   rewardedCombatSession = sessionId;
   state.busy = true;
   state.introActive = true;
@@ -4675,6 +5363,8 @@ function winFight(sessionId = combatSession) {
   const worldBonus = isWorldFinalBoss() ? currentWorld().completionCoinBonus : 0;
   const coinsEarned = bossCoinRewards[bossIndex] + worldBonus;
   const gift = bossIndex === 4 && !profile.clownGiftClaimed && !profile.owned.includes("clown-fish");
+  const bossAura = isWorldFinalBoss() ? auras[state.worldIndex] : null;
+  const unlockedAura = bossAura && !profile.unlockedAuras.includes(bossAura.id) ? bossAura : null;
   const nextProfile = {
     ...profile,
     coins: profile.coins + coinsEarned,
@@ -4684,11 +5374,13 @@ function winFight(sessionId = combatSession) {
     arcticUnlocked: profile.arcticUnlocked || bossIndex === 14,
     desertUnlocked: profile.desertUnlocked || bossIndex === 19,
     jungleUnlocked: profile.jungleUnlocked || bossIndex === 24,
+    skyUnlocked: profile.skyUnlocked || bossIndex === 29,
     clownGiftClaimed: profile.clownGiftClaimed || bossIndex === 4,
+    unlockedAuras: unlockedAura ? [...profile.unlockedAuras, unlockedAura.id] : [...profile.unlockedAuras],
   };
   pendingReward = {
     xp: xpGain, coins: coinsEarned, worldBonus, boss: enemyNames[bossIndex],
-    gift, nextProfile, saved: false,
+    gift, unlockedAura, nextProfile, saved: false,
   };
   pendingReward.saved = saveProfile(nextProfile);
   showFloatingText(
@@ -4696,7 +5388,7 @@ function winFight(sessionId = combatSession) {
     "#ffc857",
   );
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     openVictoryModal();
   }, 650);
@@ -4718,6 +5410,7 @@ function openVictoryModal() {
   document.querySelector("#victoryWorldBonusRow").hidden = !pendingReward.worldBonus;
   document.querySelector("#victoryWorldBonus").textContent = `+${pendingReward.worldBonus}`;
   document.querySelector("#victoryGift").hidden = !pendingReward.gift;
+  updateVictoryAuraMessage();
   document.querySelector("#victoryContinueButton").disabled = !pendingReward.saved;
   document.querySelector("#victoryCollectionButton").disabled = !pendingReward.saved;
   document.querySelector("#victoryCollectionButton").classList.toggle(
@@ -4725,6 +5418,13 @@ function openVictoryModal() {
   );
   els.gameShell.inert = true;
   showModal(document.querySelector("#victoryModal"));
+}
+
+function updateVictoryAuraMessage() {
+  const message = document.querySelector("#victoryAura");
+  const aura = pendingReward && pendingReward.saved && pendingReward.unlockedAura;
+  message.hidden = !aura;
+  message.textContent = aura ? `${aura.name} unlocked!` : "";
 }
 
 function continueVictory() {
@@ -4754,14 +5454,15 @@ function continueAfterVictory() {
 
 function treasureRewardFor(kind) {
   const coinReward = treasureCoinRewards[state.worldIndex];
+  const completionRewards = isFinalCampaignBoss() || currentWorld().id === "jungle-world";
   if (kind === "coins") return { type: "coins", amount: coinReward, mystery: false };
   if (kind === "skill") {
-    return isFinalCampaignBoss()
+    return completionRewards
       ? { type: "coins", amount: coinReward * 2, mystery: false, completionFallback: true }
       : { type: "skill", mystery: false };
   }
   if (kind === "mystery") {
-    if (isFinalCampaignBoss()) {
+    if (completionRewards) {
       return {
         type: "coins",
         amount: coinReward * (Math.random() < 0.5 ? 2 : 3),
@@ -4844,7 +5545,9 @@ function updateTreasureRewardDescription(chamber) {
   if (!chamber.saved) {
     els.treasureRewardDescription.textContent = "This reward is not saved yet. Retry before continuing.";
   } else if (reward.completionFallback) {
-    els.treasureRewardDescription.textContent = "With no battles left, the final skill reward becomes coins.";
+    els.treasureRewardDescription.textContent = currentWorld().id === "jungle-world"
+      ? "The Jungle finale's bonus is awarded in coins."
+      : "With no battles left, the final skill reward becomes coins.";
   } else if (reward.mystery) {
     els.treasureRewardDescription.textContent = "The mystery chest held a generous cache of coins.";
   } else {
@@ -4865,7 +5568,7 @@ function celebrateTreasureChest(chest, selected) {
     spark.style.setProperty("--spark-y", `${Math.round(Math.sin(angle) * distance)}px`);
     spark.style.setProperty("--spark-delay", `${index % 4 * 18}ms`);
     art.append(spark);
-    setTimeout(() => spark.remove(), 1100);
+    gameSetTimeout(() => spark.remove(), 1100);
   }
 }
 
@@ -4903,16 +5606,16 @@ function revealNextMissedTreasureChest(chamber, remainingChests, index) {
 
   const chest = remainingChests[index];
   chest.classList.add("opening");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (pendingTreasureChamber !== chamber) return;
     chest.classList.add("opened");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (pendingTreasureChamber !== chamber) return;
       revealTreasureChest(chamber, chest, false);
       if (index + 1 === remainingChests.length) {
         revealNextMissedTreasureChest(chamber, remainingChests, index + 1);
       } else {
-        setTimeout(() => {
+        gameSetTimeout(() => {
           revealNextMissedTreasureChest(chamber, remainingChests, index + 1);
         }, 520);
       }
@@ -4933,11 +5636,11 @@ function selectTreasureChest(event) {
   });
   selectedChest.setAttribute("aria-label", `Treasure chest ${selectedChest.dataset.chestNumber}, selected and opening`);
   els.treasurePrompt.textContent = "Your chest is opening. Then the others reveal what you missed.";
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (pendingTreasureChamber === chamber) selectedChest.classList.add("opened");
   }, 80);
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (pendingTreasureChamber !== chamber) return;
     const reward = chamber.reward;
     if (reward.type === "coins") {
@@ -4962,7 +5665,7 @@ function selectTreasureChest(event) {
     revealTreasureChest(chamber, selectedChest, true);
     els.treasurePrompt.textContent = `Your reward: ${treasureRewardLabel(reward)}. The other chests are opening.`;
     const remainingChests = els.treasureChests.filter((chest) => chest !== selectedChest);
-    setTimeout(() => revealNextMissedTreasureChest(chamber, remainingChests, 0), 520);
+    gameSetTimeout(() => revealNextMissedTreasureChest(chamber, remainingChests, 0), 520);
   }, 620);
 }
 
@@ -4996,9 +5699,9 @@ function showFinalWorldCompletion() {
   els.worldTransition.dataset.world = world.id;
   els.worldTransitionKicker.textContent = "WORLD COMPLETE";
   els.worldTransitionTitle.textContent = `${world.name} CLEARED`;
-  els.worldTransitionSubtitle.textContent = "THE SLEEPING GUARDIAN RESTS";
+  els.worldTransitionSubtitle.textContent = "THE HEAVENS ARE FREE";
   els.worldTransition.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     els.worldTransition.classList.remove("visible", "world-complete", "final-world-complete");
     els.worldTransition.setAttribute("aria-hidden", "true");
@@ -5087,10 +5790,10 @@ function beginWorldTransition() {
   };
   showStage("world-complete", "WORLD COMPLETE", `${completedWorld.name} CLEARED`);
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (sessionId !== combatSession) return;
     showStage("world-unlocked", "NEW WORLD UNLOCKED", nextWorld.name);
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (sessionId !== combatSession) return;
       state.worldIndex += 1;
       state.worldEncounter = 0;
@@ -5113,10 +5816,10 @@ function beginWorldTransition() {
       updateUI();
       setExploring(true);
       els.mapView.classList.add("world-reveal");
-      showStage(nextWorld.id === "jungle-world" ? "jungle-reveal" : "aqua-reveal", "", "", "");
-      setTimeout(() => {
+      showStage(nextWorld.id === "sky-kingdom" ? "sky-reveal" : nextWorld.id === "jungle-world" ? "jungle-reveal" : "aqua-reveal", "", "", "");
+      gameSetTimeout(() => {
         if (sessionId !== combatSession) return;
-        els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "final-world-complete");
+        els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "sky-reveal", "final-world-complete");
         els.worldTransition.setAttribute("aria-hidden", "true");
         els.mapView.classList.remove("world-reveal");
         if (nextWorld.id === "aqua-land") openAquaCharacterSelection();
@@ -5151,10 +5854,10 @@ function clearBossIntroStyle() {
   els.bossIntro.classList.remove("toxic-intro");
 }
 
-function renderBossIntroArt(style) {
-  els.bossIntroArt.replaceChildren();
+function renderBossIntroArt(style, target = els.bossIntroArt, idPrefix = "intro") {
+  target.replaceChildren();
   if (newBossArtwork[style]) {
-    els.bossIntroArt.innerHTML = newBossSvg(style, "intro");
+    target.innerHTML = newBossSvg(style, idPrefix);
     return;
   }
   const artClass = style === "deadly-cobra" ? "cobra" : style === "great-white-shark" ? "great-white" : style;
@@ -5163,7 +5866,7 @@ function renderBossIntroArt(style) {
     const art = source.cloneNode(true);
     const ids = new Map();
     art.querySelectorAll("[id]").forEach((element) => {
-      ids.set(element.id, `intro-${element.id}`);
+      ids.set(element.id, `${idPrefix}-${element.id}`);
       element.id = ids.get(element.id);
     });
     for (const element of [art, ...art.querySelectorAll("*")]) {
@@ -5177,7 +5880,7 @@ function renderBossIntroArt(style) {
         if (value !== attribute.value) element.setAttribute(attribute.name, value);
       }
     }
-    els.bossIntroArt.append(art);
+    target.append(art);
     return;
   }
   const model = els.enemy.cloneNode(false);
@@ -5187,10 +5890,11 @@ function renderBossIntroArt(style) {
   for (const selector of [".enemy-horns", ".enemy-body"]) {
     model.append(els.enemy.querySelector(selector).cloneNode(true));
   }
-  els.bossIntroArt.append(model);
+  target.append(model);
 }
 
 function startBossIntro() {
+  window.gameAudio.playEffect("warning");
   const sessionId = combatSession;
   const fadeDuration = 380;
   const holdDuration = 1100;
@@ -5213,14 +5917,15 @@ function startBossIntro() {
   els.bossIntro.classList.add("visible");
   els.bossIntro.setAttribute("aria-hidden", "false");
 
-  setTimeout(() => {
+  gameSetTimeout(() => {
     if (!isActiveCombatSession(sessionId)) return;
     els.bossIntro.classList.remove("visible");
-    setTimeout(() => {
+    gameSetTimeout(() => {
       if (!isActiveCombatSession(sessionId)) return;
       els.bossIntro.setAttribute("aria-hidden", "true");
       els.bossIntro.classList.remove("toxic-intro");
       triggerNewBossPhaseTwo(sessionId);
+      triggerYetiFrostRage(sessionId);
       state.introActive = false;
       state.busy = false;
       setControlsDisabled(false);
@@ -5228,17 +5933,7 @@ function startBossIntro() {
   }, fadeDuration + holdDuration);
 }
 
-function exitFight() {
-  if (state.exploring || state.gameOver || state.enemyHp <= 0) return;
-  combatSession += 1;
-  resetScientistPhase();
-  state.busy = false;
-  state.introActive = false;
-  state.blocking = false;
-  pressedKeys.clear();
-  fightJoystickPointer = null;
-  fightInput.x = 0;
-  fightInput.y = 0;
+function clearBattleVisuals() {
   els.player.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
   els.playerHitbox.classList.remove("attack", "guard", "hit", "poison-hit", "cast-lightning");
   els.enemy.classList.remove("attack", "windup", "hit", "throw-poison", "cobra-rushing", "cobra-bite");
@@ -5263,6 +5958,20 @@ function exitFight() {
   els.bossIntro.setAttribute("aria-hidden", "true");
   els.floatingText.textContent = "";
   els.floatingText.classList.remove("show");
+}
+
+function exitFight() {
+  if (state.exploring || state.gameOver || state.enemyHp <= 0) return;
+  combatSession += 1;
+  resetScientistPhase();
+  state.busy = false;
+  state.introActive = false;
+  state.blocking = false;
+  pressedKeys.clear();
+  fightJoystickPointer = null;
+  fightInput.x = 0;
+  fightInput.y = 0;
+  clearBattleVisuals();
   resetBattlefield();
   setExploring(true);
   updateUI();
@@ -5270,6 +5979,7 @@ function exitFight() {
 }
 
 function endFight(won) {
+  window.gameAudio.playEffect(won ? "victory" : "defeat");
   state.gameOver = true;
   state.busy = true;
   state.campaignWon = won;
@@ -5278,7 +5988,7 @@ function endFight(won) {
   clearAquaticEffects();
   els.gameOverTitle.textContent = won ? "Campaign complete!" : "Defeat";
   els.gameOverText.textContent = won
-    ? "You defeated the guardians of all six worlds."
+    ? `You defeated the guardians of all ${worldConfigs.length} worlds.`
     : `${enemyNames[currentBossIndex()]} is still standing. Rest up and try again.`;
   els.continueButton.textContent = won ? "PLAY AGAIN" : "TRY AGAIN";
   els.newCampaignButton.hidden = !won;
@@ -5290,36 +6000,42 @@ function showNewGameConfirmation(destination) {
   if (destination === "campaign") {
     if (!state.gameOver || !state.campaignWon) return;
     hideModal(els.gameOverModal);
-  } else if (destination === "selection") {
+  } else if (destination === "settings") {
     if (!profile) return;
-    hideModal(characterModal);
+    hideModal(settingsModal);
   } else {
-    if (!profile) return;
-    hideModal(mainMenu);
+    return;
   }
   pendingNewGameDestination = destination;
   const startingNewGame = destination === "campaign";
   els.newGameConfirmTitle.textContent = startingNewGame ? "Begin a New Game?" : "Reset Game?";
   els.newGameConfirmWarning.textContent = "Warning: this permanently resets your coins, character unlocks, selected character, world unlocks, XP, level, skills, world progress, and Treasure Chamber rewards. Your selected character will reset to Gecko; your player name will be kept. This cannot be undone.";
   els.confirmNewGameButton.textContent = startingNewGame ? "RESET AND START NEW GAME" : "RESET GAME";
+  document.querySelector("#confirmationSkipIntro").hidden = destination !== "settings" || !settingsFromIntro;
   els.gameShell.inert = true;
   showModal(els.newGameConfirmModal);
+  if (destination === "settings") {
+    window.gameAudio.moveControls();
+    els.cancelNewGameButton.focus({ preventScroll: true });
+  }
 }
 
 function cancelNewGameConfirmation() {
   const destination = pendingNewGameDestination;
+  const restoreRewardError = pendingNewGameProfile && (
+    (pendingReward && !pendingReward.saved)
+    || (pendingTreasureChamber && pendingTreasureChamber.nextProfile && !pendingTreasureChamber.saved)
+  );
   pendingNewGameDestination = null;
   if (pendingNewGameProfile) {
     pendingNewGameProfile = null;
     document.querySelector("#storageNotice").hidden = true;
   }
   hideModal(els.newGameConfirmModal);
-  if (destination === "menu") {
-    els.gameShell.inert = true;
-    showModal(mainMenu);
-  } else if (destination === "selection") {
-    els.gameShell.inert = true;
-    showModal(characterModal);
+  if (destination === "settings") {
+    showSettingsSurface(settingsFromIntro);
+    if (restoreRewardError) showStorageError("Your progress could not be saved. Check browser storage and retry.");
+    settingsResetGame.focus({ preventScroll: true });
   } else {
     els.gameShell.inert = false;
     showModal(els.gameOverModal);
@@ -5336,11 +6052,31 @@ function completeNewGameReset() {
   state.character = profile.selected;
   state.characterName = characterById.get(profile.selected).name;
   hideModal(els.newGameConfirmModal);
-  if (destination === "menu" || destination === "selection") {
-    hideModal(els.gameOverModal);
+  if (destination === "settings") {
+    for (const timer of gameTimers) {
+      if (timer.callback !== cooldownTick) gameClearTimer(timer);
+    }
+    if (cinematicScene >= 0) {
+      window.clearTimeout(cinematicTimer);
+      cinematicTimer = undefined;
+      cinematicScene = -1;
+      gameIntro.classList.remove("is-paused");
+      window.gameAudio.endIntro();
+    }
+    if (settingsSession.origin) settingsSession.origin.inert = settingsSession.originInert;
+    document.querySelectorAll(".modal.open").forEach(hideModal);
+    gameIntro.inert = false;
+    cinematicSettingsPaused = false;
+    cinematicReturnToSettings = false;
+    settingsSession = null;
+    settingsFromIntro = false;
+    settingsButton.hidden = false;
+    clearBattleVisuals();
     resetCampaignRun();
     els.gameShell.inert = true;
     showModal(mainMenu);
+    window.gameAudio.moveControls();
+    resumeGameplay();
   } else {
     els.gameShell.inert = false;
     resetFight();
@@ -5411,7 +6147,7 @@ function resetCampaignRun() {
   els.gameOverModal.setAttribute("aria-hidden", "true");
   els.newGameConfirmModal.classList.remove("open");
   els.newGameConfirmModal.setAttribute("aria-hidden", "true");
-  els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "final-world-complete");
+  els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "sky-reveal", "final-world-complete");
   els.worldTransition.setAttribute("aria-hidden", "true");
   els.mapView.classList.remove("world-reveal");
   updateUI();
@@ -5458,7 +6194,7 @@ function resetFight() {
   els.cooldown.classList.remove("active");
   els.gameOverModal.classList.remove("open");
   els.gameOverModal.setAttribute("aria-hidden", "true");
-  els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "final-world-complete");
+  els.worldTransition.classList.remove("visible", "world-complete", "world-unlocked", "aqua-reveal", "jungle-reveal", "sky-reveal", "final-world-complete");
   els.worldTransition.setAttribute("aria-hidden", "true");
   els.mapView.classList.remove("world-reveal");
   updateUI();
@@ -5479,12 +6215,10 @@ els.continueButton.addEventListener("click", resetFight);
 els.newCampaignButton.addEventListener("click", () => showNewGameConfirmation("campaign"));
 els.confirmNewGameButton.addEventListener("click", confirmNewGameReset);
 els.cancelNewGameButton.addEventListener("click", cancelNewGameConfirmation);
-els.resetGameButton.addEventListener("click", () => showNewGameConfirmation("menu"));
 els.burnRestartButton.addEventListener("click", resetCampaignRun);
 els.treasureChests.forEach((chest) => chest.addEventListener("click", selectTreasureChest));
 els.treasureContinue.addEventListener("click", continueFromTreasureChamber);
 const characterModal = document.querySelector("#characterModal");
-const characterResetGameButton = document.querySelector("#characterResetGameButton");
 const characterOptionsLand = document.querySelector("#characterOptions");
 const characterKicker = document.querySelector("#characterKicker");
 const characterTitle = document.querySelector("#characterTitle");
@@ -5493,15 +6227,227 @@ const mainMenu = document.querySelector("#mainMenu");
 const nameModal = document.querySelector("#nameModal");
 const collectionModal = document.querySelector("#collectionModal");
 const victoryModal = document.querySelector("#victoryModal");
-characterResetGameButton.addEventListener("click", () => showNewGameConfirmation("selection"));
+let collectionTab = "characters";
+let pendingAuraSelection = null;
+const gameIntro = document.querySelector("#gameIntro");
+const cinematicStage = document.querySelector("#cinematicStage");
+const cinematicLogo = document.querySelector("#cinematicLogo");
+const cinematicWorld = document.querySelector("#cinematicWorld");
+const cinematicFinal = document.querySelector("#cinematicFinal");
+const cinematicClosing = document.querySelector("#cinematicClosing");
+const cinematicSkip = document.querySelector("#cinematicSkip");
+const settingsButton = document.querySelector("#settingsButton");
+const settingsModal = document.querySelector("#settingsModal");
+const settingsClose = document.querySelector("#settingsClose");
+const settingsWatchIntro = document.querySelector("#settingsWatchIntro");
+const settingsResetGame = document.querySelector("#settingsResetGame");
+const settingsSkipIntro = document.querySelector("#settingsSkipIntro");
+let cinematicScene = -1;
+let cinematicTimer;
+let cinematicRemaining = 0;
+let cinematicStartedAt = 0;
+let cinematicAppActive = true;
+let cinematicSettingsPaused = false;
+let cinematicReturnToSettings = false;
+let settingsSession = null;
+let settingsFromIntro = false;
 createFutureHeroTemplates();
 els.gameShell.inert = true;
+
+function finishCinematic() {
+  if (cinematicScene < 0) return;
+  window.clearTimeout(cinematicTimer);
+  cinematicTimer = undefined;
+  cinematicScene = -1;
+  window.gameAudio.endIntro();
+  gameIntro.classList.remove("is-paused");
+  hideModal(gameIntro);
+  if (cinematicReturnToSettings) {
+    cinematicReturnToSettings = false;
+    showSettingsSurface(false);
+    return;
+  }
+  mainMenu.classList.add("open");
+  mainMenu.setAttribute("aria-hidden", "false");
+  window.gameAudio.moveControls();
+  const menuFocus = document.querySelector(profile ? "#newGameButton" : "#storageRetry");
+  menuFocus.focus({ preventScroll: true });
+  gameSetTimeout(() => {
+    if (mainMenu.classList.contains("open") && !mainMenu.contains(document.activeElement)) {
+      menuFocus.focus({ preventScroll: true });
+    }
+  }, 200);
+}
+
+function scheduleCinematic() {
+  if (cinematicScene < 0 || !cinematicAppActive || cinematicSettingsPaused || document.hidden) return;
+  cinematicStartedAt = performance.now();
+  cinematicTimer = window.setTimeout(() => {
+    cinematicTimer = undefined;
+    showCinematicScene(cinematicScene + 1);
+  }, cinematicRemaining);
+}
+
+function showCinematicScene(scene) {
+  const finalScene = worldConfigs.length + 1;
+  const closingScene = finalScene + 1;
+  if (scene > closingScene) {
+    finishCinematic();
+    return;
+  }
+  cinematicScene = scene;
+  cinematicLogo.hidden = scene !== 0;
+  cinematicWorld.hidden = scene < 1 || scene > worldConfigs.length;
+  cinematicFinal.hidden = scene !== finalScene;
+  cinematicClosing.hidden = scene !== closingScene;
+  if (scene >= 1 && scene <= worldConfigs.length) {
+    const world = worldConfigs[scene - 1];
+    const bossIndex = scene * 5 - 1;
+    gameIntro.dataset.world = world.id;
+    document.querySelector("#cinematicWorldNumber").textContent = `WORLD ${scene}`;
+    document.querySelector("#cinematicWorldName").textContent = world.name;
+    document.querySelector("#cinematicBossName").textContent = enemyNames[bossIndex];
+    renderBossIntroArt(enemyStyles[bossIndex], document.querySelector("#cinematicBossArt"), "cinematic");
+  } else {
+    delete gameIntro.dataset.world;
+  }
+  window.gameAudio.setIntroStage(Math.min(scene, 6));
+  cinematicStage.classList.remove("scene-enter");
+  cinematicStage.classList.toggle("final-scene", scene === finalScene);
+  cinematicStage.classList.toggle("closing-scene", scene === closingScene);
+  void cinematicStage.offsetWidth;
+  cinematicStage.classList.add("scene-enter");
+  cinematicRemaining = scene === finalScene ? 2000 : scene === closingScene ? 1400 : 1050;
+  scheduleCinematic();
+}
+
+function startCinematic(fromSettings = false) {
+  if (cinematicScene >= 0) return;
+  if (!fromSettings) hideModal(mainMenu);
+  gameIntro.classList.add("open");
+  gameIntro.setAttribute("aria-hidden", "false");
+  window.gameAudio.moveControls();
+  cinematicSkip.focus({ preventScroll: true });
+  window.gameAudio.startIntro();
+  showCinematicScene(0);
+  updateCinematicActivity();
+}
+
+function updateCinematicActivity() {
+  if (cinematicScene < 0) return;
+  gameIntro.classList.toggle("is-paused", !cinematicAppActive || cinematicSettingsPaused || document.hidden);
+  if (!cinematicAppActive || cinematicSettingsPaused || document.hidden) {
+    if (cinematicTimer !== undefined) {
+      window.clearTimeout(cinematicTimer);
+      cinematicTimer = undefined;
+      cinematicRemaining = Math.max(0, cinematicRemaining - (performance.now() - cinematicStartedAt));
+    }
+  } else if (cinematicTimer === undefined) {
+    scheduleCinematic();
+  }
+}
+
+function showSettingsSurface(fromIntro) {
+  settingsFromIntro = fromIntro;
+  settingsWatchIntro.disabled = fromIntro;
+  settingsResetGame.disabled = !profile || (settingsSession && settingsSession.origin === els.newGameConfirmModal);
+  settingsSkipIntro.hidden = !fromIntro;
+  settingsModal.classList.add("open");
+  settingsModal.setAttribute("aria-hidden", "false");
+  settingsButton.hidden = true;
+  window.gameAudio.moveControls();
+  document.querySelector("#musicVolume").focus({ preventScroll: true });
+}
+
+function openSettings() {
+  if (settingsModal.classList.contains("open")) return;
+  const fromIntro = cinematicScene >= 0;
+  if (!settingsSession) {
+    const origin = document.querySelector(".modal.open");
+    settingsSession = {
+      origin,
+      originInert: origin ? origin.inert : false,
+      originAria: origin ? origin.getAttribute("aria-hidden") : null,
+      shellInert: els.gameShell.inert,
+      focus: document.activeElement,
+    };
+    pauseGameplay();
+    els.gameShell.inert = true;
+    if (origin) {
+      origin.inert = true;
+      origin.setAttribute("aria-hidden", "true");
+    }
+  }
+  if (fromIntro) {
+    gameIntro.inert = true;
+    gameIntro.setAttribute("aria-hidden", "true");
+    cinematicSettingsPaused = true;
+    updateCinematicActivity();
+  }
+  showSettingsSurface(fromIntro);
+}
+
+function closeSettings() {
+  if (!settingsModal.classList.contains("open")) return;
+  hideModal(settingsModal);
+  settingsButton.hidden = false;
+  if (settingsFromIntro) {
+    gameIntro.inert = false;
+    gameIntro.setAttribute("aria-hidden", "false");
+    cinematicSettingsPaused = false;
+    updateCinematicActivity();
+    if (cinematicReturnToSettings) {
+      window.gameAudio.moveControls();
+      cinematicSkip.focus({ preventScroll: true });
+      return;
+    }
+  }
+  const session = settingsSession;
+  settingsSession = null;
+  if (session.origin) {
+    session.origin.inert = session.originInert;
+    if (session.originAria === null) session.origin.removeAttribute("aria-hidden");
+    else session.origin.setAttribute("aria-hidden", session.originAria);
+  }
+  els.gameShell.inert = session.shellInert;
+  window.gameAudio.moveControls();
+  resumeGameplay();
+  if (session.focus && session.focus.isConnected) session.focus.focus({ preventScroll: true });
+}
+
+function replayIntroFromSettings() {
+  if (cinematicScene >= 0) return;
+  hideModal(settingsModal);
+  settingsButton.hidden = false;
+  cinematicReturnToSettings = true;
+  startCinematic(true);
+}
+
+cinematicSkip.addEventListener("click", finishCinematic);
+settingsButton.addEventListener("click", openSettings);
+settingsClose.addEventListener("click", closeSettings);
+settingsWatchIntro.addEventListener("click", replayIntroFromSettings);
+settingsResetGame.addEventListener("click", () => showNewGameConfirmation("settings"));
+settingsSkipIntro.addEventListener("click", () => {
+  closeSettings();
+  finishCinematic();
+});
+document.querySelector("#confirmationSkipIntro").addEventListener("click", () => {
+  cancelNewGameConfirmation();
+  closeSettings();
+  finishCinematic();
+});
+document.addEventListener("visibilitychange", updateCinematicActivity);
+window.addEventListener("animalcrushactivitychange", (event) => {
+  cinematicAppActive = event.detail;
+  updateCinematicActivity();
+});
 
 function showModal(modal) {
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
-  setTimeout(() => {
-    if (modal.classList.contains("open")) {
+  gameSetTimeout(() => {
+    if (modal.classList.contains("open") && !modal.contains(document.activeElement)) {
       const target = modal === characterModal
         ? modal.querySelector(".character-option:not(:disabled)")
         : modal.querySelector("input, button:not(:disabled)");
@@ -5526,6 +6472,21 @@ function hasAffordableCharacter() {
   return characters.some(canPurchase);
 }
 
+function setAuraVisual(element, auraId) {
+  const aura = auraById.get(auraId);
+  const id = aura ? aura.id : "";
+  if (element.dataset.aura === id) return;
+  const oldArt = element.querySelector(".aura-art");
+  if (oldArt) oldArt.remove();
+  element.dataset.aura = id;
+  if (aura) {
+    element.style.setProperty("--aura-glow", aura.glow);
+    element.insertAdjacentHTML("afterbegin", auraSvg(id));
+  } else {
+    element.style.removeProperty("--aura-glow");
+  }
+}
+
 function createCharacterCard(character, mode) {
   const world = rosterWorlds.find((entry) => entry.id === character.world);
   const owned = profile.owned.includes(character.id);
@@ -5540,8 +6501,9 @@ function createCharacterCard(character, mode) {
   button.disabled = !owned && !affordable;
 
   const icon = document.createElement("span");
-  icon.className = "character-icon";
+  icon.className = "character-icon aura-visual";
   icon.setAttribute("aria-hidden", "true");
+  setAuraVisual(icon, profile.selectedAura);
   icon.append(document.getElementById(`hero-${character.id}`).content.cloneNode(true));
   const name = document.createElement("strong");
   name.textContent = character.name;
@@ -5623,8 +6585,23 @@ function openAquaCharacterSelection() {
 
 function renderCollection() {
   const worlds = document.querySelector("#collectionWorlds");
+  const auraPanel = document.querySelector("#collectionAuras");
   const scrollContainer = worlds.closest(".character-card");
   const scrollTop = scrollContainer.scrollTop;
+  const characterTab = document.querySelector("#charactersTab");
+  const auraTab = document.querySelector("#aurasTab");
+  const showingCharacters = collectionTab === "characters";
+  worlds.hidden = !showingCharacters;
+  auraPanel.hidden = showingCharacters;
+  for (const [tab, selected] of [[characterTab, showingCharacters], [auraTab, !showingCharacters]]) {
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  if (!showingCharacters) {
+    renderAuraCollection(auraPanel);
+    scrollContainer.scrollTop = scrollTop;
+    return;
+  }
   worlds.replaceChildren();
   for (const world of rosterWorlds) {
     const section = document.createElement("section");
@@ -5642,6 +6619,66 @@ function renderCollection() {
   scrollContainer.scrollTop = scrollTop;
 }
 
+function renderAuraCollection(panel) {
+  panel.replaceChildren();
+  const title = document.createElement("p");
+  title.className = "aura-heading";
+  title.textContent = `EQUIPPED ON ${characterById.get(profile.selected).name}: ${profile.selectedAura ? auraById.get(profile.selectedAura).name : "NONE"}`;
+  const grid = document.createElement("div");
+  grid.className = "character-options aura-options";
+  for (const aura of [null, ...auras]) {
+    const id = aura ? aura.id : "";
+    const unlocked = !aura || profile.unlockedAuras.includes(id);
+    const selected = profile.selectedAura === (aura ? id : null);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "character-option aura-option";
+    button.dataset.auraChoice = id;
+    button.disabled = !unlocked;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    const icon = document.createElement("span");
+    icon.className = "character-icon aura-visual";
+    icon.setAttribute("aria-hidden", "true");
+    setAuraVisual(icon, id);
+    icon.append(document.getElementById(`hero-${profile.selected}`).content.cloneNode(true));
+    const name = document.createElement("strong");
+    name.textContent = aura ? aura.name : "NONE";
+    const status = document.createElement("span");
+    status.className = "character-state";
+    status.textContent = selected ? "EQUIPPED" : unlocked ? "EQUIP" : `LOCKED · DEFEAT ${aura.boss}`;
+    button.append(icon, name, status);
+    button.addEventListener("click", () => {
+      pendingAuraSelection = { id: aura ? id : null };
+      applyAuraSelection();
+    });
+    grid.append(button);
+  }
+  panel.append(title, grid);
+}
+
+function applyAuraSelection() {
+  if (!pendingAuraSelection) return;
+  const id = pendingAuraSelection.id;
+  if (id !== null && !profile.unlockedAuras.includes(id)) {
+    showStorageError("This aura is not unlocked and cannot be equipped.");
+    return;
+  }
+  if (!saveProfile({ ...profile, selectedAura: id })) return;
+  pendingAuraSelection = null;
+  updateUI();
+  document.querySelector("#collectionMessage").textContent = id ? `${auraById.get(id).name} equipped.` : "Aura removed.";
+  renderCollection();
+  const button = collectionModal.querySelector(`[data-aura-choice="${id || ""}"]`);
+  if (button) button.focus({ preventScroll: true });
+}
+
+function selectCollectionTab(tab) {
+  collectionTab = tab;
+  document.querySelector("#collectionMessage").textContent = "";
+  renderCollection();
+}
+
 function openCollection(origin) {
   if (!profile) return;
   if (origin === "map" && (!state.exploring || state.introActive || state.transitionActive || state.gameOver)) return;
@@ -5657,12 +6694,17 @@ function openCollection(origin) {
     els.joystickThumb.style.transform = "translate(0, 0)";
     els.gameShell.inert = true;
   }
+  collectionTab = "characters";
   document.querySelector("#collectionMessage").textContent = "";
   renderCollection();
   showModal(collectionModal);
 }
 
 function closeCollection() {
+  if (pendingAuraSelection) {
+    pendingAuraSelection = null;
+    document.querySelector("#storageNotice").hidden = true;
+  }
   hideModal(collectionModal);
   if (collectionReturn === "menu") showModal(mainMenu);
   else if (collectionReturn === "victory") {
@@ -5716,12 +6758,27 @@ document.querySelector("#victoryCollectionButton").addEventListener("click", () 
 document.querySelector("#victoryContinueButton").addEventListener("click", continueVictory);
 document.querySelector("#collectionCloseButton").addEventListener("click", closeCollection);
 document.querySelector("#collectionCloseTop").addEventListener("click", closeCollection);
+for (const [id, tab] of [["charactersTab", "characters"], ["aurasTab", "auras"]]) {
+  const button = document.querySelector(`#${id}`);
+  button.addEventListener("click", () => selectCollectionTab(tab));
+  button.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? "characters" : event.key === "End" ? "auras"
+      : collectionTab === "characters" ? "auras" : "characters";
+    selectCollectionTab(next);
+    document.querySelector(next === "characters" ? "#charactersTab" : "#aurasTab").focus();
+  });
+}
 document.querySelector("#storageRetry").addEventListener("click", () => {
   if (pendingNewGameProfile) {
     if (saveProfile(pendingNewGameProfile)) completeNewGameReset();
+  } else if (pendingAuraSelection) {
+    applyAuraSelection();
   } else if (pendingReward && !pendingReward.saved) {
     pendingReward.saved = saveProfile(pendingReward.nextProfile);
     if (pendingReward.saved) {
+      updateVictoryAuraMessage();
       document.querySelector("#victoryContinueButton").disabled = false;
       document.querySelector("#victoryCollectionButton").disabled = false;
       document.querySelector("#victoryCollectionButton").classList.toggle("affordable", hasAffordableCharacter());
@@ -5738,8 +6795,6 @@ document.querySelector("#storageRetry").addEventListener("click", () => {
       updateUI();
       document.querySelector("#newGameButton").disabled = false;
       document.querySelector("#menuCollectionButton").disabled = false;
-      els.resetGameButton.disabled = false;
-      characterResetGameButton.disabled = false;
     }
   } else {
     saveProfile(profile);
@@ -5747,8 +6802,15 @@ document.querySelector("#storageRetry").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && settingsModal.classList.contains("open")) {
+    event.preventDefault();
+    closeSettings();
+    return;
+  }
   if (event.key !== "Tab") return;
-  const modal = document.querySelector(".modal.open");
+  const modal = document.querySelector(".settings-modal.open") || document.querySelector("#newGameConfirmModal.open")
+    || document.querySelector(".cinematic.open")
+    || document.querySelector(".modal.open");
   if (!modal) return;
   const controls = [...modal.querySelectorAll("button:not(:disabled), input:not(:disabled)")]
     .filter((element) => element.offsetParent !== null);
@@ -5763,7 +6825,7 @@ document.addEventListener("keydown", (event) => {
 });
 els.joystick.addEventListener("pointerdown", (event) => {
   event.preventDefault();
-  if (state.transitionActive || state.introActive) return;
+  if (!state.exploring || state.gameOver || state.transitionActive || state.introActive || joystickPointer !== null) return;
   joystickPointer = event.pointerId;
   els.joystick.setPointerCapture(event.pointerId);
   updateJoystick(event, els.joystick, els.joystickThumb, mapInput);
@@ -5814,7 +6876,7 @@ els.fightJoystick.addEventListener("pointerup", releaseFightJoystick);
 els.fightJoystick.addEventListener("pointercancel", releaseFightJoystick);
 els.fightJoystick.addEventListener("lostpointercapture", releaseFightJoystick);
 window.addEventListener("keydown", (event) => {
-  if (document.querySelector(".modal.open")) return;
+  if (document.querySelector(".modal.open") || document.querySelector("#audioControls").contains(event.target)) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(key)) {
     if (state.exploring || !state.gameOver) event.preventDefault();
@@ -5826,11 +6888,15 @@ window.addEventListener("keyup", (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   pressedKeys.delete(key);
 });
-window.addEventListener("blur", () => pressedKeys.clear());
+window.addEventListener("blur", () => {
+  pressedKeys.clear();
+  resetMapJoystick();
+});
 window.addEventListener("resize", () => {
   if (joystickPointer !== null && !els.joystick.hasPointerCapture(joystickPointer)) resetMapJoystick();
   if (fightJoystickPointer !== null && !els.fightJoystick.hasPointerCapture(fightJoystickPointer)) resetFightJoystick();
   if (state.exploring) {
+    snapMapCamera();
     resizeMapCanvas();
     drawMap();
   } else {
@@ -5846,16 +6912,15 @@ window.addEventListener("resize", () => {
     els.gameShell.classList.remove("resizing");
   }
 });
-setInterval(cooldownTick, 1000);
-if (loadProfile()) {
+gameSetInterval(cooldownTick, 1000);
+const profileLoaded = loadProfile();
+if (profileLoaded) {
   state.character = profile.selected;
   state.characterName = characterById.get(profile.selected).name;
   updateProfileUI();
 } else {
   document.querySelector("#newGameButton").disabled = true;
   document.querySelector("#menuCollectionButton").disabled = true;
-  els.resetGameButton.disabled = true;
-  characterResetGameButton.disabled = true;
 }
 state.enemyLevel = state.floor;
 state.enemyMaxHp = enemyHealthForCurrentStop();
@@ -5865,6 +6930,8 @@ els.player.dataset.character = state.character;
 setExploring(false);
 setControlsDisabled(true);
 requestAnimationFrame(updateMapMovement);
+
+startCinematic();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

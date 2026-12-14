@@ -10,7 +10,7 @@
     <title>Animal Crush</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="styles.css?v=91" />
+    <link rel="stylesheet" href="styles.css?v=95" />
   </head>
   <body>
     <main class="game-shell" aria-label="Animal Crush game">
@@ -33,13 +33,15 @@
       </header>
 
       <section class="arena" id="arena">
-        <div class="arena-grid"></div>
-        <div class="arena-paths" aria-hidden="true"></div>
-        <div class="aqua-bubbles" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <div class="toxic-particles" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
+        <div class="arena-scene arena-backdrop" id="arenaBackdrop">
+          <div class="arena-grid"></div>
+          <div class="arena-paths" aria-hidden="true"></div>
+          <div class="aqua-bubbles" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="toxic-particles" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
         </div>
         <div class="round-label" id="roundLabel">ROUND 1</div>
         <div class="arena-hint">WASD / ARROWS · MOVE TO DODGE</div>
@@ -62,6 +64,7 @@
           <div class="health-copy"><span id="enemyHpText">80 / 80</span></div>
         </div>
 
+        <div class="arena-scene arena-actors" id="arenaScene">
         <div class="fighter player" id="player">
           <div class="fighter-glow"></div>
           <div class="aura-visual player-aura" aria-hidden="true"></div>
@@ -502,6 +505,8 @@
             </div>
           </div>
         </div>
+        </div>
+        <div class="arena-scene arena-warnings" id="arenaWarnings"></div>
 
         <div class="floating-text" id="floatingText"></div>
         <div class="scientist-phase-alert" id="scientistPhaseAlert" aria-hidden="true" aria-live="polite">
@@ -518,7 +523,12 @@
 
       <section class="map-view" id="mapView" aria-label="Explore the worlds of Animal Crush">
         <div class="map-world" id="mapWorld">
-          <canvas id="mapCanvas" aria-label="World exploration path"></canvas>
+          <canvas id="mapCanvas" tabindex="0" aria-label="World exploration path"></canvas>
+        </div>
+        <div class="map-camera-controls" id="mapCameraControls" role="group" aria-label="World map camera controls">
+          <button id="mapZoomOut" type="button" aria-label="Zoom out on world map" title="Zoom out">-</button>
+          <button id="mapZoomIn" type="button" aria-label="Zoom in on world map" title="Zoom in">+</button>
+          <button id="mapCameraRecenter" type="button" aria-label="Reset camera to normal follow view">RECENTER</button>
         </div>
         <div class="map-title"><span id="mapLocation">DEVIL'S PLAYGROUND</span><span id="regionName" class="region-name"></span><span class="floor-count" id="floorCount">ROBOT 1 / 4</span></div>
         <div class="map-hint" id="mapHint">ROBOT AHEAD <span>·</span> WASD / ARROWS</div>
@@ -543,9 +553,10 @@
           <span class="button-icon">&#9876;</span>
           <span class="button-label">STRIKE</span>
         </button>
-        <button class="combat-button block" id="blockButton" type="button">
-          <span class="button-icon">&#9670;</span>
-          <span class="button-label">BLOCK</span>
+        <button class="combat-button whirlwind" id="whirlwindButton" type="button">
+          <span class="button-icon">&#10227;</span>
+          <span class="button-label">WHIRLWIND</span>
+          <span class="cooldown" id="whirlwindCooldownText"></span>
         </button>
         <button class="combat-button ability" id="abilityButton" type="button">
           <span class="button-icon">&#9889;</span>
@@ -629,6 +640,14 @@
           <label for="sfxVolume">Sound Effects Volume <output id="sfxVolumeValue">70%</output></label>
           <input id="sfxVolume" type="range" min="0" max="100" value="70" />
         </div>
+        <fieldset class="camera-settings">
+          <legend>Combat Zoom</legend>
+          <div class="camera-zoom-options" role="group" aria-label="Combat zoom preset">
+            <button type="button" data-combat-zoom="near" aria-pressed="false">Near</button>
+            <button type="button" data-combat-zoom="normal" aria-pressed="true">Normal</button>
+            <button type="button" data-combat-zoom="far" aria-pressed="false">Far</button>
+          </div>
+        </fieldset>
         <div class="settings-actions">
           <button class="secondary-button" id="audioMute" type="button" aria-pressed="false">MUTE AUDIO: OFF</button>
           <button class="secondary-button" id="settingsWatchIntro" type="button">WATCH INTRO</button>
@@ -1024,7 +1043,7 @@
       </svg>
     </template>
 
-    <script src="audio.js?v=4"></script>
-    <script src="app.js?v=99"></script>
+    <script src="audio.js?v=6"></script>
+    <script src="app.js?v=112"></script>
   </body>
 </html>

@@ -184,10 +184,13 @@
     if (!context || context.state !== "running" || !active || document.hidden || settings.muted || settings.sfx === 0) return;
     const effects = {
       select: [650, 0.08, "sine", 0.10, 850],
+      slash: [920, 0.11, "sawtooth", 0.10, 220],
       hit: [210, 0.14, "square", 0.08, 80],
       critical: [350, 0.20, "sawtooth", 0.08, 110],
-      guard: [440, 0.16, "triangle", 0.16, 290],
+      whirlwind: [180, 0.42, "sawtooth", 0.11, 720],
+      wind: [280, 0.36, "triangle", 0.055, 105],
       lightning: [700, 0.25, "sawtooth", 0.07, 140],
+      thunder: [78, 0.52, "triangle", 0.16, 42],
       victory: [523.25, 0.4, "triangle", 0.15, 1046.5],
       defeat: [330, 0.5, "triangle", 0.15, 110],
       warning: [220, 0.3, "square", 0.06, 330],
